@@ -25,6 +25,8 @@ public class MarketEventDefinition : ScriptableObject
         public float downMagnitudePoints;
         // 标题进入简报，四份正文分别发到对应渠道。
         public string headline;
+        // 保存飞书事件表 H 列，供右栏简报显示。
+        [TextArea(2, 8)] public string bulletinBody;
         [TextArea] public string news;
         [TextArea] public string chat;
         [TextArea] public string mail;

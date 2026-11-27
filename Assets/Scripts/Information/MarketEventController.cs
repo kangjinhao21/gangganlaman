@@ -123,7 +123,11 @@ public class MarketEventController : MonoBehaviour
         string id = run.data.eventId + "/" + node.id;
         readers.Publish(day, id, node.headline,
             new[] { node.news, node.chat, node.mail, node.dm });
-        notices.Enqueue(node.headline);
+        // 新资源显示标题和正文；旧资源正文为空时只显示标题。
+        string summary = string.IsNullOrWhiteSpace(node.bulletinBody)
+            ? node.headline
+            : node.headline + "\n" + node.bulletinBody;
+        notices.Enqueue(summary);
         if (display == null) display = StartCoroutine(ShowNotices());
         Debug.Log($"Event {id} day={day} slots={run.left}");
     }
