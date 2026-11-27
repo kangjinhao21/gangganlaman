@@ -22,11 +22,14 @@ public class CardTestUI : MonoBehaviour
     // 显示最近一次翻牌的涨跌百分比
     [SerializeField] private TMP_Text resultText;
 
-    // 显示当前游戏状态
-    [SerializeField] private TMP_Text statusText;
-
     // 结束当天按钮
     [SerializeField] private Button endDayButton;
+
+    // 绑定左上角按钮下的 Text (TMP)。
+    [SerializeField] private TMP_Text dayButtonLabel;
+
+    // 在检视器绑定当前场景原有的次日入口。
+    [SerializeField] private UnityEngine.Events.UnityEvent enterNextDay;
 
     // 时间控制器
     private TimeController timeController;
@@ -93,14 +96,12 @@ public class CardTestUI : MonoBehaviour
     private void HandleDayEnded()
     {
         dayEnded = true;
+        if (dayButtonLabel != null)
+            dayButtonLabel.text = "进入次日";
 
-        // 显示当天结束提示
-        if (statusText != null)
-            statusText.text = "当天已结束";
-
-        // 禁止再次点击结束当天按钮
+        // 玩家还要用同一个按钮进入次日。
         if (endDayButton != null)
-            endDayButton.interactable = false;
+            endDayButton.interactable = true;
     }
 
     // 根据时间系统的数据刷新顶部 UI
@@ -133,9 +134,9 @@ public class CardTestUI : MonoBehaviour
         if (resultText != null)
             resultText.text = "本次涨跌：无";
 
-        // 恢复状态提示
-        if (statusText != null)
-            statusText.text = "等待翻牌";
+        // 开局或进入次日时，恢复首页按钮文字。
+        if (dayButtonLabel != null)
+            dayButtonLabel.text = "结束当天";
 
         // 重新启用结束当天按钮
         if (endDayButton != null)
@@ -144,6 +145,20 @@ public class CardTestUI : MonoBehaviour
 
     // 仅供 CardTest 独立测试使用
     // 正式主场景由 GameBridge 负责进入次日
+
+    public void OnDayButtonClicked()
+    {
+        if (dayEnded)
+        {
+            enterNextDay.Invoke();
+            return; // 次日已启动，本次点击到此结束。
+        }
+
+        // 先清空余时，再通过已有入口锁牌并请求一次日终。
+        timeController.ClearRemainingForDayEnd();
+        cardBoard.RequestEndDay();
+    }
+
     public void TestNextDay()
     {
         // 只有当天结束后才能进入次日

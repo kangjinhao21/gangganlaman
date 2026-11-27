@@ -41,6 +41,14 @@ public class TimeController : MonoBehaviour
         return true;
     }
 
+    // 主动结束当天：清空余时，让时间文字和进度条同步刷新。
+    public void ClearRemainingForDayEnd()
+    {
+        if (Remaining == 0) return;
+        Remaining = 0;
+        TimeChanged?.Invoke(Remaining);
+    }
+
     // 进入新的一天时重置时间
     public void ResetDay(int maxTime)
     {

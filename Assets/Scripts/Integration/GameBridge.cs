@@ -14,6 +14,8 @@ namespace Kurumi.Integration
         [SerializeField] private InformationWindowController readers;
         [SerializeField] private CanvasGroup tradingGroup;
         [SerializeField] private Button nextDayButton;
+        // 2.5修改：是否使用同一个按钮结束当天和进入次日。
+        [SerializeField] private bool useSingleDayButton = false;
         [Tooltip("Integration test charge copied from the existing StockDebug.money value; not a new production rule.")]
         [Min(0)][SerializeField] private int settlementCharge = 100;
 
@@ -157,14 +159,31 @@ namespace Kurumi.Integration
             return true;
         }
 
+        //2.5下方此方法也有修改
         private void RefreshControls()
         {
-            if (tradingGroup) tradingGroup.interactable = CanAct;
+            // 当天未结束时允许股票交易。
+            if (tradingGroup)
+                tradingGroup.interactable = CanAct;
+
             if (nextDayButton)
-                nextDayButton.interactable = isActiveAndEnabled && configured &&
+            {
+                // 检查当前是否允许进入次日。
+                bool canEnterNextDay =
+                    isActiveAndEnabled && configured &&
                     ledger.Phase == IntegrationDayLedger.DayPhase.Settled &&
                     (!readers || !readers.IsReading);
+
+                // 单按钮模式下，当天进行中也允许点击。
+                if (useSingleDayButton)
+                    nextDayButton.interactable =
+                        CanAct || canEnterNextDay;
+                else
+                    nextDayButton.interactable =
+                        canEnterNextDay;
+            }
         }
+
     }
 
     public sealed class IntegrationSettlementSnapshot
