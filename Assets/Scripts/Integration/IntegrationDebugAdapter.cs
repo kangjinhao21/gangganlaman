@@ -43,7 +43,7 @@ namespace Kurumi.Integration
         private void AddMoney() { if (bridge.CanAct) economy.Money += addAmount; }
         private void ChangePrice()
         {
-            if (bridge.CanAct) economy.ApplyPriceChangePercent(debugMultiplier);
+            if (bridge.CanAct) economy.ApplyPriceMultiplier(debugMultiplier);
         }
         private void EndDay() { bridge.RequestEndDay(); }
     }

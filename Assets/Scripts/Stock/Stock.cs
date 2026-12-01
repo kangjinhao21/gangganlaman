@@ -1,27 +1,53 @@
-using NUnit.Framework;
 using System.Collections.Generic;
-using UnityEngine;
 
+/// <summary>单只股票的价格与持仓状态（纯数据，不依赖 MonoBehaviour）。</summary>
 public class Stock
 {
-    //股票类型（枚举类还没有实现
-    const int mnPrice=100;
-    const int mxPrice =300;
-    public string id = ""; //名字
-    public decimal price = Random.Range(mnPrice, mxPrice); //每股的价格
-    public int has = 0; //持有的股票
-    public decimal initial = 0; //投入的本金
-    public List<decimal> history= new List<decimal>();//股票的历史数据
+    /// <summary>每一天的基准价（策划数值确认前先用测试值）。</summary>
+    public const decimal DefaultBasePrice = 100m;
+
+    private const int MaxHistory = 200;
+
+    public string id = "";
+    public decimal price;
+    public int has = 0;          // 持有份额
+    public decimal initial = 0;  // 投入本金
+    public List<decimal> history = new List<decimal>();
+
+    public Stock() : this(DefaultBasePrice) { }
+
+    public Stock(decimal basePrice)
+    {
+        price = basePrice > 0m ? basePrice : DefaultBasePrice;
+    }
+
+    /// <summary>按百分比调整：+10 表示上涨 10%，-5 表示下跌 5%。</summary>
     public void ApplyPriceChangePercent(float percent)
     {
-        history.Add(price);
-        price *= (decimal)percent;
+        if (float.IsNaN(percent) || float.IsInfinity(percent)) return;
+        ApplyPriceMultiplier(1f + percent / 100f);
     }
-    public void StartNewDay()
+
+    /// <summary>按乘数调整：1.1 表示上涨 10%。调试按钮沿用这个语义。</summary>
+    public void ApplyPriceMultiplier(float multiplier)
     {
-        price = Random.Range(mnPrice, mxPrice);
+        if (float.IsNaN(multiplier) || float.IsInfinity(multiplier) || multiplier <= 0f) return;
+
+        history.Add(price);
+        if (history.Count > MaxHistory) history.RemoveAt(0);
+
+        price *= (decimal)multiplier;
+        if (price < 0m) price = 0m;
+    }
+
+    public void StartNewDay() => StartNewDay(DefaultBasePrice);
+
+    /// <summary>进入次日：价格回到基准价，清空持仓与历史。</summary>
+    public void StartNewDay(decimal basePrice)
+    {
+        price = basePrice > 0m ? basePrice : DefaultBasePrice;
         has = 0;
         initial = 0;
-        List<decimal> history = new List<decimal>();
+        history.Clear();
     }
 }

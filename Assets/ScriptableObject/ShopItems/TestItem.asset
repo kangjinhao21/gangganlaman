@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
+  m_Name: TestItem
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Test
+  ItemType: 0
+  icon: {fileID: 3666511681661444863, guid: c8fc2ac57d00bee4f8e090870ac3da39, type: 3}
+  timely: 0
+  canUse: 0
+  size: 2
+  price: 50
+  text: hiahiahia

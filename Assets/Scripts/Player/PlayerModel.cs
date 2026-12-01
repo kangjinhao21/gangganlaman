@@ -6,33 +6,115 @@ public class PlayerModel
 {
     public event UnityAction<decimal> OnMoneyChanged;
     public event UnityAction<Stock> OnStockChanged;
+    public event UnityAction OnWorkCountChanged;
+    public event UnityAction OnBackpackCapacityChanged;
+    public event UnityAction OnBackpackChanged;
 
-    decimal money = 0;
+    public const decimal DefaultStartingMoney = 1000m;   // 开局现金（测试值）
+    public const int maxWorkCount = 2;                   // 每天可打工次数
+    public const int DefaultCapacity = 64;               // 背包容量
+
+    decimal money = DefaultStartingMoney;
     Stock stock;
+    int workCount = maxWorkCount;
+    int backpackCapacity = DefaultCapacity;
+    int usedCapacity = 0;
+
+    List<BackpackItemData> backpack = new List<BackpackItemData>();
+
+    public int BackpackCapacity
+    {
+        get { return backpackCapacity; }
+        set
+        {
+            if (backpackCapacity == value) return;
+            backpackCapacity = value;
+            OnBackpackCapacityChanged?.Invoke();
+        }
+    }
 
     public decimal Money
     {
         get { return money; }
         set
         {
-            if (money == value)
-                return;
+            if (money == value) return;
             money = value;
             OnMoneyChanged?.Invoke(money);
         }
     }
 
+    public int UsedCapacity
+    {
+        get { return usedCapacity; }
+        set
+        {
+            if (usedCapacity == value) return;
+            usedCapacity = value;
+            OnBackpackChanged?.Invoke();
+        }
+    }
+
     public Stock Stock
     {
-        get 
-        {
-            
-            return stock; 
-        }
+        get { return stock; }
         set
         {
             stock = value;
             OnStockChanged?.Invoke(stock);
+        }
+    }
+
+    public int WorkCount
+    {
+        get { return workCount; }
+        set
+        {
+            workCount = value;
+            OnWorkCountChanged?.Invoke();
+        }
+    }
+
+    public BackpackItemData GetItem(int i)
+    {
+        if (i >= 0 && i < backpack.Count) return backpack[i];
+        return null;
+    }
+
+    public BackpackItemData GetItem(string itemName)
+    {
+        for (int i = 0; i < backpack.Count; i++)
+        {
+            var item = backpack[i];
+            if (item != null && item.itemData != null && item.itemData.itemName == itemName)
+                return item;
+        }
+        return null;
+    }
+
+    /// <summary>数量减一；减到 0 就从背包移除并回收容量。找不到返回 false。</summary>
+    public bool ItemSubtract(string itemName)
+    {
+        var item = GetItem(itemName);
+        if (item == null) return false;
+
+        if (item.count > 0) item.count--;
+
+        if (item.itemData != null)
+            UsedCapacity = Mathf.Max(0, UsedCapacity - item.itemData.size);
+
+        if (item.count <= 0) backpack.Remove(item);
+        OnBackpackChanged?.Invoke();
+        return true;
+    }
+
+    public List<BackpackItemData> Backpack
+    {
+        get { return backpack; }
+        set
+        {
+            backpack = value ?? new List<BackpackItemData>();
+            OnBackpackChanged?.Invoke();
         }
     }
 }
