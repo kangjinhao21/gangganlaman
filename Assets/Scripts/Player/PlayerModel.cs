@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
-using static UnityEditor.Progress;
 
 public class PlayerModel
 {
@@ -18,117 +16,102 @@ public class PlayerModel
     public const int maxWorkCount = 3;
     public const int DefaultCapacity = 64;
     int workCount = maxWorkCount;
-    int backpackCapacity= DefaultCapacity;
+    int backpackCapacity = DefaultCapacity;
     int usedCapacity = 0;
-    List<BackpackItems> backpack = new List<BackpackItems>();
+
+    // 只存纯数据，不再存 MonoBehaviour
+    List<BackpackItemData> backpack = new List<BackpackItemData>();
+
     public int BackpackCapacity
     {
         get { return backpackCapacity; }
         set
         {
-            if (backpackCapacity == value)
-                return;
+            if (backpackCapacity == value) return;
             backpackCapacity = value;
             OnBackpackCapacityChanged?.Invoke();
         }
     }
+
     public decimal Money
     {
         get { return money; }
         set
         {
-            if (money == value)
-                return;
+            if (money == value) return;
             money = value;
             OnMoneyChanged?.Invoke(money);
         }
     }
+
     public int UsedCapacity
     {
         get { return usedCapacity; }
         set
         {
-            if (usedCapacity == value)
-                return;
+            if (usedCapacity == value) return;
             usedCapacity = value;
-            OnMoneyChanged?.Invoke(usedCapacity);
+            OnBackpackChanged?.Invoke();      // 原来错发成了 OnMoneyChanged
         }
     }
 
     public Stock Stock
     {
-        get 
-        {
-            
-            return stock; 
-        }
+        get { return stock; }
         set
         {
             stock = value;
             OnStockChanged?.Invoke(stock);
         }
     }
+
     public int WorkCount
     {
-        get
-        {
-
-            return workCount;
-        }
+        get { return workCount; }
         set
         {
             workCount = value;
             OnWorkCountChanged?.Invoke();
         }
     }
-    public BackpackItems GetItem(int i)
+
+    public BackpackItemData GetItem(int i)
     {
-        if (i < backpack.Count) return backpack[i];
-        return null; 
-    }
-    public BackpackItems GetItem(string id)
-    {
-        for(int i = 0; i < backpack.Count; i++)
-        {
-            Debug.Log($" 现在是 {backpack[i].itemData.itemName}    我要找 {id}");
-            if (id== backpack[i].itemData.itemName)
-            {
-                Debug.Log("找到了 "+ id);
-                return backpack[i];
-            }
-        }
-        Debug.Log("没有找到 " + id);
+        if (i >= 0 && i < backpack.Count) return backpack[i];
         return null;
     }
-    public void ItemSubtract(string id)
+
+    public BackpackItemData GetItem(string itemName)
     {
-        BackpackItems dicItem = GetItem(id);
-       // Debug.Log($"使用之前的 {dicItem.itemData.itemName} ,的数量为 {dicItem.count}");
-        if (dicItem == null || dicItem.count <= 0)
+        for (int i = 0; i < backpack.Count; i++)
         {
-            backpack.Remove(dicItem);
-            return ;
+            var item = backpack[i];
+            if (item != null && item.itemData != null && item.itemData.itemName == itemName)
+                return item;
         }
-        dicItem.count--;
-        usedCapacity -= dicItem.itemData.size;
-        //BackpackCapacity -= dicItem.itemData.size;
-        Debug.Log($"使用之后的 {dicItem.itemData.itemName} ,的数量为 {dicItem.count}");
-        if (dicItem.count <= 0)
-        {
-            backpack.Remove(dicItem);
-            Debug.Log($"移除了 {dicItem.itemData.itemName} ,的数量为 {dicItem.count}");
-        }
-        return ;
+        return null;
     }
-    public List<BackpackItems> Backpack
+
+    /// <summary>数量减一；减到 0 就从背包移除，并回收占用的容量。</summary>
+    public void ItemSubtract(string itemName)
     {
-        get
-        {
-            return backpack;
-        }
+        var item = GetItem(itemName);
+        if (item == null) return;
+
+        if (item.count > 0) item.count--;
+
+        if (item.itemData != null)
+            UsedCapacity = Mathf.Max(0, UsedCapacity - item.itemData.size);
+
+        if (item.count <= 0) backpack.Remove(item);
+    }
+
+    public List<BackpackItemData> Backpack
+    {
+        get { return backpack; }
         set
         {
-            backpack = value;
+            backpack = value ?? new List<BackpackItemData>();
             OnBackpackChanged?.Invoke();
         }
     }

@@ -5,11 +5,12 @@ public class ShopController : MonoBehaviour
 {
     int shopItemsNum = 3;
     public int ShopItemsNum { get { return shopItemsNum; } }
+
     public static ShopController Instance { get; set; }
 
     public event UnityAction<ShopItems> OnUpdateItemDes;
     public event UnityAction OnUpdateItemButton;
-    
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -20,32 +21,32 @@ public class ShopController : MonoBehaviour
         Instance = this;
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-      
-    }
     public void UpdateItemDes(ShopItems items)
     {
-        
         OnUpdateItemDes?.Invoke(items);
     }
+
     public void UpdateItemButton()
     {
         OnUpdateItemButton?.Invoke();
     }
-    public bool BuyItem(BackpackItems items)
-    {
 
-        
-        if (StockController.Instance.Money < (decimal)items.itemData.price || BackpackController.Instance.UsedCapacity+items.itemData.size>BackpackController.Instance.BackpackCapacity)
-        {
-            //print($"{StockController.Instance.Money} > {(decimal)items.itemData.price}");
-            return false;
-        }
-        StockController.Instance.Money -= (decimal)items.itemData.price;
-        print(StockController.Instance.Money);
-        BackpackController.Instance.AddItem(items);
+    /// <summary>买一件物品：先校验余额与容量，再把物品放进背包，最后扣钱。</summary>
+    public bool BuyItem(BackpackItemData item)
+    {
+        if (item == null || item.itemData == null) return false;
+
+        var stock = StockController.Instance;
+        var bag = BackpackController.Instance;
+        if (stock == null || bag == null) return false;
+
+        decimal price = (decimal)item.itemData.price;
+        if (stock.Money < price) return false;
+
+        // AddItem 内部会再校验一次容量；失败则不扣钱
+        if (!bag.AddItem(item)) return false;
+
+        stock.Money -= price;
         return true;
     }
 }

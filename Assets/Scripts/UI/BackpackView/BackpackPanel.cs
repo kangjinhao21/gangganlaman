@@ -1,12 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
-using Unity.AppUI.UI;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
-using UnityEngine.UIElements;
-using static UnityEditor.Progress;
-using Button = UnityEngine.UI.Button;
 
 public class BackpackPanel : MonoBehaviour
 {
@@ -16,98 +11,95 @@ public class BackpackPanel : MonoBehaviour
     public TMP_Text Capacity;
     public Button Close;
     public Button UseItem;
-    public List<BackpackItems> itemButtonList= new  List<BackpackItems>();
+
+    [Tooltip("已创建出来的格子视图，只由本面板创建和使用")]
+    public List<BackpackItems> itemButtonList = new List<BackpackItems>();
+
+    [Tooltip("格子预制体（不是场景里的实例）")]
     public BackpackItems itemButton;
+
     public BackpackItems nowItem;
 
-
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         DefaultItemDes();
-        BackpackController.Instance.OnItemsAdd += AddButton; print("bu初始化");
-        BackpackController.Instance.InitFinished();
         Close.onClick.AddListener(Onclose);
         UseItem.onClick.AddListener(OnUseItem);
-        BackpackController.Instance.OnClickItemButton+= UpdateItemDescribe;
-
-
+        BackpackController.Instance.OnClickItemButton += UpdateItemDescribe;
         UpdateSelf();
     }
 
-    // Update is called once per frame
-    void Update()
+    void OnDestroy()
     {
-        
+        if (BackpackController.Instance != null)
+            BackpackController.Instance.OnClickItemButton -= UpdateItemDescribe;
     }
+
     void Onclose()
     {
         gameObject.SetActive(false);
     }
+
     void OnUseItem()
     {
+        if (nowItem == null) return;
         BackpackController.Instance.UseItem(nowItem);
-        if(nowItem.count <= 0)
-        {
-            nowItem = null;
-            DefaultItemDes();
-            
-        }UpdateSelf();
+        nowItem = null;
+        DefaultItemDes();
+        UpdateSelf();
     }
+
     void DefaultItemDes()
     {
         ItemDescription.text = "";
         ItemName.text = "";
         UseItem.gameObject.SetActive(false);
-        
     }
+
+    /// <summary>按数据全量刷新：数量不够就补格子，多余的隐藏。</summary>
     public void UpdateSelf()
     {
-        //BackpackItems items = gameObject.AddComponent<BackpackItems>();
         DefaultItemDes();
-        
-        for (int i=0;i<Mathf.Max(itemButtonList.Count, BackpackController.Instance.Backpack.Count);i++)
+
+        var bag = BackpackController.Instance.Backpack;
+        EnsureViewCount(bag.Count);
+
+        for (int i = 0; i < itemButtonList.Count; i++)
         {
+            var view = itemButtonList[i];
+            bool hasData = i < bag.Count && bag[i] != null && bag[i].itemData != null;
 
+            if (view.gameObject.activeSelf != hasData)
+                view.gameObject.SetActive(hasData);
 
-            BackpackItems items = BackpackController.Instance.GetItemData(i);
-            
-            //print($"{i}  cout  {items.count}       name  {items.itemData.itemName}");
-            if (i >= itemButtonList.Count)
-            {
-                BackpackItems newitems= Instantiate(itemButton, view.transform);
-                itemButtonList.Add(newitems);
-            }
-            //print(itemButtonList.Count.ToString() + "  " + i.ToString());
-            if(items ==null || items.itemData==null)
-            {
-                itemButtonList[i].gameObject.SetActive(false);
-                continue;
-            }
-            if (itemButtonList[i].gameObject.activeSelf == false) itemButtonList[i].gameObject.SetActive(true);
-            itemButtonList[i].itemData = items.itemData;
-            itemButtonList[i].count= items.count;
-            var a = itemButtonList[i].GetComponent<BackpackItems>();
-            a.UpdateSelf();
-            
+            if (!hasData) continue;
+
+            view.itemData = bag[i].itemData;
+            view.count = bag[i].count;
+            view.UpdateSelf();
         }
-        int capacity = BackpackController.Instance.UsedCapacity;
-        Capacity.text = "容量  " + capacity.ToString() + " / " + (BackpackController.Instance.BackpackCapacity).ToString();
+
+        Capacity.text = "容量  " + BackpackController.Instance.UsedCapacity
+                       + " / " + BackpackController.Instance.BackpackCapacity;
     }
-    void UpdateItemDescribe(BackpackItems items)
+
+    /// <summary>只负责保证格子视图数量够用，不碰内容。</summary>
+    void EnsureViewCount(int need)
     {
-        
-        ItemDescription.text=items.itemData.text;
-        ItemName.text= items.itemData.itemName;
-        if (items.itemData.canUse) UseItem.gameObject.SetActive(false);
-        else UseItem.gameObject.SetActive(true);
-        nowItem = items;
+        while (itemButtonList.Count < need)
+        {
+            var v = Instantiate(itemButton, view.transform);
+            itemButtonList.Add(v);
+        }
     }
-    void AddButton(BackpackItems items)
+
+    void UpdateItemDescribe(BackpackItems itemView)
     {
-        print("添加按钮");
-        itemButtonList.Add(items);
-      //  print(itemButtonList.Count);
+        if (itemView == null || itemView.itemData == null) return;
+
+        ItemDescription.text = itemView.itemData.text;
+        ItemName.text = itemView.itemData.itemName;
+        UseItem.gameObject.SetActive(!itemView.itemData.canUse);
+        nowItem = itemView;
     }
 }

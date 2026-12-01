@@ -1,9 +1,8 @@
 using TMPro;
-using Unity.AppUI.UI;
 using UnityEngine;
 using UnityEngine.UI;
-//using UnityEngine.UIElements;
-using Button = UnityEngine.UI.Button;
+
+/// <summary>背包里的一个格子（纯显示用），数据由 BackpackPanel 从 BackpackItemData 灌进来。</summary>
 public class BackpackItems : MonoBehaviour
 {
     public Image itemTexture;
@@ -11,42 +10,26 @@ public class BackpackItems : MonoBehaviour
     public Button itemButton;
     public TMP_Text countText;
     public int count = 0;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    public void Start()
-    {
-        if (itemButton == null) return;
-        itemButton.onClick.AddListener(itemButtonClicked);
-        BackpackController.Instance.OnInitFinished += Init;
-        UpdateSelf();
-        //print("11111?");
 
+    void Start()
+    {
+        if (itemButton != null)
+            itemButton.onClick.AddListener(itemButtonClicked);
+        // 不在这里 UpdateSelf：内容由 BackpackPanel 统一灌入，
+        // 否则新创建的格子在 Start 时会把面板刚设好的数据清空。
     }
-    /*
-             if (BackpackController.Instance != null)
-        {
-            BackpackController.Instance.AddItemButton(this);
-        }
-     
-     */
-    // Update is called once per frame
+
     public void UpdateSelf()
     {
-        if (itemData != null) itemTexture.sprite = itemData.icon;
-        else itemTexture.sprite = null;
-        countText.text = count.ToString();
-        if (count == 1) countText.text = "";
+        if (itemTexture != null)
+            itemTexture.sprite = (itemData != null) ? itemData.icon : null;
 
+        if (countText != null)
+            countText.text = count > 1 ? count.ToString() : "";
     }
-    void Init()
-    {
-        BackpackController.Instance.AddItemButton(this);
-    }
-    //void 
+
     void itemButtonClicked()
     {
-        print("我被点了QAQ");
-        UpdateSelf();
         BackpackController.Instance.ClickItemButton(this);
     }
-
 }
