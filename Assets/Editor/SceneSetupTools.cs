@@ -87,6 +87,50 @@ public static class SceneSetupTools
         Debug.Log($"[Inspect] 检查完毕：{all.Length} 个 MonoBehaviour，发现 {missing} 处待确认。");
     }
 
+    [MenuItem(MenuRoot + "0. 一键补全（道具表 + 解析器 + 结局面板）")]
+    public static void SetupAll()
+    {
+        EnsureItemsDic();
+        AddInvestmentResolver();
+        BuildResultPanel();
+        Debug.Log("[Setup] 一键补全结束：Ctrl+S 保存场景，然后进 Play 试一局。");
+    }
+
+    [MenuItem(MenuRoot + "0a. 补全道具表 ItemsDic")]
+    public static void EnsureItemsDic()
+    {
+        var dic = Object.FindAnyObjectByType<ItemsDic>(FindObjectsInactive.Include);
+        if (dic == null)
+        {
+            GameObject host = GameObject.Find("Controllers");
+            if (host == null) host = GameObject.Find("GameRoot");
+
+            var go = new GameObject("ItemsDic");
+            if (host != null) go.transform.SetParent(host.transform, false);
+            Undo.RegisterCreatedObjectUndo(go, "Create ItemsDic");
+
+            dic = go.AddComponent<ItemsDic>();
+            Debug.Log($"[Setup] 新建了 ItemsDic（挂在 {(host != null ? host.name : "根节点")} 下）。");
+        }
+
+        var guids = AssetDatabase.FindAssets("t:ItemData", new[] { "Assets/Resources/ShopItems" });
+        var list = dic.itemsList;
+        int added = 0;
+        foreach (var guid in guids)
+        {
+            var path = AssetDatabase.GUIDToAssetPath(guid);
+            var asset = AssetDatabase.LoadAssetAtPath<ItemData>(path);
+            if (asset == null) continue;
+            if (list.Contains(asset)) continue;
+            list.Add(asset);
+            added++;
+        }
+
+        EditorUtility.SetDirty(dic);
+        EditorSceneManager.MarkSceneDirty(dic.gameObject.scene);
+        Debug.Log($"[Setup] ItemsDic 现在有 {list.Count} 个道具（本次补充 {added} 个）。");
+    }
+
     [MenuItem(MenuRoot + "2. 搭建结局面板")]
     public static void BuildResultPanel()
     {
