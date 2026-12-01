@@ -45,7 +45,7 @@ public static class SceneSetupTools
 
         var critical = new (string name, System.Type type)[]
         {
-            ("GameBridge", typeof(GameBridge)),
+            ("GameBridge", typeof(Kurumi.Integration.GameBridge)),
             ("TimeController", typeof(TimeController)),
             ("StockController", typeof(StockController)),
             ("BackpackController", typeof(BackpackController)),
@@ -66,7 +66,7 @@ public static class SceneSetupTools
             }
         }
 
-        var all = Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        var all = Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include);
         foreach (var mb in all)
         {
             if (mb == null) continue;
