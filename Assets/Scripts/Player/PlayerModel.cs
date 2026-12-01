@@ -17,7 +17,7 @@ public class PlayerModel
     public const int TotalDays = 7;                      // 总天数
     public const int DailyTimeSlots = 10;                // 每日总时间格
     public const int maxWorkCount = 2;                   // 每日打工上限
-    public const int DefaultCapacity = 64;               // 背包容量
+    public const int DefaultCapacity = 3;                // 背包容量（= 道具栏 3 槽，道具 size 均为 1）
 
     decimal money = DefaultStartingMoney;
     Stock stock;
