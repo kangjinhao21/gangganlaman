@@ -1,0 +1,124 @@
+using System;
+using UnityEngine;
+using UnityEngine.Events;
+
+/// <summary>
+/// 投资类道具结算器：投资保险 / 杠杆协议 / 止损协议。
+/// 数值来源《道具与商店表》：杠杆 ×1.5、保险补偿亏损 50%（单次最多 60 元）、止损最大亏损 8%。
+///
+/// 用法：玩家在背包里"使用"道具 → 记为待生效 → 下一次翻牌（StockController.ApplyPriceChangePercent）
+/// 时生效并消耗。按策划表"单次翻牌投资类道具上限 1"，一次翻牌只允许一件投资道具生效。
+/// </summary>
+public class InvestmentItemResolver : MonoBehaviour
+{
+    public static InvestmentItemResolver Instance { get; set; }
+
+    [Header("策划数值（道具与商店表）")]
+    [SerializeField] private float leverageMultiplier = 1.5f;      // 杠杆协议：盈亏放大倍数
+    [SerializeField] private float insuranceRefundRatio = 0.5f;    // 投资保险：亏损补偿比例
+    [SerializeField] private float insuranceMaxRefund = 60f;       // 投资保险：单次补偿上限（元）
+    [SerializeField] private float stopLossMaxDropPercent = 8f;    // 止损协议：跌幅上限（百分点）
+
+    /// <summary>道具被激活（等待下一次翻牌）。参数为道具名，接 UI 提示用。</summary>
+    public event UnityAction<string> OnEffectActivated;
+
+    ItemData pending;
+
+    public bool HasPending => pending != null;
+    public string PendingName => pending != null ? pending.itemName : null;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
+
+    public static bool IsInvestmentEffect(ItemEffect effect)
+    {
+        return effect == ItemEffect.Insurance ||
+               effect == ItemEffect.Leverage ||
+               effect == ItemEffect.StopLoss;
+    }
+
+    /// <summary>能不能激活（已有别的投资道具待生效时不能）。</summary>
+    public bool CanActivate(ItemData item)
+    {
+        if (item == null || !IsInvestmentEffect(item.effect)) return false;
+        if (pending != null && pending != item)
+        {
+            Debug.LogWarning($"[Investment] 本次翻牌已经有“{pending.itemName}”待生效，同一时间只能用一件投资道具。");
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>激活一件投资道具，等下一次翻牌时生效。</summary>
+    public bool Activate(ItemData item)
+    {
+        if (!CanActivate(item)) return false;
+
+        pending = item;
+        Debug.Log($"[Investment] 已激活“{item.itemName}”，下一次翻牌生效。");
+        OnEffectActivated?.Invoke(item.itemName);
+        return true;
+    }
+
+    /// <summary>取消待生效的道具（比如进入次日时）。</summary>
+    public void ClearPending()
+    {
+        pending = null;
+    }
+
+    /// <summary>
+    /// 修正翻牌产生的涨跌幅，并返回需要额外补给玩家的现金（保险补偿）。
+    /// </summary>
+    /// <param name="percent">原始涨跌幅，10 表示 +10%</param>
+    /// <param name="price">翻牌前的股价</param>
+    /// <param name="shares">当前持仓股数</param>
+    /// <param name="cashDelta">输出：额外现金变化（保险补偿为正）</param>
+    public float ResolvePercent(float percent, decimal price, int shares, out decimal cashDelta)
+    {
+        cashDelta = 0m;
+
+        var item = pending;
+        pending = null;          // 用掉即失效（一次性）
+        if (item == null) return percent;
+
+        switch (item.effect)
+        {
+            case ItemEffect.StopLoss:
+                if (percent < -stopLossMaxDropPercent)
+                {
+                    Debug.Log($"[Investment] 止损协议生效：{percent:0.##}% 截断为 -{stopLossMaxDropPercent:0.##}%");
+                    percent = -stopLossMaxDropPercent;
+                }
+                break;
+
+            case ItemEffect.Leverage:
+                Debug.Log($"[Investment] 杠杆协议生效：{percent:0.##}% × {leverageMultiplier} = {percent * leverageMultiplier:0.##}%");
+                percent *= leverageMultiplier;
+                break;
+
+            case ItemEffect.Insurance:
+                if (percent < 0f && shares > 0 && price > 0m)
+                {
+                    decimal loss = shares * price * (decimal)(-percent / 100f);
+                    decimal refund = Math.Min(loss * (decimal)insuranceRefundRatio,
+                                              (decimal)insuranceMaxRefund);
+                    cashDelta = Math.Round(refund, 2, MidpointRounding.AwayFromZero);
+                    Debug.Log($"[Investment] 投资保险生效：浮亏 {loss:0.00}，补偿 {cashDelta:0.00}");
+                }
+                else
+                {
+                    Debug.Log($"[Investment] 投资保险未触发（本次 {percent:0.##}%，持仓 {shares} 股）。");
+                }
+                break;
+        }
+
+        return percent;
+    }
+}

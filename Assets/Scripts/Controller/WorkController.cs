@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -81,6 +82,15 @@ public class WorkController : MonoBehaviour
     /// <summary>自己完成一次完整打工（扣时间格 + 发工资 + 扣次数）。保留给现有 UI 用。</summary>
     public bool Work()
     {
+        // 已经由 A 侧接管资格检查与发钱：这里只驱动回调，不自扣时间
+        if (checkHandler != null)
+        {
+            if (!checkHandler()) return false;
+            if (!ConsumeWorkCount()) return false;
+            creditHandler?.Invoke(incomePerWork);
+            return true;
+        }
+
         if (!CanWork()) return false;
 
         var clock = TimeController.Instance;
@@ -89,5 +99,36 @@ public class WorkController : MonoBehaviour
         CreditWorkIncome(incomePerWork);
         ConsumeWorkCount();
         return true;
+    }
+
+    // ================= 与 A 侧的绑定接口 =================
+
+    Func<bool> checkHandler;
+    Action<int> creditHandler;
+
+    public bool IsBoundToExternal => checkHandler != null;
+
+    /// <summary>
+    /// 按《第三阶段 B 分工》的约定，由 A 侧把"能不能打工"和"发工资"交给 B：
+    /// A 调 BindWorkHandler(check, credit)，B 在 Work() 里先 check() 再 credit(工资额)。
+    /// check 返回 false 表示条件不足（次数/时间/结算期），credit 负责真正入账。
+    /// </summary>
+    public void BindWorkHandler(Func<bool> check, Action<int> credit)
+    {
+        if (check == null || credit == null)
+        {
+            Debug.LogWarning("[Work] BindWorkHandler 收到空引用，绑定无效。");
+            return;
+        }
+
+        checkHandler = check;
+        creditHandler = credit;
+        Debug.Log("[Work] 已绑定 A 侧的打工回调（check + credit）。");
+    }
+
+    public void UnbindWorkHandler()
+    {
+        checkHandler = null;
+        creditHandler = null;
     }
 }

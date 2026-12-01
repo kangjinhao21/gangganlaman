@@ -124,12 +124,26 @@ public class StockController : MonoBehaviour
         return true;
     }
 
-    /// <summary>翻牌结果：百分比，+10 表示上涨 10%。</summary>
+    /// <summary>翻牌结果：百分比，+10 表示上涨 10%。投资类道具会在这里修正涨跌幅。</summary>
     public void ApplyPriceChangePercent(float percent)
     {
         var stock = playerModel.Stock;
         if (stock == null) return;
+
+        // 投资保险 / 杠杆协议 / 止损协议：在价格变动前修正
+        decimal cashDelta = 0m;
+        var resolver = InvestmentItemResolver.Instance;
+        if (resolver != null)
+            percent = resolver.ResolvePercent(percent, stock.price, stock.has, out cashDelta);
+
         stock.ApplyPriceChangePercent(percent);
+
+        if (cashDelta != 0m)
+        {
+            playerModel.Money += cashDelta;
+            Debug.Log($"[Stock] 投资保险补偿到账 {cashDelta:0.00}，当前现金 {playerModel.Money:0.00}");
+        }
+
         OnStockChanged?.Invoke(stock);
     }
 

@@ -43,20 +43,55 @@ public class BackpackController : MonoBehaviour
         return true;
     }
 
-    /// <summary>道具效果。目前只实现了时间类，其余类型先记录日志。</summary>
+    /// <summary>道具效果。按 ItemData.effect 分发；effect 还是 Auto 时回退到 ItemType 的旧逻辑。</summary>
     private void ApplyItemEffect(ItemData data)
     {
-        if (!data.canUse) return;
-
-        switch (data.ItemType)
+        if (!data.canUse)
         {
-            case ItemType.Time:
+            Debug.Log($"[Item] “{data.itemName}” 是持有型道具，不能主动使用。");
+            return;
+        }
+
+        var effect = data.effect;
+        if (effect == ItemEffect.Auto)
+        {
+            // 兼容老资产：时间类走加时间，其余先记日志
+            effect = data.ItemType == ItemType.Time ? ItemEffect.GainTime : ItemEffect.Auto;
+        }
+
+        switch (effect)
+        {
+            case ItemEffect.GainTime:
                 if (TimeController.Instance != null)
+                {
                     TimeController.Instance.GainTime(itemTimeGain);
+                    Debug.Log($"[Item] 使用“{data.itemName}”，时间 +{itemTimeGain} 格。");
+                }
+                break;
+
+            case ItemEffect.Insurance:
+            case ItemEffect.Leverage:
+            case ItemEffect.StopLoss:
+                if (InvestmentItemResolver.Instance == null)
+                {
+                    Debug.LogWarning("[Item] 场景里缺少 InvestmentItemResolver，投资类道具无法生效。");
+                    break;
+                }
+                if (InvestmentItemResolver.Instance.Activate(data))
+                    Debug.Log($"[Item] 使用“{data.itemName}”，下一次翻牌生效。");
+                break;
+
+            case ItemEffect.ReduceInfoCost:
+            case ItemEffect.ReduceMailWait:
+            case ItemEffect.RaiseAccuracy:
+            case ItemEffect.InfoDiscount:
+                // 这几种要改 A 侧信息渠道的耗时 / 准确率，等 A 提供
+                // CanActivateInfoDiscount(itemId) / TryActivateInfoDiscount(itemId) 之后接进来。
+                Debug.LogWarning($"[Item] “{data.itemName}” 需要 A 侧信息渠道接口，暂未生效。");
                 break;
 
             default:
-                Debug.Log($"[Item] “{data.itemName}”({data.ItemType}) 的效果尚未实现。");
+                Debug.LogWarning($"[Item] “{data.itemName}”({data.ItemType}) 没有配置 effect，效果未实现。");
                 break;
         }
     }
