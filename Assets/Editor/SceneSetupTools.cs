@@ -93,6 +93,7 @@ public static class SceneSetupTools
         EnsureItemsDic();
         AddInvestmentResolver();
         BuildResultPanel();
+        BuildSettlementToast();
         Debug.Log("[Setup] 一键补全结束：Ctrl+S 保存场景，然后进 Play 试一局。");
     }
 
@@ -204,6 +205,69 @@ public static class SceneSetupTools
         EditorSceneManager.MarkSceneDirty(root.scene);
         Selection.activeGameObject = root;
         Debug.Log("[Setup] 结局面板搭好了（默认隐藏）。位置字号不满意直接改，记得 Ctrl+S 保存场景。");
+    }
+
+    [MenuItem(MenuRoot + "2b. 搭建每日结算提示")]
+    public static void BuildSettlementToast()
+    {
+        var canvas = Object.FindAnyObjectByType<Canvas>();
+        if (canvas == null)
+        {
+            Debug.LogError("[Setup] 当前场景里没有 Canvas，先建一个 UI Canvas 再点这个菜单。");
+            return;
+        }
+
+        var old = Object.FindAnyObjectByType<SettlementToast>(FindObjectsInactive.Include);
+        if (old != null)
+        {
+            Debug.LogWarning($"[Setup] 场景里已经有每日结算提示了（{old.name}），先手动删掉再重来。");
+            Selection.activeGameObject = old.gameObject;
+            return;
+        }
+
+        var font = TMP_Settings.defaultFontAsset;
+        if (font == null) Debug.LogWarning("[Setup] 没有默认 TMP 字体，文字可能不显示，记得手动指定字体。");
+
+        // 提示条本体：Canvas 顶部居中的一条深色底
+        var bar = new GameObject("每日结算提示(Toast)",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var rect = bar.GetComponent<RectTransform>();
+        rect.SetParent(canvas.transform, false);
+        rect.anchorMin = new Vector2(0.5f, 1f);
+        rect.anchorMax = new Vector2(0.5f, 1f);
+        rect.pivot = new Vector2(0.5f, 1f);
+        rect.sizeDelta = new Vector2(940f, 64f);
+        rect.anchoredPosition = new Vector2(0f, -150f);
+
+        var bg = bar.GetComponent<Image>();
+        bg.color = new Color(0.06f, 0.09f, 0.07f, 0.92f);
+        bg.raycastTarget = false;
+
+        var label = CreateText(bar.transform, "内容", font, 26, TextAlignmentOptions.Center, Color.white);
+        var labelRect = label.rectTransform;
+        labelRect.anchorMin = Vector2.zero;
+        labelRect.anchorMax = Vector2.one;
+        labelRect.offsetMin = new Vector2(18f, 0f);
+        labelRect.offsetMax = new Vector2(-18f, 0f);
+        label.text = "第 1 天结算　收盘 ¥100.00　清仓 0 股　生活费 -¥40　结余 ¥960.00";
+
+        // 常驻宿主：脚本必须挂在不会被隐藏的物体上，否则 Awake 不执行、订阅不到结算事件
+        GameObject hostParent = GameObject.Find("Controllers");
+        var host = new GameObject("SettlementToastHost");
+        if (hostParent != null) host.transform.SetParent(hostParent.transform, false);
+
+        var toast = host.AddComponent<SettlementToast>();
+        var so = new SerializedObject(toast);
+        so.FindProperty("root").objectReferenceValue = bar;
+        so.FindProperty("label").objectReferenceValue = label;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        Undo.RegisterCreatedObjectUndo(bar, "Build Settlement Toast");
+        bar.SetActive(false);
+
+        EditorSceneManager.MarkSceneDirty(bar.scene);
+        Selection.activeGameObject = bar;
+        Debug.Log("[Setup] 每日结算提示搭好了（默认隐藏）。位置/字号/停留秒数随便调，记得 Ctrl+S 保存场景。");
     }
 
     private static TextMeshProUGUI CreateText(Transform parent, string name, TMP_FontAsset font,
