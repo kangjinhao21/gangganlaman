@@ -57,35 +57,26 @@ public class ShopPanel : MonoBehaviour
         buyButton.gameObject.SetActive(true);
     }
 
-    /// <summary>刷新货架：保证格子数量，然后从物品列表里不重复地抽。</summary>
+    /// <summary>把控制器算好的当日货架渲染到格子上。</summary>
     public void Init()
     {
-        var dic = ItemsDic.Instance;
-        if (dic == null || dic.itemsList == null || dic.itemsList.Count == 0) return;
+        var shop = ShopController.Instance;
+        if (shop == null) return;
 
-        int num = ShopController.Instance.ShopItemsNum;
-        EnsureSlots(num);
+        shop.EnsureTodayStock();
+        var stock = shop.TodayStock;
 
-        // 洗牌索引，保证三个格子不重复
-        var indices = new List<int>();
-        for (int i = 0; i < dic.itemsList.Count; i++) indices.Add(i);
-        for (int i = indices.Count - 1; i > 0; i--)
+        EnsureSlots(Mathf.Max(1, stock.Count));
+
+        for (int i = 0; i < ShopItemsList.Count; i++)
         {
-            int j = Random.Range(0, i + 1);
-            int tmp = indices[i];
-            indices[i] = indices[j];
-            indices[j] = tmp;
-        }
-
-        for (int i = 0; i < num; i++)
-        {
-            var data = dic.itemsList[indices[i % indices.Count]];
-            ShopItemsList[i].itemData = data;
+            bool hasItem = i < stock.Count;
+            ShopItemsList[i].itemData = hasItem ? stock[i] : null;
             ShopItemsList[i].UpdateSelf();
         }
 
         DefaultText();
-        ShopController.Instance.UpdateItemButton();
+        shop.UpdateItemButton();
     }
 
     void EnsureSlots(int num)
@@ -116,9 +107,13 @@ public class ShopPanel : MonoBehaviour
         }
 
         // 背包物品是纯数据对象，直接 new；不再复制整个商店面板
-        var toBuy = new BackpackItemData((ItemData)nowItem.itemData.Clone(), 1);
+        var source = nowItem.itemData;
+        var toBuy = new BackpackItemData((ItemData)source.Clone(), 1);
 
         if (!ShopController.Instance.BuyItem(toBuy)) return;
+
+        // 库存只有 1 件：买走就从当日货架下架
+        ShopController.Instance.MarkSold(source);
 
         nowItem.itemTexture.sprite = null;
         nowItem.itemData = null;

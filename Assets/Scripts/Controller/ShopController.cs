@@ -1,12 +1,35 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-/// <summary>商店：刷新货架、校验余额与容量、扣款入库。</summary>
+/// <summary>
+/// 商店：每日刷新货架、校验解锁天数 / 余额 / 容量、扣款入库。
+/// 规则来源《道具与商店表》商店配置：每日上架 3 件、每种库存 1、至少 1 件信息类、
+/// 当日售罄不补、不同天可重复上架、不支持手动刷新。
+/// </summary>
 public class ShopController : MonoBehaviour
 {
     [SerializeField] private int shopItemsNum = 3;
-    [Tooltip("勾上后，未到解锁天数的道具买不了")]
+    [Tooltip("每天至少上架几件信息类道具")]
+    [SerializeField] private int guaranteedInfoPerDay = 1;
+    [Tooltip("勾上后，未到解锁天数的道具买不了 / 刷不出来")]
     [SerializeField] private bool enforceUnlockDay = true;
+    [Tooltip("当日不重复上架同一种道具")]
+    [SerializeField] private bool uniquePerDay = true;
+
+    public int ShopItemsNum => shopItemsNum;
+    public static ShopController Instance { get; set; }
+
+    public event UnityAction<ShopItems> OnUpdateItemDes;
+    public event UnityAction OnUpdateItemButton;
+    public event UnityAction OnShopRefreshed;
+
+    readonly List<ItemData> todayStock = new List<ItemData>();
+    int stockedDay = -1;
+    bool subscribed;
+
+    /// <summary>今天货架上的商品（买掉会从这里移除）。</summary>
+    public IReadOnlyList<ItemData> TodayStock => todayStock;
 
     /// <summary>当前是第几天；场景里没有 GameBridge 时按第 1 天算。</summary>
     public static int CurrentDay()
@@ -14,12 +37,6 @@ public class ShopController : MonoBehaviour
         var bridge = Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
         return bridge != null ? bridge.CurrentDay : 1;
     }
-
-    public int ShopItemsNum => shopItemsNum;
-    public static ShopController Instance { get; set; }
-
-    public event UnityAction<ShopItems> OnUpdateItemDes;
-    public event UnityAction OnUpdateItemButton;
 
     private void Awake()
     {
@@ -31,10 +48,106 @@ public class ShopController : MonoBehaviour
         Instance = this;
     }
 
+    private void Update()
+    {
+        // TimeController 的 Awake 顺序不保证，这里做一次延迟订阅
+        if (subscribed || TimeController.Instance == null) return;
+        TimeController.Instance.DayStarted += HandleNewDay;
+        subscribed = true;
+    }
+
+    private void OnDestroy()
+    {
+        if (subscribed && TimeController.Instance != null)
+            TimeController.Instance.DayStarted -= HandleNewDay;
+    }
+
+    private void HandleNewDay() => RefreshForDay(CurrentDay());
+
     public void UpdateItemDes(ShopItems items) => OnUpdateItemDes?.Invoke(items);
     public void UpdateItemButton() => OnUpdateItemButton?.Invoke();
 
-    /// <summary>买一件物品：校验余额与容量 → 入库 → 扣钱。</summary>
+    /// <summary>今天还没刷过就刷一次；每天开头自动刷新。</summary>
+    public void EnsureTodayStock()
+    {
+        int day = CurrentDay();
+        if (stockedDay != day) RefreshForDay(day);
+    }
+
+    /// <summary>按天数重建货架。</summary>
+    public void RefreshForDay(int day)
+    {
+        stockedDay = day;
+        todayStock.Clear();
+
+        var dic = ItemsDic.Instance;
+        if (dic == null || dic.itemsList == null || dic.itemsList.Count == 0)
+        {
+            OnShopRefreshed?.Invoke();
+            return;
+        }
+
+        var pool = new List<ItemData>();
+        for (int i = 0; i < dic.itemsList.Count; i++)
+        {
+            var item = dic.itemsList[i];
+            if (item == null) continue;
+            if (enforceUnlockDay && !item.IsUnlocked(day)) continue;
+            pool.Add(item);
+        }
+
+        // 1) 保底：至少 guaranteedInfoPerDay 件信息类
+        int infoPicked = 0;
+        for (int i = 0; i < guaranteedInfoPerDay; i++)
+        {
+            var info = PickWeighted(pool, item => item.ItemType == ItemType.Information);
+            if (info == null) break;
+            todayStock.Add(info);
+            if (uniquePerDay) pool.Remove(info);
+            infoPicked++;
+        }
+
+        // 2) 其余按上架权重随机补齐
+        while (todayStock.Count < shopItemsNum && pool.Count > 0)
+        {
+            var picked = PickWeighted(pool, null);
+            if (picked == null) break;
+            todayStock.Add(picked);
+            if (uniquePerDay) pool.Remove(picked);
+            else pool.Remove(picked);   // 池子用尽即停，避免死循环
+        }
+
+        Debug.Log($"[Shop] 第 {day} 天刷新货架：{string.Join("、", todayStock.ConvertAll(x => x.itemName))}");
+        OnShopRefreshed?.Invoke();
+    }
+
+    static ItemData PickWeighted(List<ItemData> pool, System.Predicate<ItemData> filter)
+    {
+        int total = 0;
+        for (int i = 0; i < pool.Count; i++)
+        {
+            if (filter != null && !filter(pool[i])) continue;
+            total += Mathf.Max(1, pool[i].shopWeight);
+        }
+        if (total <= 0) return null;
+
+        int roll = Random.Range(0, total);
+        for (int i = 0; i < pool.Count; i++)
+        {
+            if (filter != null && !filter(pool[i])) continue;
+            roll -= Mathf.Max(1, pool[i].shopWeight);
+            if (roll < 0) return pool[i];
+        }
+        return null;
+    }
+
+    /// <summary>某个商品被买走了（库存 1，直接下架）。</summary>
+    public void MarkSold(ItemData item)
+    {
+        if (item != null) todayStock.Remove(item);
+    }
+
+    /// <summary>买一件物品：校验解锁天数、余额与容量 → 入库 → 扣钱。</summary>
     public bool BuyItem(BackpackItemData item)
     {
         if (item == null || item.itemData == null)

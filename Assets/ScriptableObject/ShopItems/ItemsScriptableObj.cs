@@ -24,6 +24,8 @@ public class ItemData : ScriptableObject
     public float price;
     [Tooltip("第几天起可以在商店买到（1 = 开局就有）")]
     public int unlockDay = 1;
+    [Tooltip("上架权重，越大越容易刷出来")]
+    public int shopWeight = 100;
     [TextArea(10, 50)]
     public string text;
 
