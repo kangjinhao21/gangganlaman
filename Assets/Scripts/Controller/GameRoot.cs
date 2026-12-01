@@ -24,13 +24,8 @@ public class GameRoot : MonoBehaviour
         if (WorkController.Instance != null) WorkController.Instance.InitPlayerModel(playerModel);
         if (BackpackController.Instance != null) BackpackController.Instance.InitPlayerModel(playerModel);
 
-        // 债务系统：没有手动挂载时自动补一个，保证有失败条件
-        var debt = GetComponent<DebtController>();
-        if (debt == null) debt = gameObject.AddComponent<DebtController>();
-
-        // 债务 HUD：运行时生成，不需要改场景
-        var hud = GetComponent<DebtHud>();
-        if (hud == null) hud = gameObject.AddComponent<DebtHud>();
-        hud.Bind(debt, StockController.Instance);
+        // 债务系统：请在 GameRoot 对象上手动挂 DebtController，这样才能在 Inspector 里调数值
+        if (GetComponent<DebtController>() == null)
+            Debug.LogWarning("[GameRoot] 没有找到 DebtController：请在 GameRoot 上 Add Component → DebtController。");
     }
 }
