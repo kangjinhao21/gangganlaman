@@ -12,8 +12,19 @@ public class BackpackController : MonoBehaviour
 
     [Header("测试参数（策划确认后替换）")]
     [SerializeField] private int itemTimeGain = 1;   // 时间类道具用掉后增加几格时间
+    [SerializeField] private int maxItemSlots = 3;   // 道具栏槽位（道具与商店表：3 槽）
+
+    [Header("信息类道具参数（A 侧读渠道时来问 B）")]
+    [SerializeField] private float rumorAccuracy = 0.8f;   // 谣言鉴别器生效后的准确率
+    [SerializeField] private int mailAdvanceSlots = 2;     // 邮件加急券：邮件提前几格
 
     PlayerModel playerModel;
+
+    // 已激活、还没被 A 侧用完的信息类道具：道具名 → 剩余次数
+    readonly Dictionary<string, int> infoCharges = new Dictionary<string, int>();
+    // 这些次数在当天结束就作废（高速网络是“当日下一次”）
+    readonly HashSet<string> dailyCharges = new HashSet<string>();
+    bool subscribedDayStart;
 
     private void Awake()
     {
@@ -82,12 +93,24 @@ public class BackpackController : MonoBehaviour
                 break;
 
             case ItemEffect.ReduceInfoCost:
-            case ItemEffect.ReduceMailWait:
-            case ItemEffect.RaiseAccuracy:
+                infoCharges[data.itemName] = 1;
+                dailyCharges.Add(data.itemName);
+                Debug.Log($"[Item] 使用“{data.itemName}”，当天下一次阅读少花 1 格时间。");
+                break;
+
             case ItemEffect.InfoDiscount:
-                // 这几种要改 A 侧信息渠道的耗时 / 准确率，等 A 提供
-                // CanActivateInfoDiscount(itemId) / TryActivateInfoDiscount(itemId) 之后接进来。
-                Debug.LogWarning($"[Item] “{data.itemName}” 需要 A 侧信息渠道接口，暂未生效。");
+                infoCharges[data.itemName] = 2;
+                Debug.Log($"[Item] 使用“{data.itemName}”，之后 2 次阅读各少花 1 格时间。");
+                break;
+
+            case ItemEffect.ReduceMailWait:
+                mailWaitReduced = true;
+                Debug.Log($"[Item] 使用“{data.itemName}”，邮件提前 {mailAdvanceSlots} 格到达。");
+                break;
+
+            case ItemEffect.RaiseAccuracy:
+                accuracyBoosted = true;
+                Debug.Log($"[Item] 使用“{data.itemName}”，情报准确率提升到 {rumorAccuracy:P0}。");
                 break;
 
             default:
@@ -96,20 +119,132 @@ public class BackpackController : MonoBehaviour
         }
     }
 
-    /// <summary>把一件物品放进背包；背包满或数据非法返回 false。</summary>
+    /// <summary>把一件物品放进背包：槽位、同种上限、容量三重校验，任一不过返回 false。</summary>
     public bool AddItem(BackpackItemData item)
     {
         if (item == null || item.itemData == null) return false;
 
+        // 同种上限 1（道具与商店表）
+        if (playerModel.GetItem(item.itemData.itemName) != null)
+        {
+            Debug.LogWarning($"[Backpack] 已经有“{item.itemData.itemName}”了，同种道具最多持有 1 个。");
+            return false;
+        }
+
+        // 道具栏槽位上限
+        if (playerModel.Backpack.Count >= maxItemSlots)
+        {
+            Debug.LogWarning($"[Backpack] 道具栏已满（{maxItemSlots} 格），先丢一件再用。");
+            return false;
+        }
+
         int need = item.itemData.size * Mathf.Max(1, item.count);
-        if (UsedCapacity + need > BackpackCapacity) return false;
+        if (UsedCapacity + need > BackpackCapacity)
+        {
+            Debug.LogWarning($"[Backpack] 容量不足：已用 {UsedCapacity}/{BackpackCapacity}，需要 {need}。");
+            return false;
+        }
 
-        var exist = playerModel.GetItem(item.itemData.itemName);
-        if (exist != null) exist.count += item.count;
-        else playerModel.Backpack.Add(item);
-
+        playerModel.Backpack.Add(item);
         UsedCapacity += need;
         return true;
+    }
+
+    /// <summary>丢弃道具，按配置表返还 0 元。</summary>
+    public bool DiscardItem(string itemName)
+    {
+        var data = playerModel.GetItem(itemName);
+        if (data == null) return false;
+
+        int size = data.itemData != null ? data.itemData.size * Mathf.Max(1, data.count) : 0;
+        playerModel.Backpack.Remove(data);
+        UsedCapacity = Mathf.Max(0, UsedCapacity - size);
+        Debug.Log($"[Backpack] 丢弃“{itemName}”，返还 0 元。");
+        return true;
+    }
+
+    public bool DiscardItem(BackpackItems itemView)
+    {
+        if (itemView == null || itemView.itemData == null) return false;
+        return DiscardItem(itemView.itemData.itemName);
+    }
+
+    // ---------------- 给 A 侧信息渠道调用的接口 ----------------
+    // 用法：A 在读某条情报之前先问 CanActivateInfoDiscount，扣时间时再调 TryActivateInfoDiscount；
+    // 邮件排期时读 MailAdvanceSlots；算准确率时读 IsAccuracyBoosted。
+
+    bool mailWaitReduced;
+    bool accuracyBoosted;
+
+    /// <summary>邮件要提前几格（0 表示没有加急券）。</summary>
+    public int MailAdvanceSlots => mailWaitReduced ? mailAdvanceSlots : 0;
+
+    /// <summary>是否已经用了谣言鉴别器。</summary>
+    public bool IsAccuracyBoosted => accuracyBoosted;
+
+    /// <summary>谣言鉴别器生效后的准确率。</summary>
+    public float BoostedAccuracy => rumorAccuracy;
+
+    /// <summary>直接把“速溶咖啡”用掉换时间（不经过背包 UI）。</summary>
+    public bool TryUseCoffee()
+    {
+        if (playerModel.GetItem("速溶咖啡") == null) return false;
+        if (!playerModel.ItemSubtract("速溶咖啡")) return false;
+
+        if (TimeController.Instance != null) TimeController.Instance.GainTime(itemTimeGain);
+        Debug.Log($"[Item] 使用“速溶咖啡”，时间 +{itemTimeGain} 格。");
+        return true;
+    }
+
+    /// <summary>这个道具现在能不能减一次阅读耗时。</summary>
+    public bool CanActivateInfoDiscount(string itemId)
+    {
+        return !string.IsNullOrEmpty(itemId)
+               && infoCharges.TryGetValue(itemId, out int left)
+               && left > 0;
+    }
+
+    /// <summary>扣掉一次减免。返回 true 表示这次阅读少花 1 格。</summary>
+    public bool TryActivateInfoDiscount(string itemId)
+    {
+        if (!CanActivateInfoDiscount(itemId)) return false;
+
+        int left = --infoCharges[itemId];
+        if (left <= 0)
+        {
+            infoCharges.Remove(itemId);
+            dailyCharges.Remove(itemId);
+        }
+        return true;
+    }
+
+    /// <summary>取用一次邮件加急。</summary>
+    public bool ConsumeMailAdvance()
+    {
+        if (!mailWaitReduced) return false;
+        mailWaitReduced = false;
+        return true;
+    }
+
+    private void Update()
+    {
+        // TimeController 可能晚于本组件出现，所以延迟订阅
+        if (subscribedDayStart || TimeController.Instance == null) return;
+        subscribedDayStart = true;
+        TimeController.Instance.DayStarted += HandleNewDay;
+    }
+
+    private void OnDestroy()
+    {
+        if (subscribedDayStart && TimeController.Instance != null)
+            TimeController.Instance.DayStarted -= HandleNewDay;
+    }
+
+    private void HandleNewDay()
+    {
+        // “当日下一次”类的减免跨天作废
+        foreach (var name in dailyCharges) infoCharges.Remove(name);
+        dailyCharges.Clear();
     }
 
     public BackpackItemData GetItemData(int i) => playerModel.GetItem(i);

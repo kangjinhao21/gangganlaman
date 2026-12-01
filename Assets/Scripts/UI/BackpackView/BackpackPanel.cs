@@ -11,6 +11,7 @@ public class BackpackPanel : MonoBehaviour
     public TMP_Text Capacity;
     public Button Close;
     public Button UseItem;
+    public Button DiscardItem;
 
     [Tooltip("已创建出来的格子视图，只由本面板创建和使用")]
     public List<BackpackItems> itemButtonList = new List<BackpackItems>();
@@ -25,6 +26,7 @@ public class BackpackPanel : MonoBehaviour
         DefaultItemDes();
         Close.onClick.AddListener(Onclose);
         UseItem.onClick.AddListener(OnUseItem);
+        if (DiscardItem != null) DiscardItem.onClick.AddListener(OnDiscardItem);
         BackpackController.Instance.OnClickItemButton += UpdateItemDescribe;
         UpdateSelf();
     }
@@ -49,11 +51,22 @@ public class BackpackPanel : MonoBehaviour
         UpdateSelf();
     }
 
+    /// <summary>丢弃当前选中的道具，返还 0 元。也给按钮的 OnClick 直接挂。</summary>
+    public void OnDiscardItem()
+    {
+        if (nowItem == null) return;
+        BackpackController.Instance.DiscardItem(nowItem);
+        nowItem = null;
+        DefaultItemDes();
+        UpdateSelf();
+    }
+
     void DefaultItemDes()
     {
         ItemDescription.text = "";
         ItemName.text = "";
         UseItem.gameObject.SetActive(false);
+        if (DiscardItem != null) DiscardItem.gameObject.SetActive(false);
     }
 
     /// <summary>按数据全量刷新：数量不够就补格子，多余的隐藏。</summary>
@@ -100,6 +113,7 @@ public class BackpackPanel : MonoBehaviour
         ItemDescription.text = itemView.itemData.text;
         ItemName.text = itemView.itemData.itemName;
         UseItem.gameObject.SetActive(itemView.itemData.canUse);
+        if (DiscardItem != null) DiscardItem.gameObject.SetActive(true);
         nowItem = itemView;
     }
 }
