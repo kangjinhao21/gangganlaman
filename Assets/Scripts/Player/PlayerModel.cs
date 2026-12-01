@@ -10,8 +10,13 @@ public class PlayerModel
     public event UnityAction OnBackpackCapacityChanged;
     public event UnityAction OnBackpackChanged;
 
-    public const decimal DefaultStartingMoney = 1000m;   // 开局现金（测试值）
-    public const int maxWorkCount = 3;                   // 每天可打工次数
+    // 以下数值来自《游戏基础配置表》Sheet2
+    public const decimal DefaultStartingMoney = 1000m;   // 初始现金
+    public const decimal InitialDebt = 2000m;            // 初始负债
+    public const decimal DefaultDailyExpense = 40m;      // 每日生活费
+    public const int TotalDays = 7;                      // 总天数
+    public const int DailyTimeSlots = 10;                // 每日总时间格
+    public const int maxWorkCount = 2;                   // 每日打工上限
     public const int DefaultCapacity = 64;               // 背包容量
 
     decimal money = DefaultStartingMoney;

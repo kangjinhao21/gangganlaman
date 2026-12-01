@@ -8,18 +8,20 @@ using UnityEngine.Events;
 /// </summary>
 public class DebtController : MonoBehaviour
 {
-    [Header("测试参数（策划确认后替换）")]
-    [SerializeField] private int initialDebt = 500;          // 初始欠款
-    [SerializeField] private float dailyInterestRate = 0.02f; // 每日利率（0.02 = 2%）
-    [SerializeField] private int dueDay = 10;                 // 第几天到期
+    [Header("策划数值（游戏基础配置表）")]
+    [SerializeField] private int initialDebt = 2000;          // 初始欠款
+    [SerializeField] private float dailyInterestRate = 0f;    // 每日利率（配置表未启用利息）
+    [SerializeField] private int dueDay = 7;                  // 第几天到期（总天数 7）
 
     public decimal Debt { get; private set; }
     public int Day { get; private set; } = 1;
     public int DueDay => dueDay;
     public bool IsBankrupt { get; private set; }
+    public bool IsVictory { get; private set; }
 
     public event UnityAction<decimal> OnDebtChanged;
     public event UnityAction OnBankrupt;
+    public event UnityAction OnVictory;
 
     private bool subscribed;
 
@@ -88,6 +90,14 @@ public class DebtController : MonoBehaviour
         if (Debt < 0m) Debt = 0m;
 
         OnDebtChanged?.Invoke(Debt);
+
+        // 规定日期内还清 → 胜利
+        if (Debt <= 0m && !IsVictory)
+        {
+            IsVictory = true;
+            Debug.Log("[Debt] 债务已还清，游戏胜利。");
+            OnVictory?.Invoke();
+        }
         return true;
     }
 

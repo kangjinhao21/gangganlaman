@@ -22,6 +22,8 @@ public class ItemData : ScriptableObject
     public bool canUse;
     public int size;
     public float price;
+    [Tooltip("第几天起可以在商店买到（1 = 开局就有）")]
+    public int unlockDay = 1;
     [TextArea(10, 50)]
     public string text;
 
@@ -32,4 +34,7 @@ public class ItemData : ScriptableObject
         // MemberwiseClone 是 C# 自带的浅拷贝魔法方法
         return Instantiate(this);
     }
+
+    /// <summary>该道具在第 day 天是否已经解锁上架。</summary>
+    public bool IsUnlocked(int day) => day >= Mathf.Max(1, unlockDay);
 }

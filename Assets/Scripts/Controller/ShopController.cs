@@ -5,6 +5,15 @@ using UnityEngine.Events;
 public class ShopController : MonoBehaviour
 {
     [SerializeField] private int shopItemsNum = 3;
+    [Tooltip("勾上后，未到解锁天数的道具买不了")]
+    [SerializeField] private bool enforceUnlockDay = true;
+
+    /// <summary>当前是第几天；场景里没有 GameBridge 时按第 1 天算。</summary>
+    public static int CurrentDay()
+    {
+        var bridge = Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
+        return bridge != null ? bridge.CurrentDay : 1;
+    }
 
     public int ShopItemsNum => shopItemsNum;
     public static ShopController Instance { get; set; }
@@ -44,6 +53,12 @@ public class ShopController : MonoBehaviour
         if (stock == null || bag == null)
         {
             Debug.LogWarning($"[Shop] 缺少依赖：StockController={stock != null}, BackpackController={bag != null}");
+            return false;
+        }
+
+        if (enforceUnlockDay && !item.itemData.IsUnlocked(CurrentDay()))
+        {
+            Debug.LogWarning($"[Shop] 还没解锁：{item.itemData.itemName} 需要第 {item.itemData.unlockDay} 天，当前第 {CurrentDay()} 天。");
             return false;
         }
 
