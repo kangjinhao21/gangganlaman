@@ -1,0 +1,41 @@
+合并检查记录（2026-12-01）
+
+合并范围
+当前分支 feature/a-stage3，HEAD 9f92123（A第三阶段），MERGE_HEAD 8d460a6（B2完整版合并）。未提交、未推送，保留进行中的 merge。
+4 个字体冲突使用 A（stage 2）版本。TimeController 保留用户手动整合内容，未另行修改。
+
+场景冲突
+原 67 处文本冲突按 Unity 对象 fileID 三方比对解决；共 942 个对象，A 新增 56 个、B 新增 215 个全部保留。
+标量布局冲突保留 A；预制体独立属性修改合并保留。恢复事件面板的父子双向关系，同时保留 A 的分页按钮、页码和信息系统引用。
+B 的 morningPool 引用 GUID f00149c11dbb98846bacdd86a3cf7389 无对应资源，Unity 实测为 Missing 引用，已移除；保留 A 的 3 个晨间事件及 10 个插入事件。
+保留双方打工界面及组件；集成场景停用 A WorkActionController，移除按钮对 A.OpenWork 的持久绑定，唯一有效入口为 B WorkView。
+
+打工统一
+WorkController 是唯一扣时、计次、发工资入口；保留 B 的即时入账与进度演出方式。
+默认参数及场景序列化参数统一为耗时 3、工资 50；PlayerModel.maxWorkCount 改为 2。
+共享 PlayerModel 继续由 GameRoot 注入；WorkController 转发模型次数事件，换日也能收到通知。
+补入 A 的零剩余时间日终能力：TrySpend -> 工资入账 -> 次数变更 -> RequestEndDay -> GameBridge 日终结算。
+WorkView 使用成对订阅/退订，拒绝演出期间重复点击；补入桌面交互锁。WorkPanel 只负责进度显示，使用 unscaledDeltaTime，停用时恢复交互。
+A WorkActionController 源码保留，集成场景不再运行其独立计次/发薪流程。
+
+时间、信息和事件接口
+Instance、TrySpend、GainTime、TryUseCoffee、ClearRemainingForDayEnd、ResetDay，以及 TimeChanged、TimeSpent、DayStarted 均保留。
+A 的信息折扣、鉴谣、事件真伪、事件页切换接口和场景引用保留；InformationWindowController、MarketEventController 源码未修改。
+换日仍为经济模型重置 -> ResetDay（唯一 DayStarted 发布者）-> 卡板重置 -> 卡牌 UI 刷新 -> ledger 解锁，未扩改 GameBridge。
+
+验证结果
+Unity 6000.6.4f1 实际批处理编译通过。
+Unity 场景加载检查：无 Missing Script、无断开的序列化引用；所有持久按钮绑定目标与方法存在。
+Play Mode 通过：初始正式参数；WorkView 连续禁用/启用三次后一次点击仅扣时/计次/入账一次；演出期间重复点击无效；第二次打工耗尽时间；工资包含在日终前现金快照中；日终只结算一次；日终后拒绝打工；换日重置次数且仅一次 DayStarted；咖啡满额拒绝、补时不触发 TimeSpent、每日限一次；GainTime 封顶且不触发 TimeSpent。
+结果见 Logs/MergeValidation.txt、Logs/MergeCompile.log、Logs/MergeRuntime.log、Logs/MergeFinalCompile.log。临时验证器源码保存在 Logs/MergeAudit/MergeValidation.cs，不加入产品程序集。
+首次运行遇到启动热重载导致非序列化模型丢失；等待 Unity 启动重载完成后复测全部通过。
+未运行完整旧 Stage2 测试套件：该套件要求专用隔离副本，本次使用针对合并风险的实际场景验证。未做人工视觉布局验收。
+
+仅记录、未修改的业务问题
+1. BackpackController.UseItem 先减库存，再 ApplyItemEffect；未验证效果成功。不可用或未实现效果的物品也可能被消耗。
+2. B 时间类道具使用 GainTime，绕过 A TryUseCoffee 的每日上限和日终限制。ItemData 缺少 A itemId，不能推断通用 Time 道具都等于咖啡。
+3. 背包未接 A 的 TryActivateInfoDiscount(2/8) 和 TryIdentifyRumor；商店仅购买入包，无道具效果调用冲突，但效果尚未集成。
+4. ShopController 对 item.count 多数量购买按一份 price 扣款、未校验正数数量，待业务确认。
+5. GameBridge.OnEnable 无条件设置 DayLocked=false，若已结算后重启组件，ShopController 的锁判断可能放行；结算异常时也未同步置锁。WorkController 额外检查 bridge.CanAct，未扩改商店及结算状态机。
+6. GameRoot 检查同对象 DebtController，但场景中 DebtController 是 Controllers 下兄弟对象，会输出警告；本次未搬移对象。
+7. 项目运行中脚本热重载可能丢失非序列化 PlayerModel；未扩展热重载恢复机制。
