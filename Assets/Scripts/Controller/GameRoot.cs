@@ -25,6 +25,12 @@ public class GameRoot : MonoBehaviour
         if (BackpackController.Instance != null) BackpackController.Instance.InitPlayerModel(playerModel);
 
         // 债务系统：没有手动挂载时自动补一个，保证有失败条件
-        if (GetComponent<DebtController>() == null) gameObject.AddComponent<DebtController>();
+        var debt = GetComponent<DebtController>();
+        if (debt == null) debt = gameObject.AddComponent<DebtController>();
+
+        // 债务 HUD：运行时生成，不需要改场景
+        var hud = GetComponent<DebtHud>();
+        if (hud == null) hud = gameObject.AddComponent<DebtHud>();
+        hud.Bind(debt, StockController.Instance);
     }
 }
