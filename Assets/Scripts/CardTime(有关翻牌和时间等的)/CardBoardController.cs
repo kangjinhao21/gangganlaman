@@ -39,6 +39,9 @@ public class CardBoardController : MonoBehaviour
     // 是否已经发送结束当天请求
     private bool dayEndSent;
 
+    // 供其他系统查询当天是否已经结束。
+    public bool IsDayEnded => dayEndSent;
+
     // 牌阵是否完成初始化
     private bool boardInitialized;
 

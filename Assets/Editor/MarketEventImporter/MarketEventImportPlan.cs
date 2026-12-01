@@ -10,6 +10,11 @@ namespace Kurumi.Editor.MarketEvents
     internal sealed class MarketEventImportPlan
     {
         internal const string OutputFolder = "Assets/Scripts/Config/Imported";
+        internal const string ShortOutputFolder = OutputFolder + "/ShortEvents";
+        static readonly string[] ShortFields = {
+            "ID", "上一级ID", "事件名称", "根节点", "持续时间", "影响数据",
+            "文案", "群聊/论坛", "邮件", "新闻网", "私聊"
+        };
         static readonly string[] Fields = {
             "ID", "上一级ID", "事件名称", "根节点", "持续时间", "触发时间", "影响数据",
             "文案", "群聊/论坛", "邮件", "新闻网", "私聊"
@@ -29,8 +34,55 @@ namespace Kurumi.Editor.MarketEvents
         {
             internal string Name;
             internal int Total, StartRow;
+            internal bool IsShort;
             internal readonly List<Entry> Entries = new List<Entry>();
-            internal string Path => OutputFolder + "/" + Name + ".asset";
+            internal string EventId => IsShort ? "Short_" + Entries[0].Node.id.ToString(CultureInfo.InvariantCulture) : Name;
+            internal string Path => IsShort ? ShortOutputFolder + "/" + EventId + ".asset" : OutputFolder + "/" + Name + ".asset";
+        }
+
+        internal static MarketEventImportPlan ReadSelected(string path, bool longEvents, bool shortEvents)
+        {
+            var plan = new MarketEventImportPlan();
+            if (!longEvents && !shortEvents) plan.Errors.Add("请至少选择一个工作表。");
+            if (longEvents)
+            {
+                try
+                {
+                    var longPlan = Read(path);
+                    plan.Trees.AddRange(longPlan.Trees);
+                    plan.Errors.AddRange(longPlan.Errors);
+                }
+                catch (InvalidDataException e) { plan.Errors.Add("长事件：" + e.Message); }
+            }
+            if (shortEvents)
+            {
+                try { plan.ReadShort(path); }
+                catch (InvalidDataException e) { plan.Errors.Add("短事件：" + e.Message); }
+            }
+            return plan;
+        }
+
+        void ReadShort(string path)
+        {
+            var rows = EventWorkbook.Read(path, ShortFields, "短事件");
+            if (rows.Count == 0) Errors.Add("短事件工作表没有事件节点。");
+            var ids = new HashSet<int>();
+            foreach (var row in rows)
+            {
+                try
+                {
+                    var entry = Parse(row, true);
+                    if (!ids.Add(entry.Node.id))
+                        throw new InvalidDataException($"重复根节点 ID {entry.Node.id}。");
+                    var tree = new Tree {
+                        Name = entry.Node.headline, StartRow = row.Number,
+                        Total = entry.Node.duration, IsShort = true
+                    };
+                    tree.Entries.Add(entry);
+                    Trees.Add(tree);
+                }
+                catch (InvalidDataException e) { Errors.Add($"短事件 第 {row.Number} 行：{e.Message}"); }
+            }
         }
 
         internal static MarketEventImportPlan Read(string path)
@@ -76,18 +128,22 @@ namespace Kurumi.Editor.MarketEvents
             return marker == "" || marker == "0" || marker == "—" ? "" : value;
         }
 
-        static Entry Parse(EventWorkbook.Row row)
+        static Entry Parse(EventWorkbook.Row row, bool shortEvent = false)
         {
             int id = Integer(row["ID"], "ID");
             int parent = Integer(row["上一级ID"], "上一级ID");
             if (id <= 0 || parent < 0) throw new InvalidDataException("ID 必须为正数，上一级ID 必须为非负数。");
             if (Integer(row["根节点"], "根节点") != (parent == 0 ? 1 : 0))
                 throw new InvalidDataException($"节点 {id} 的根节点标记与上一级ID 冲突。");
+            if (shortEvent && parent != 0)
+                throw new InvalidDataException($"独立短事件 {id} 必须为根节点，上一级ID 必须为 0。");
+            int duration = shortEvent ? Integer(row["持续时间"], "持续时间") : 1;
+            if (duration <= 0) throw new InvalidDataException("短事件持续时间必须是正整数。");
             string title = Copy(row["事件名称"]);
             if (title.Length == 0) throw new InvalidDataException($"节点 {id} 缺少事件名称。");
             string effect = row["影响数据"].Trim();
             float chance = 0;
-            if (effect != "0")
+            if (effect != "0" && !(shortEvent && effect == "无影响"))
             {
                 var m = Chance.Match(effect);
                 if (!m.Success || !float.TryParse(Regex.Replace(m.Groups[1].Value, @"\s", ""),
@@ -96,9 +152,9 @@ namespace Kurumi.Editor.MarketEvents
                     throw new InvalidDataException($"影响数据「{effect}」无法确定，请填写“上涨概率 +3%”一类的明确修正或 0。");
             }
             return new Entry {
-                Row = row.Number, Trigger = Integer(row["触发时间"], "触发时间"), TotalCell = row["持续时间"].Trim(),
+                Row = row.Number, Trigger = shortEvent ? 0 : Integer(row["触发时间"], "触发时间"), TotalCell = row["持续时间"].Trim(),
                 Node = new MarketEventDefinition.Node {
-                    id = id, parentId = parent, headline = title, upChancePoints = chance,
+                    id = id, parentId = parent, duration = duration, headline = title, upChancePoints = chance,
                     bulletinBody = Copy(row["文案"]), news = Copy(row["新闻网"]), chat = Copy(row["群聊/论坛"]),
                     mail = Copy(row["邮件"]), dm = Copy(row["私聊"])
                 }

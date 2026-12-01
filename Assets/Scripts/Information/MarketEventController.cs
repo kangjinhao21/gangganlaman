@@ -1,4 +1,4 @@
-using System.Collections;
+using UnityEngine.UI;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -9,6 +9,11 @@ public class MarketEventController : MonoBehaviour
     [SerializeField] private TimeController clock;
     [SerializeField] private InformationWindowController readers;
     [SerializeField] private TMP_Text bulletin;
+    // 整个事件面板的点击组件。
+    [SerializeField] private Button eventPanelButton;
+
+    // 当前事件的页码文字。
+    [SerializeField] private TMP_Text eventPageText;
     // 早晨从晨间池抽取，成功翻牌后才有机会从插入池抽取。
     [SerializeField] private MarketEventDefinition[] morningPool, insertPool;
     [Min(0)] public int morningCount = 1, maxInserts = 1;
@@ -25,9 +30,9 @@ public class MarketEventController : MonoBehaviour
         public int left;
     }
     private readonly List<Live> live = new List<Live>();
-    private readonly Queue<string> notices = new Queue<string>();
+    // 保存玩家当前查看的活动事件。
+    private Live selectedEvent;
     private int day = 1, created, inserted;
-    private Coroutine display;
     private bool bound;
 
     private void Awake()
@@ -43,33 +48,50 @@ public class MarketEventController : MonoBehaviour
     {
         clock.TimeSpent += Advance;
         clock.DayStarted += NextMorning;
+
         bound = true;
+
+        RefreshBulletin();
     }
-    // 首日也要抽取晨间事件。
+    // 首日抽取晨间事件并刷新面板。
     private void Start()
     {
-        bulletin.text = "";
         DrawMorning();
+        RefreshBulletin();
     }
     private void OnDisable()
     {
         if (!bound) return;
+
         clock.TimeSpent -= Advance;
         clock.DayStarted -= NextMorning;
+
         bound = false;
-        if (display != null) StopCoroutine(display);
-        display = null;
-        notices.Clear();
-        if (bulletin) bulletin.text = "";
+
+        if (bulletin)
+            bulletin.text = "";
+
+        if (eventPageText)
+            eventPageText.text = "0/0";
+
+        if (eventPanelButton)
+            eventPanelButton.interactable = false;
     }
-    // 换日时清除短事件，并重置当日计数。
+    // 换日时清除短事件，保留跨日长事件。
     private void NextMorning()
     {
         day++;
+
         live.RemoveAll(x => !x.data.crossesDays);
+
         created = inserted = 0;
+
         DrawMorning();
+
+        RefreshBulletin();
     }
+
+    // 从晨间事件池抽取指定数量的事件。
     private void DrawMorning()
     {
         for (int i = 0; i < morningCount; i++)
@@ -104,6 +126,7 @@ public class MarketEventController : MonoBehaviour
         live.Add(run);
         created++;
         Enter(run, PickChild(chosen, 0));
+        RefreshBulletin();
         return true;
     }
     // 只在同一父节点的直接子节点中随机选一个。
@@ -120,29 +143,59 @@ public class MarketEventController : MonoBehaviour
     {
         run.node = node;
         run.left = Mathf.Max(1, node.duration);
+
         string id = run.data.eventId + "/" + node.id;
+
+        // 发布消息时同时保存来源事件真假。
         readers.Publish(day, id, node.headline,
-            new[] { node.news, node.chat, node.mail, node.dm });
-        // 新资源显示标题和正文；旧资源正文为空时只显示标题。
-        string summary = string.IsNullOrWhiteSpace(node.bulletinBody)
-            ? node.headline
-            : node.headline + "\n" + node.bulletinBody;
-        notices.Enqueue(summary);
-        if (display == null) display = StartCoroutine(ShowNotices());
+            new[] { node.news, node.chat, node.mail, node.dm },
+            run.data.isTrueEvent);
+
         Debug.Log($"Event {id} day={day} slots={run.left}");
     }
-    // 多个简报依次显示，避免新标题立即覆盖前一条。
-    private IEnumerator ShowNotices()
+    // 根据当前活动事件刷新面板。
+    private void RefreshBulletin()
     {
-        while (notices.Count > 0)
+        int count = live.Count;
+
+        // 当前查看的事件已经结束时，自动选择其他事件。
+        if (!live.Contains(selectedEvent))
+            selectedEvent = count > 0 ? live[0] : null;
+
+        int index = live.IndexOf(selectedEvent);
+
+        // 显示当前事件节点的标题及正文。
+        if (bulletin)
         {
-            bulletin.text = notices.Dequeue();
-            yield return new WaitForSecondsRealtime(2);
+            var node = selectedEvent?.node;
+
+            bulletin.text = node == null ? "暂无事件" :
+                (string.IsNullOrWhiteSpace(node.bulletinBody)
+                    ? node.headline
+                    : node.headline + "\n" + node.bulletinBody);
         }
-        bulletin.text = "";
-        display = null;
+
+        // 更新事件页码。
+        if (eventPageText)
+            eventPageText.text = $"{index + 1}/{count}";
+
+        // 只有多个事件同时存在时才允许切换。
+        if (eventPanelButton)
+            eventPanelButton.interactable = count > 1;
     }
-    // 一次消耗几格，就推进几次，保留经过的节点。
+
+    // 点击整个事件面板，切换至下一事件。
+    public void NextEvent()
+    {
+        if (!isActiveAndEnabled || live.Count < 2) return;
+
+        int index = live.IndexOf(selectedEvent);
+
+        selectedEvent = live[(index + 1) % live.Count];
+
+        RefreshBulletin();
+    }
+    // 根据实际消耗的行动格数推进事件。
     private void Advance(int cost)
     {
         for (int tick = 0; tick < cost; tick++)
@@ -150,12 +203,20 @@ public class MarketEventController : MonoBehaviour
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 Live run = live[i];
+
                 if (--run.left > 0) continue;
+
                 var next = PickChild(run.data, run.node.id);
-                if (next == null) live.RemoveAt(i);
-                else Enter(run, next);
+
+                if (next == null)
+                    live.RemoveAt(i);
+                else
+                    Enter(run, next);
             }
         }
+
+        // 所有事件推进完成后，统一刷新面板。
+        RefreshBulletin();
     }
     // 只叠加真实事件的修正，然后抽取涨跌方向和幅度。
     public float RollPercent()

@@ -13,6 +13,9 @@ public class TimeController : MonoBehaviour
     // 当天的总时间
     public int DailyMax { get; private set; }
 
+    // 记录当天通过速溶咖啡(道具)恢复的行动格数。
+    private int coffeeAddedToday;
+
     // 时间变化事件，用于通知 UI 更新
     public event Action<int> TimeChanged;
     public event Action<int> TimeSpent; // 成功扣时后，把实际扣掉的格数传给事件系统。
@@ -41,6 +44,33 @@ public class TimeController : MonoBehaviour
         return true;
     }
 
+    // 使用速溶咖啡，成功返回 true。
+    public bool TryUseCoffee()
+    {
+        var board = GetComponent<CardBoardController>();
+
+        // 当天结束或时间耗尽时禁止使用。
+        if (!isActiveAndEnabled || !board ||
+            board.IsDayEnded || Remaining <= 0)
+            return false;
+
+        // 每日最多恢复 1 格。
+        if (coffeeAddedToday >= 1)
+            return false;
+
+        // 暂时禁止满格使用。
+        if (Remaining >= DailyMax)
+            return false;
+
+        Remaining += 1;
+        coffeeAddedToday += 1;
+
+        // 只更新时间显示，不推进市场事件。
+        TimeChanged?.Invoke(Remaining);
+
+        return true;
+    }
+
     // 主动结束当天：清空余时，让时间文字和进度条同步刷新。
     public void ClearRemainingForDayEnd()
     {
@@ -49,15 +79,29 @@ public class TimeController : MonoBehaviour
         TimeChanged?.Invoke(Remaining);
     }
 
-    // 进入新的一天时重置时间
+    // 进入新的一天时重置时间。
     public void ResetDay(int maxTime)
     {
-        // 更新每日总时间，并恢复剩余时间
         DailyMax = Mathf.Max(1, maxTime);
         Remaining = DailyMax;
-        DayStarted?.Invoke();
 
-        // 通知 UI 刷新时间显示
+        // 重置每日咖啡使用额度。
+        coffeeAddedToday = 0;
+
+        DayStarted?.Invoke();
         TimeChanged?.Invoke(Remaining);
+    }
+
+    // 仅供 Unity Inspector 独立测试。
+    [ContextMenu("测试：使用速溶咖啡")]
+    private void DebugUseCoffee()
+    {
+        if (!Application.isPlaying) return;
+
+        bool success = TryUseCoffee();
+
+        Debug.Log(success
+            ? $"咖啡使用成功，剩余时间：{Remaining}"
+            : "咖啡使用失败");
     }
 }
