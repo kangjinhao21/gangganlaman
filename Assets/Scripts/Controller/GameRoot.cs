@@ -24,8 +24,8 @@ public class GameRoot : MonoBehaviour
         if (WorkController.Instance != null) WorkController.Instance.InitPlayerModel(playerModel);
         if (BackpackController.Instance != null) BackpackController.Instance.InitPlayerModel(playerModel);
 
-        // 债务系统：请在 GameRoot 对象上手动挂 DebtController，这样才能在 Inspector 里调数值
-        if (GetComponent<DebtController>() == null)
-            Debug.LogWarning("[GameRoot] 没有找到 DebtController：请在 GameRoot 上 Add Component → DebtController。");
+        // 债务系统：DebtController 挂在场景里任意物体上都可以（它自己找 StockController 扣钱）
+        if (FindAnyObjectByType<DebtController>() == null)
+            Debug.LogWarning("[GameRoot] 场景里没有 DebtController：请新建空物体并 Add Component → DebtController。");
     }
 }
