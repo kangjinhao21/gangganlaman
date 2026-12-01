@@ -61,4 +61,11 @@ public class TimeController : MonoBehaviour
         // 通知 UI 刷新时间显示
         TimeChanged?.Invoke(Remaining);
     }
-}
+
+    // 道具等外部来源增加时间（不会触发“新的一天”）
+    public void GainTime(int amount)
+    {
+        if (amount <= 0) return;
+        Remaining = Mathf.Min(DailyMax, Remaining + amount);
+        TimeChanged?.Invoke(Remaining);
+    }}
