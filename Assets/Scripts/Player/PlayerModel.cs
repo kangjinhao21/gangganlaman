@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -11,15 +10,16 @@ public class PlayerModel
     public event UnityAction OnBackpackCapacityChanged;
     public event UnityAction OnBackpackChanged;
 
-    decimal money = 0;
+    public const decimal DefaultStartingMoney = 1000m;   // 开局现金（测试值）
+    public const int maxWorkCount = 3;                   // 每天可打工次数
+    public const int DefaultCapacity = 64;               // 背包容量
+
+    decimal money = DefaultStartingMoney;
     Stock stock;
-    public const int maxWorkCount = 3;
-    public const int DefaultCapacity = 64;
     int workCount = maxWorkCount;
     int backpackCapacity = DefaultCapacity;
     int usedCapacity = 0;
 
-    // 只存纯数据，不再存 MonoBehaviour
     List<BackpackItemData> backpack = new List<BackpackItemData>();
 
     public int BackpackCapacity
@@ -51,7 +51,7 @@ public class PlayerModel
         {
             if (usedCapacity == value) return;
             usedCapacity = value;
-            OnBackpackChanged?.Invoke();      // 原来错发成了 OnMoneyChanged
+            OnBackpackChanged?.Invoke();
         }
     }
 
@@ -92,11 +92,11 @@ public class PlayerModel
         return null;
     }
 
-    /// <summary>数量减一；减到 0 就从背包移除，并回收占用的容量。</summary>
-    public void ItemSubtract(string itemName)
+    /// <summary>数量减一；减到 0 就从背包移除并回收容量。找不到返回 false。</summary>
+    public bool ItemSubtract(string itemName)
     {
         var item = GetItem(itemName);
-        if (item == null) return;
+        if (item == null) return false;
 
         if (item.count > 0) item.count--;
 
@@ -104,6 +104,8 @@ public class PlayerModel
             UsedCapacity = Mathf.Max(0, UsedCapacity - item.itemData.size);
 
         if (item.count <= 0) backpack.Remove(item);
+        OnBackpackChanged?.Invoke();
+        return true;
     }
 
     public List<BackpackItemData> Backpack

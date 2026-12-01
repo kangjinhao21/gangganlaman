@@ -29,7 +29,7 @@ public class StockDebug : MonoBehaviour
     }
     void pre()
     {
-        s.ApplyPriceChangePercent(p);
+        s.ApplyPriceMultiplier(p);
         //s.TheStock=s.TheStock;
     }
     void star()
