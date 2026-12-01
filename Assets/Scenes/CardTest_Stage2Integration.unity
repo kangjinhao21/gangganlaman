@@ -4500,15 +4500,15 @@ RectTransform:
   - {fileID: 1244393752}
   - {fileID: 1196843939}
   - {fileID: 1359856242}
-  - {fileID: 1789043085}
   - {fileID: 1724660874}
+  - {fileID: 1789043085}
   - {fileID: 1255921336}
+  - {fileID: 2002881953}
   - {fileID: 215404866}
   - {fileID: 1953784200}
   - {fileID: 321602656}
   - {fileID: 1529797406}
   - {fileID: 1666426274}
-  - {fileID: 2002881953}
   m_Father: {fileID: 2104276869}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -11964,7 +11964,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.45986223}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -0.2743988, y: -2.7042007}
+  m_AnchoredPosition: {x: -0.27441406, y: -2.7042007}
   m_SizeDelta: {x: -10.1012, y: -7.5345}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1757964408
@@ -13720,7 +13720,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2002881952}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -13731,8 +13731,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.70100003, y: 0.2791044}
   m_AnchorMax: {x: 0.97200006, y: 0.39000002}
-  m_AnchoredPosition: {x: 0.9864502, y: -0.64993286}
-  m_SizeDelta: {x: -0.97998047, y: -0.11999512}
+  m_AnchoredPosition: {x: 0.986084, y: -0.64993286}
+  m_SizeDelta: {x: -0.980011, y: -0.12000275}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2002881954
 MonoBehaviour:
@@ -15018,7 +15018,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 695916619873336151, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontSize
-      value: 21.95
+      value: 24
       objectReference: {fileID: 0}
     - target: {fileID: 1320375763546229238, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -15034,15 +15034,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2403601128927254873, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontSize
-      value: 23.75
+      value: 17.35
       objectReference: {fileID: 0}
     - target: {fileID: 2665782120600793128, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -4.000046
+      value: -4.000061
       objectReference: {fileID: 0}
     - target: {fileID: 3774969533830434381, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontSize
-      value: 12.95
+      value: 17.4
       objectReference: {fileID: 0}
     - target: {fileID: 4280732274760430175, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchorMax.x
@@ -15070,7 +15070,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6288808065526968873, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontSize
-      value: 27.45
+      value: 23.2
       objectReference: {fileID: 0}
     - target: {fileID: 6377097999133269054, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_Pivot.x
@@ -15248,6 +15248,7 @@ MonoBehaviour:
   readers: {fileID: 8000000000000000235}
   tradingGroup: {fileID: 8000000000000000002}
   nextDayButton: {fileID: 215404867}
+  useSingleDayButton: 0
   settlementCharge: 100
 --- !u!114 &8000000000000000006
 MonoBehaviour:
@@ -22805,7 +22806,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.74858177}
   m_AnchorMax: {x: 0.96786135, y: 1}
-  m_AnchoredPosition: {x: 7.038498, y: -7.6150055}
+  m_AnchoredPosition: {x: 7.038513, y: -7.6150208}
   m_SizeDelta: {x: -15.9230995, y: -14.770103}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &8000000000000000315
