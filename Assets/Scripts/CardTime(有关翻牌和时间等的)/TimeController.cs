@@ -6,7 +6,10 @@ public class TimeController : MonoBehaviour
     // 每天的初始时间，可在 Unity Inspector 中修改
     [Header("Test Settings")]
     [SerializeField] private int startingDayTime = 6;
-
+    public static TimeController Instance{
+        get;
+        set;
+    } 
     // 当前剩余时间
     public int Remaining { get; private set; }
 
@@ -21,6 +24,12 @@ public class TimeController : MonoBehaviour
     // 游戏对象初始化时执行
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        if (Instance == null) Instance = this;
         // 确保每天至少有 1 格时间
         DailyMax = Mathf.Max(1, startingDayTime);
         Remaining = DailyMax;
@@ -60,4 +69,11 @@ public class TimeController : MonoBehaviour
         // 通知 UI 刷新时间显示
         TimeChanged?.Invoke(Remaining);
     }
-}
+
+    // 道具等外部来源增加时间（不会触发“新的一天”）
+    public void GainTime(int amount)
+    {
+        if (amount <= 0) return;
+        Remaining = Mathf.Min(DailyMax, Remaining + amount);
+        TimeChanged?.Invoke(Remaining);
+    }}

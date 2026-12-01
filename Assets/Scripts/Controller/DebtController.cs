@@ -1,0 +1,101 @@
+using System;
+using UnityEngine;
+using UnityEngine.Events;
+
+/// <summary>
+/// 债务：每天计息，超过期限还没还清就宣告破产（游戏结束）。
+/// 挂到 GameRoot 同一个对象上即可，不需要额外接线。
+/// </summary>
+public class DebtController : MonoBehaviour
+{
+    [Header("测试参数（策划确认后替换）")]
+    [SerializeField] private int initialDebt = 500;          // 初始欠款
+    [SerializeField] private float dailyInterestRate = 0.02f; // 每日利率（0.02 = 2%）
+    [SerializeField] private int dueDay = 10;                 // 第几天到期
+
+    public decimal Debt { get; private set; }
+    public int Day { get; private set; } = 1;
+    public int DueDay => dueDay;
+    public bool IsBankrupt { get; private set; }
+
+    public event UnityAction<decimal> OnDebtChanged;
+    public event UnityAction OnBankrupt;
+
+    private bool subscribed;
+
+    private void Start()
+    {
+        Debt = initialDebt;
+        OnDebtChanged?.Invoke(Debt);
+    }
+
+    private void Update()
+    {
+        // TimeController 的 Awake 顺序不保证，这里做一次延迟订阅
+        if (subscribed || TimeController.Instance == null) return;
+        TimeController.Instance.DayStarted += HandleNewDay;
+        subscribed = true;
+    }
+
+    private void OnDestroy()
+    {
+        if (subscribed && TimeController.Instance != null)
+            TimeController.Instance.DayStarted -= HandleNewDay;
+    }
+
+    private void HandleNewDay()
+    {
+        if (IsBankrupt) return;
+
+        Day++;
+        AccrueInterest();
+        CheckDue();
+    }
+
+    private void AccrueInterest()
+    {
+        if (Debt <= 0m || dailyInterestRate <= 0f) return;
+
+        Debt *= 1m + (decimal)dailyInterestRate;
+        Debt = Math.Round(Debt, 2, MidpointRounding.AwayFromZero);
+        OnDebtChanged?.Invoke(Debt);
+    }
+
+    private void CheckDue()
+    {
+        if (Debt <= 0m || Day <= dueDay) return;
+
+        // 到期后：有钱先自动扣，扣不动就破产
+        if (TryRepay(Debt)) return;
+        DeclareBankrupt();
+    }
+
+    /// <summary>还款（UI 调用）。钱不够返回 false。</summary>
+    public bool Repay(decimal amount) => TryRepay(amount);
+
+    private bool TryRepay(decimal amount)
+    {
+        if (amount <= 0m || Debt <= 0m) return false;
+
+        var economy = StockController.Instance;
+        if (economy == null) return false;
+
+        decimal pay = amount > Debt ? Debt : amount;
+        if (economy.Money < pay) return false;
+
+        economy.Money -= pay;
+        Debt -= pay;
+        if (Debt < 0m) Debt = 0m;
+
+        OnDebtChanged?.Invoke(Debt);
+        return true;
+    }
+
+    private void DeclareBankrupt()
+    {
+        if (IsBankrupt) return;
+        IsBankrupt = true;
+        Debug.LogWarning($"[Debt] 第 {Day} 天债务到期无法偿还，游戏结束。");
+        OnBankrupt?.Invoke();
+    }
+}
