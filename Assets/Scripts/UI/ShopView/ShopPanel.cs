@@ -109,7 +109,11 @@ public class ShopPanel : MonoBehaviour
 
     void Buy()
     {
-        if (nowItem == null || nowItem.itemData == null) return;
+        if (nowItem == null || nowItem.itemData == null)
+        {
+            Debug.LogWarning("[Shop] 还没有选中商品（nowItem 为空）。");
+            return;
+        }
 
         // 背包物品是纯数据对象，直接 new；不再复制整个商店面板
         var toBuy = new BackpackItemData((ItemData)nowItem.itemData.Clone(), 1);

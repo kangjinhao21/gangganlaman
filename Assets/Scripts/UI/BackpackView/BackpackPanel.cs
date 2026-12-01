@@ -99,7 +99,7 @@ public class BackpackPanel : MonoBehaviour
 
         ItemDescription.text = itemView.itemData.text;
         ItemName.text = itemView.itemData.itemName;
-        UseItem.gameObject.SetActive(!itemView.itemData.canUse);
+        UseItem.gameObject.SetActive(itemView.itemData.canUse);
         nowItem = itemView;
     }
 }

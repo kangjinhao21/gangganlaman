@@ -16,7 +16,7 @@ MonoBehaviour:
   ItemType: 0
   icon: {fileID: 10901, guid: 0000000000000000f000000000000000, type: 0}
   timely: 1
-  canUse: 0
+  canUse: 1
   size: 1
-  price: -100
+  price: 100
   text: 
