@@ -10,6 +10,13 @@ public class InformationPage
     // 从这个游戏日开始，文章才会出现在窗口里。
     [Min(1)] public int firstDay = 1;
     public string eventId;  // 可选来源编号；不通过阅读触发市场效果
+
+    // 消息是否拥有可鉴别的事件来源。
+    [NonSerialized] public bool hasTruthSource;
+
+    // 来源事件的实际真假。
+    [NonSerialized] public bool sourceIsTrue;
+
     [NonSerialized] public bool isRead;
     public string title;
     [TextArea(3, 12)] public string body;

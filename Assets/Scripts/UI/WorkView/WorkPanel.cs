@@ -1,39 +1,34 @@
-using NUnit.Framework;
+using System;
 using TMPro;
-using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>B 的打工进度面板，仅显示进度，不再次扣时或发工资。</summary>
 public class WorkPanel : MonoBehaviour
 {
     public const float maxTime = 5f;
-    float costTime = maxTime;
+    private float costTime;
     public TMP_Text text;
     public Slider slider;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    public bool IsWorking { get; private set; }
+    public event Action Closed;
     public void Work()
     {
-        text.text = "打工中";
         costTime = maxTime;
+        IsWorking = true;
+        text.text = "打工中";
+        slider.value = 0f;
     }
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        if (costTime <= 0)
-        {
-            
-            gameObject.SetActive(false);
-        }
+        if (!IsWorking) return;
+        costTime = Mathf.Max(0f, costTime - Time.unscaledDeltaTime);
+        slider.value = 1f - costTime / maxTime;
+        if (costTime <= 0f) gameObject.SetActive(false);
     }
-    private void FixedUpdate()
+    private void OnDisable()
     {
-        slider.value = (maxTime-costTime)/maxTime;
-        if ( costTime -(float)((int)costTime)  <= 0.001f) text.text += ".";
-       // print(((float)((int)costTime)).ToString() + "  " + costTime.ToString());
-        costTime -= 0.02f;
+        IsWorking = false;
+        Closed?.Invoke();
     }
 }

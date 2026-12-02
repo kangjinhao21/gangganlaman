@@ -3,25 +3,24 @@ using UnityEngine;
 
 public class TimeController : MonoBehaviour
 {
-    // Ã¿ÌìµÄ³õÊ¼Ê±¼ä£¬¿ÉÔÚ Unity Inspector ÖĞĞŞ¸Ä
     [Header("Test Settings")]
     [SerializeField] private int startingDayTime = 6;
-    public static TimeController Instance{
-        get;
-        set;
-    } 
-    // µ±Ç°Ê£ÓàÊ±¼ä
-    public int Remaining { get; private set; }
 
-    // µ±ÌìµÄ×ÜÊ±¼ä
+    // ä¿ç•™ B çš„å•ä¾‹æ¥å£ã€‚
+    public static TimeController Instance { get; set; }
+
+    // å½“å‰å‰©ä½™æ—¶é—´ä¸æ¯æ—¥æ€»æ—¶é—´ã€‚
+    public int Remaining { get; private set; }
     public int DailyMax { get; private set; }
 
-    // Ê±¼ä±ä»¯ÊÂ¼ş£¬ÓÃÓÚÍ¨Öª UI ¸üĞÂ
-    public event Action<int> TimeChanged;
-    public event Action<int> TimeSpent; // ³É¹¦¿ÛÊ±ºó£¬°ÑÊµ¼Ê¿ÛµôµÄ¸ñÊı´«¸øÊÂ¼şÏµÍ³¡£
-    public event Action DayStarted; // ĞÂÒ»ÌìµÄÊ±¼äÖØÖÃºó£¬Í¨Öª¸÷ÏµÍ³»»ÈÕ¡£
+    // è®°å½•å½“å¤©é€šè¿‡å’–å•¡æ¢å¤çš„è¡ŒåŠ¨æ ¼æ•°ã€‚
+    private int coffeeAddedToday;
 
-    // ÓÎÏ·¶ÔÏó³õÊ¼»¯Ê±Ö´ĞĞ
+    // æ—¶é—´å˜åŒ–ã€å®é™…æ‰£æ—¶åŠæ¢æ—¥äº‹ä»¶ã€‚
+    public event Action<int> TimeChanged;
+    public event Action<int> TimeSpent;
+    public event Action DayStarted;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -29,51 +28,97 @@ public class TimeController : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        if (Instance == null) Instance = this;
-        // È·±£Ã¿ÌìÖÁÉÙÓĞ 1 ¸ñÊ±¼ä
+
+        Instance = this;
+
         DailyMax = Mathf.Max(1, startingDayTime);
         Remaining = DailyMax;
     }
 
-    // ³¢ÊÔÏûºÄÖ¸¶¨ÊıÁ¿µÄÊ±¼ä
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    // å°è¯•æ¶ˆè€—æŒ‡å®šæ•°é‡çš„è¡ŒåŠ¨æ—¶é—´ã€‚
     public bool TrySpend(int cost)
     {
-        // ÏûºÄÖµÎŞĞ§»òÊ±¼ä²»×ãÊ±£¬¾Ü¾ø²Ù×÷
-        if (cost <= 0 || Remaining < cost) return false;
+        if (cost <= 0 || Remaining < cost)
+            return false;
 
-        // ¿Û³ıÊ±¼ä
         Remaining -= cost;
 
-        // Í¨ÖªÆäËûÏµÍ³Ê±¼äÒÑ¸Ä±ä
         TimeChanged?.Invoke(Remaining);
         TimeSpent?.Invoke(cost);
+
         return true;
     }
 
-    // Ö÷¶¯½áÊøµ±Ìì£ºÇå¿ÕÓàÊ±£¬ÈÃÊ±¼äÎÄ×ÖºÍ½ø¶ÈÌõÍ¬²½Ë¢ĞÂ¡£
+    // ä½¿ç”¨é€Ÿæº¶å’–å•¡ï¼Œæ¯æ—¥æœ€å¤šæ¢å¤1æ ¼ã€‚
+    public bool TryUseCoffee()
+    {
+        var board = GetComponent<CardBoardController>();
+
+        if (!isActiveAndEnabled || !board ||
+            board.IsDayEnded || Remaining <= 0)
+            return false;
+
+        if (coffeeAddedToday >= 1 ||
+            Remaining >= DailyMax)
+            return false;
+
+        Remaining += 1;
+        coffeeAddedToday += 1;
+
+        // è¡¥æ—¶ä¸æ¨è¿›å¸‚åœºäº‹ä»¶ã€‚
+        TimeChanged?.Invoke(Remaining);
+
+        return true;
+    }
+
+    // ä¿ç•™ B çš„é€šç”¨è¡¥æ—¶æ¥å£ã€‚
+    public void GainTime(int amount)
+    {
+        if (amount <= 0) return;
+
+        Remaining = Mathf.Min(
+            DailyMax, Remaining + amount);
+
+        TimeChanged?.Invoke(Remaining);
+    }
+
+    // ä¸»åŠ¨ç»“æŸå½“å¤©ï¼Œæ¸…ç©ºå‰©ä½™æ—¶é—´ã€‚
     public void ClearRemainingForDayEnd()
     {
         if (Remaining == 0) return;
+
         Remaining = 0;
         TimeChanged?.Invoke(Remaining);
     }
 
-    // ½øÈëĞÂµÄÒ»ÌìÊ±ÖØÖÃÊ±¼ä
+    // è¿›å…¥æ¬¡æ—¥å¹¶é‡ç½®æ¯æ—¥å’–å•¡é¢åº¦ã€‚
     public void ResetDay(int maxTime)
     {
-        // ¸üĞÂÃ¿ÈÕ×ÜÊ±¼ä£¬²¢»Ö¸´Ê£ÓàÊ±¼ä
         DailyMax = Mathf.Max(1, maxTime);
         Remaining = DailyMax;
-        DayStarted?.Invoke();
 
-        // Í¨Öª UI Ë¢ĞÂÊ±¼äÏÔÊ¾
+        coffeeAddedToday = 0;
+
+        DayStarted?.Invoke();
         TimeChanged?.Invoke(Remaining);
     }
 
-    // µÀ¾ßµÈÍâ²¿À´Ô´Ôö¼ÓÊ±¼ä£¨²»»á´¥·¢¡°ĞÂµÄÒ»Ìì¡±£©
-    public void GainTime(int amount)
+    // å’–å•¡ç‹¬ç«‹æµ‹è¯•å…¥å£ã€‚
+    [ContextMenu("æµ‹è¯•ï¼šä½¿ç”¨é€Ÿæº¶å’–å•¡")]
+    private void DebugUseCoffee()
     {
-        if (amount <= 0) return;
-        Remaining = Mathf.Min(DailyMax, Remaining + amount);
-        TimeChanged?.Invoke(Remaining);
-    }}
+        if (!Application.isPlaying) return;
+
+        bool success = TryUseCoffee();
+
+        Debug.Log(success
+            ? $"å’–å•¡ä½¿ç”¨æˆåŠŸï¼Œå‰©ä½™æ—¶é—´ï¼š{Remaining}"
+            : "å’–å•¡ä½¿ç”¨å¤±è´¥");
+    }
+}

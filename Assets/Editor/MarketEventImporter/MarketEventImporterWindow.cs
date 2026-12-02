@@ -10,11 +10,13 @@ namespace Kurumi.Editor.MarketEvents
     internal sealed class MarketEventImporterWindow : EditorWindow
     {
         [SerializeField] string source;
+        [SerializeField] bool includeLong = true;
+        [SerializeField] bool includeShort;
         MarketEventImportPlan plan;
         string message;
         MessageType messageType;
         Vector2 scroll;
-        readonly HashSet<int> expandedRows = new HashSet<int>();
+        readonly HashSet<string> expandedRows = new HashSet<string>();
 
         [MenuItem("Tools/Market Event Importer")]
         static void Open() => GetWindow<MarketEventImporterWindow>("Market Event Importer");
@@ -22,6 +24,17 @@ namespace Kurumi.Editor.MarketEvents
         void OnGUI()
         {
             EditorGUILayout.LabelField("飞书市场事件表", EditorStyles.boldLabel);
+            EditorGUI.BeginChangeCheck();
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                includeLong = EditorGUILayout.ToggleLeft("长事件", includeLong, GUILayout.Width(100));
+                includeShort = EditorGUILayout.ToggleLeft("短事件", includeShort, GUILayout.Width(100));
+            }
+            if (EditorGUI.EndChangeCheck())
+            {
+                plan = null;
+                if (!string.IsNullOrEmpty(source)) Preview();
+            }
             using (new EditorGUILayout.HorizontalScope())
             {
                 if (GUILayout.Button("选择 XLSX…", GUILayout.Width(110)))
@@ -43,8 +56,8 @@ namespace Kurumi.Editor.MarketEvents
                 foreach (var error in plan.Errors) EditorGUILayout.HelpBox(error, MessageType.Error);
                 if (plan.Errors.Count > 0) return;
 
-                EditorGUILayout.LabelField($"长事件 · {plan.Trees.Count} 棵树 · {plan.Trees.Sum(t => t.Entries.Count)} 个节点", EditorStyles.boldLabel);
-                EditorGUILayout.HelpBox("表内未指定事件真假、跨日或分支权重。新资源使用项目默认值（真、不过夜），请在加入事件池前核定。重导按 ID 保留涨跌幅修正及资源级设置，节点列表以本次预览为准。", MessageType.Info);
+                EditorGUILayout.LabelField($"长事件 {plan.Trees.Count(t => !t.IsShort)} 棵 · 短事件 {plan.Trees.Count(t => t.IsShort)} 条 · {plan.Trees.Sum(t => t.Entries.Count)} 个节点", EditorStyles.boldLabel);
+                EditorGUILayout.HelpBox("事件真假待策划核定，资源使用现有类型的布尔默认值 true。新短事件默认不跨日。正式事件池归属待核定。重导按 ID 保留涨跌幅修正及资源级设置，节点列表以本次预览为准。", MessageType.Info);
                 foreach (var tree in plan.Trees)
                 {
                     EditorGUILayout.Space();
@@ -54,10 +67,12 @@ namespace Kurumi.Editor.MarketEvents
                     foreach (var e in tree.Entries)
                     {
                         var n = e.Node;
-                        string label = $"#{n.id}　父 {n.parentId}　T{e.Trigger}　Duration {n.duration}　{n.upChancePoints:+0.###;-0.###;0} 个百分点　{n.headline}";
-                        if (EditorGUILayout.Foldout(expandedRows.Contains(e.Row), label, true))
+                        string rowKey = tree.Path + "/" + e.Row;
+                        string timing = tree.IsShort ? "" : $"T{e.Trigger}　";
+                        string label = $"#{n.id}　父 {n.parentId}　{timing}Duration {n.duration}　{n.upChancePoints:+0.###;-0.###;0} 个百分点　{n.headline}";
+                        if (EditorGUILayout.Foldout(expandedRows.Contains(rowKey), label, true))
                         {
-                            expandedRows.Add(e.Row);
+                            expandedRows.Add(rowKey);
                             using (new EditorGUI.IndentLevelScope())
                             {
                                 Field("简报", n.bulletinBody);
@@ -67,7 +82,7 @@ namespace Kurumi.Editor.MarketEvents
                                 Field("私聊", n.dm);
                             }
                         }
-                        else expandedRows.Remove(e.Row);
+                        else expandedRows.Remove(rowKey);
                     }
                 }
             }
@@ -95,7 +110,7 @@ namespace Kurumi.Editor.MarketEvents
             message = null;
             plan = null;
             scroll = Vector2.zero;
-            try { plan = MarketEventImportPlan.Read(source); }
+            try { plan = MarketEventImportPlan.ReadSelected(source, includeLong, includeShort); }
             catch (Exception e) { Report(e); }
         }
 

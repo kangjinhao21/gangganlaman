@@ -39,6 +39,9 @@ public class CardBoardController : MonoBehaviour
     // 是否已经发送结束当天请求
     private bool dayEndSent;
 
+    // 供其他系统查询当天是否已经结束。
+    public bool IsDayEnded => dayEndSent;
+
     // 牌阵是否完成初始化
     private bool boardInitialized;
 
@@ -114,7 +117,11 @@ public class CardBoardController : MonoBehaviour
             // 根据容器大小自动调整卡牌尺寸
             float cell = Mathf.Max(1f, Mathf.Min(w / n, h / n));
 
-            layout.cellSize = new Vector2(cell, cell);
+            // 限制卡牌最大尺寸，同时保留自动适配能力。
+            layout.cellSize = new Vector2(
+                Mathf.Min(cell, 80f),
+                Mathf.Min(cell, 90f)
+            );
         }
 
         // 生成 n×n 张卡牌

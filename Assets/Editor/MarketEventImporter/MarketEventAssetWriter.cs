@@ -35,6 +35,9 @@ namespace Kurumi.Editor.MarketEvents
             if (!AssetDatabase.IsValidFolder(MarketEventImportPlan.OutputFolder) &&
                 string.IsNullOrEmpty(AssetDatabase.CreateFolder("Assets/Scripts/Config", "Imported")))
                 throw new IOException("无法创建资源目录。");
+            if (plan.Trees.Any(t => t.IsShort) && !AssetDatabase.IsValidFolder(MarketEventImportPlan.ShortOutputFolder) &&
+                string.IsNullOrEmpty(AssetDatabase.CreateFolder(MarketEventImportPlan.OutputFolder, "ShortEvents")))
+                throw new IOException("无法创建短事件资源目录。");
 
             var originals = new Dictionary<MarketEventDefinition, string>();
             var created = new List<string>();
@@ -47,7 +50,8 @@ namespace Kurumi.Editor.MarketEvents
                     else
                     {
                         target = ScriptableObject.CreateInstance<MarketEventDefinition>();
-                        target.eventId = tree.Name;
+                        target.eventId = tree.EventId;
+                        if (tree.IsShort) target.crossesDays = false;
                     }
                     var old = (target.nodes ?? Array.Empty<MarketEventDefinition.Node>()).ToDictionary(n => n.id);
                     target.nodes = tree.Entries.Select(e => {

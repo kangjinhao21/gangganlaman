@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
   eventId: "\u795E\u79D8\u84DD\u8272\u5927\u80A5\u9C7C"
   isTrueEvent: 1
-  crossesDays: 0
+  crossesDays: 1
   nodes:
   - id: 1
     parentId: 0

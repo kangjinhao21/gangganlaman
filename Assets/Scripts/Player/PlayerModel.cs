@@ -13,11 +13,9 @@ public class PlayerModel
     // 以下数值来自《游戏基础配置表》Sheet2
     public const decimal DefaultStartingMoney = 1000m;   // 初始现金
     public const decimal InitialDebt = 2000m;            // 初始负债
-    public const decimal DefaultDailyExpense = 40m;      // 每日生活费
-    public const int TotalDays = 7;                      // 总天数
     public const int DailyTimeSlots = 10;                // 每日总时间格
     public const int maxWorkCount = 2;                   // 每日打工上限
-    public const int DefaultCapacity = 3;                // 背包容量（= 道具栏 3 槽，道具 size 均为 1）
+    public const int DefaultCapacity = 64;               // 背包容量（道具栏槽位另由 BackpackController.maxItemSlots 控制）
 
     decimal money = DefaultStartingMoney;
     Stock stock;

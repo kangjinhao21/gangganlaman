@@ -66,13 +66,13 @@ namespace Kurumi.Editor.MarketEvents
             return Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/'));
         }
 
-        internal static List<Row> Read(string path, string[] fields)
+        internal static List<Row> Read(string path, string[] fields, string sheetName = "长事件")
         {
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             using var zip = new ZipArchive(file, ZipArchiveMode.Read);
             var book = ReadXml(zip, "xl/workbook.xml");
-            var sheet = book.Descendants(Main + "sheet").SingleOrDefault(x => (string)x.Attribute("name") == "长事件")
-                ?? throw new InvalidDataException("找不到「长事件」工作表。");
+            var sheet = book.Descendants(Main + "sheet").SingleOrDefault(x => (string)x.Attribute("name") == sheetName)
+                ?? throw new InvalidDataException($"找不到「{sheetName}」工作表。");
             var links = ReadXml(zip, "xl/_rels/workbook.xml.rels").Root.Elements().ToList();
             var sheetLink = links.Single(x => (string)x.Attribute("Id") == (string)sheet.Attribute(Rel + "id"));
             var shared = links.SingleOrDefault(x => ((string)x.Attribute("Type")).EndsWith("/sharedStrings", StringComparison.Ordinal));
@@ -80,7 +80,7 @@ namespace Kurumi.Editor.MarketEvents
                 ReadXml(zip, PartPath(shared)).Root.Elements(Main + "si").Select(RichText).ToArray();
 
             var rows = ReadXml(zip, PartPath(sheetLink)).Root.Element(Main + "sheetData")?.Elements(Main + "row").ToList();
-            if (rows == null || rows.Count == 0) throw new InvalidDataException("「长事件」没有表头。");
+            if (rows == null || rows.Count == 0) throw new InvalidDataException($"「{sheetName}」没有表头。");
             var columns = new Dictionary<string, string>();
             foreach (var cell in rows[0].Elements(Main + "c"))
             {
