@@ -1,0 +1,87 @@
+全面合并回归修复报告 — 2026-12-02
+
+对照与范围
+A：9f92123；B：8d460a6；修复起点：main / 863e4f3。
+按对象、Prefab 属性键和资源 GUID 修复，没有整体替换任何一方场景。没有提交、推送或改动 Git 索引。
+开始工作前已存在 ProjectSettings/ProjectSettings.asset 的 SENTIS_ANALYTICS_ENABLED 宏改动，保留用户原状态。
+本报告取代 MergeReview.txt 中“6格时间正确”和“旧晨间资源应直接移除”的不完整结论。
+
+逐项配置与功能对照（修复前指本轮 main 起点）
+项目 | 合并前有效基准 | 修复前问题 | 修复结果 | 验证
+1. 单按钮模式 | A useSingleDayButton=true | false，两个按钮分离 | 恢复 true | 同按钮结束/换日实测通过
+2. 次日按钮引用 | A 指向左上角按钮 424778273 | 指向独立按钮 215404867 | 恢复 A 引用，恢复 stripped Button 对象 | 引用、目标方法、实际点击通过
+3. CardTestUI 标签和换日事件 | A dayButtonLabel=1514322883；enterNextDay->GameBridge.StartNextDay | Prefab Override 被删 | 补回标签对象和完整 UnityEvent 属性 | 文案切换、单次换日通过
+4. 牌阵 | A boardSize=4 | 丢失覆盖，继承 Prefab 的3 | 恢复场景覆盖4 | 启动与换日均16张牌通过
+5. 每日时间 | A startingDayTime=10 | 丢失覆盖，继承6 | 恢复10 | 启动10/10、扣时与换日通过
+6. 左上角 OnClick | A CardTestUI.OnDayButtonClicked | 回到 CardBoardController.RequestEndDay | 恢复目标、方法和类型覆盖 | 主动结束归零，无 TimeSpent，单次结算通过
+7. 过时次日按钮 | A 已删除独立按钮 | B 带回9个序列化对象 | 删除该按钮子树，保留 B 其他系统 | 场景不存在旧按钮通过
+8. 等待翻牌提示 | A 移除 StatusText 子对象 | m_RemovedGameObjects 丢失 | 补回 Prefab 删除覆盖 | 实际场景中无 StatusText 通过
+9. 四渠道入口 | A 新闻、论坛、邮件、私聊及中文字体 | 标签回退为 Button；字体变化 | 恢复四入口文字及字体配置 | 文本、真实 Raycast、独立文章、滚动与遮罩通过
+10. 聊天窗口 | A ChatOverlay 名称及通道引用 | 名称变为 GameObject | 恢复 A 名称，保留原通道引用 | 聊天打开、阅读、退出通过
+11. 侧栏与入口层级 | A 工作/商店在侧栏中布局 | B 改父级但沿用 A 局部位置，组合配置不一致 | 恢复 A 侧栏尺寸和两按钮父级；保留 B 子组件 | 四渠道/工作/商店/背包/日按钮真实点击区域通过
+12. 事件面板 | A 持续显示、20号字、面板点击切换 | 字体变36、显示顺序变化 | 恢复 A 字号与顺序 | 与股票面板不重叠，持续显示、点击切换通过
+13. 全部 Prefab Override | A 共50项 | 23项缺失或被改写 | 按(source fileID, propertyPath)补回；最终54项（含4项B独立覆盖） | A全部50项逐项一致；Unity解析与运行通过
+14. Prefab源资产 | A原Prefab；B新增商店/背包Prefab | 未发现源文件丢失或覆盖 | 不改源Prefab | B全部Prefab与基线一致，实际购买/背包UI通过
+15. 旧事件资源 | B四组事件asset/meta仍有效 | asset及原GUID消失；Git按相似文本推测meta重命名，但新短事件GUID不同 | 恢复B原始asset/meta字节 | 全Assets无重复GUID，旧A2真实事件发布通过
+16. A第三阶段事件池 | A晨间3项、插入10项 | 主池已经保留；旧B资源缺失影响独立场景 | 保持A池不混入旧B事件 | 池数量、概率影响、真假事件、互斥分支及次数上限通过
+17. 咖啡 | A每日+1，上限DailyMax，日终不可用 | 接口存在，缺少完整实测 | 不改业务源码 | 满额拒绝、限一次、换日重置、补时不推进事件通过
+18. 网络与会员 | A网络一次免费；会员第二日起两次；共享每日免耗上限2 | 接口存在，缺少完整实测 | 不新增商品或物品ID映射 | 资格、免费额度、第三次扣时、日终限制通过
+19. 谣言鉴别器 | A已读、有真伪来源、当日在当前阅读窗口使用一次 | 接口存在，缺少完整实测 | 保留A接口 | 有效文章、重复拒绝、换日重置通过
+20. B打工 | B唯一经济入口；正式3格/50元/2次 | 上轮已统一，但原测试只在6格环境验证 | 保持B实现 | 10格下两次后余4格仍拒绝第三次；启停无重复监听；最后3格工资先入账后日终通过
+21. B股票与结算 | 买卖、份额、资产UI、清仓扣费 | 无新增回退 | 保留B原实现 | 百分比买卖、股价联动、末次翻牌定价后清仓、单次日终通过
+22. B商店与背包 | 扣1格开店、购买扣钱入包、背包展示、时间类道具补时 | 无新增回退 | 保留B原实现 | 真实入口、货架、购买、共享现金、库存UI、道具和日终购买锁通过
+23. B债务 | 初始欠款、每日2%计息、现金还款 | 无新增回退 | 保留B原实现 | 换日仅计息一次、还款扣共享现金通过
+24. 跨日与阅读 | 文章已读/已购保持；长事件保留短事件清除 | 未发现新增回退 | 保持现有顺序 | 日期同步、事件节点推进、末格阅读延迟展示结算通过
+
+资源 GUID（均先扫描全 Assets，确认不存在碰撞，再恢复 B 原始 meta）
+Assets/Scripts/Config/BlueFish.asset | c2376062fe788fa458f56dc9301c6cde
+Assets/Scripts/Config/Launch.asset | f00149c11dbb98846bacdd86a3cf7389
+Assets/Scripts/Config/拓荒一号成功发射.asset | 2e41fb08e6f952b448642319eaaf5934
+Assets/Scripts/Config/神秘蓝色大肥鱼.asset | 0ade2f04585115c41a7b4977c48a10f6
+
+实际验证结果
+Unity版本：6000.6.4f1（项目指定版本）。
+工作区最终批处理编译：退出码0，无C#编译错误。
+完整套件：20/20 Passed，0 Failed，0 Skipped；17项旧阶段用例+3组合并专项。
+套件通过 EnterPlayMode 在真实Unity场景中运行，不是仅做脚本文本或引用非空检查。
+原始旧套件首次执行：8/17通过、9项失败，原始结果保留；随后按A正式需求更新了旧“6格”“两秒清空”“固定Launch/1事件名”等断言，独立CardTest仍严格验证6格/9张牌。
+原A2场景失败最终追溯至B资源丢失，已恢复真实资源并通过原场景用例；最终没有用替代事件夹具绕过失败。
+未开展人工截图验收；UI验证使用实际Canvas布局、Raycast命中、按钮事件、文章滚动和遮罩测试。
+
+逐项测试结果
+Merge_BEconomyWorkShopBagDebt | Passed
+Merge_ConfigurationAndDayButton | Passed
+Merge_Stage3ItemsAndPersistentEvents | Passed
+T03_ActiveLimit | Passed
+T03_DefaultResourcesAndPlacement | Passed
+T03_ExclusiveBranches | Passed
+T03_FalseEvent | Passed
+T03_InsertLimit | Passed
+T03_MultiSlotAdvance | Passed
+T03_NewEventLimit | Passed
+T03_PersistentBulletinSelection | Passed
+T03_ProbabilityMagnitudeBounds | Passed
+T03_TrueEventAndSamplingOrder | Passed
+T04_CrossDayEventAndReadPurchaseState | Passed
+T04_EndingsAndClockCounts | Passed
+T05_OriginalAStage2 | Passed
+T05_OriginalCardTest | Passed
+T05_OriginalPrice | Passed
+T05_ReadersPaymentsScrollAndMask | Passed
+T05_TradingAndAssetUI | Passed
+
+复核证据
+Logs/FullMergeRegression/full-regression.xml：最终20项结果。
+Logs/FullMergeRegression/full-regression.log：完整场景运行日志。
+Logs/FullMergeRegression/final-compile.log：实际工作区编译日志。
+Logs/FullMergeRegression/legacy-original.xml：原始旧断言套件结果。
+Logs/FullMergeRegression/override-repairs.json：23项覆盖修复的A值、修复前值及修复后值。
+Logs/FullMergeRegression/restored-resources.json：恢复路径和GUID。
+Logs/FullMergeRegression/source-audit.txt：A/B核心源码逐字节等价核对。
+Logs/FullMergeRegression/final-static-checks.txt：GUID、对象ID和引用检查。
+
+保留的既有边界（未扩展为新功能）
+A第三阶段道具以原公开接口/上下文测试入口为基准；B的ItemData无A道具编号，本次未新增商品、映射或UI。
+B的通用时间道具仍调用GainTime，与A咖啡接口分别保留；未将通用Time道具擅自认定为咖啡。
+B旧Launch资源内既存重复节点数据原样保留；未改写事件策划内容。
+GameRoot对同对象DebtController的既存提示仍可能出现（场景中为兄弟对象），实际计息和还款已通过。

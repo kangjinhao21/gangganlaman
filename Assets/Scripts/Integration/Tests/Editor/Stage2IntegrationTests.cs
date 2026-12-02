@@ -20,6 +20,9 @@ namespace Kurumi.Integration.Tests
             yield return null;
             yield return (IEnumerator)Driver.GetMethod("Run").Invoke(null, new object[] { name });
         }
+        [UnityTest] public IEnumerator Merge_ConfigurationAndDayButton() => Scenario("merge-config", "CardTest_Stage2Integration");
+        [UnityTest] public IEnumerator Merge_Stage3ItemsAndPersistentEvents() => Scenario("merge-stage3", "CardTest_Stage2Integration");
+        [UnityTest] public IEnumerator Merge_BEconomyWorkShopBagDebt() => Scenario("merge-economy", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T03_DefaultResourcesAndPlacement() => Scenario("default", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T03_TrueEventAndSamplingOrder() => Scenario("true-order", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T03_FalseEvent() => Scenario("false", "CardTest_Stage2Integration");
@@ -29,7 +32,7 @@ namespace Kurumi.Integration.Tests
         [UnityTest] public IEnumerator T03_InsertLimit() => Scenario("insert-limit", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T03_ActiveLimit() => Scenario("active-limit", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T03_NewEventLimit() => Scenario("new-limit", "CardTest_Stage2Integration");
-        [UnityTest] public IEnumerator T03_TwoSecondBulletinQueue() => Scenario("bulletins", "CardTest_Stage2Integration");
+        [UnityTest] public IEnumerator T03_PersistentBulletinSelection() => Scenario("bulletins", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T04_CrossDayEventAndReadPurchaseState() => Scenario("cross-day", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T04_EndingsAndClockCounts() => Scenario("endings", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T05_TradingAndAssetUI() => Scenario("trading", "CardTest_Stage2Integration");
