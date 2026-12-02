@@ -1,9 +1,10 @@
+using System.Text;
 using UnityEditor;
 using UnityEngine;
 
 /// <summary>
 /// 场景自检工具（只读，不创建任何物体）。
-/// 面板一律手动搭：这里只负责告诉你哪些引用还空着，不替你生成 UI。
+/// 面板一律手动搭：这里只负责告诉你"我们自己的脚本"还有哪些引用空着，不替你生成 UI。
 /// </summary>
 public static class SceneSetupTools
 {
@@ -12,7 +13,8 @@ public static class SceneSetupTools
     [MenuItem(MenuRoot + "检查场景接线（找空引用）")]
     public static void InspectScene()
     {
-        int missing = 0;
+        var missing = new StringBuilder();
+        int count = 0;
 
         var critical = new (string name, System.Type type)[]
         {
@@ -30,17 +32,19 @@ public static class SceneSetupTools
         foreach (var c in critical)
         {
             var found = Object.FindAnyObjectByType(c.type, FindObjectsInactive.Include);
-            if (found == null)
-            {
-                Debug.LogError($"[Inspect] 场景里没有 {c.name}，相关功能会失效。");
-                missing++;
-            }
+            if (found != null) continue;
+
+            Debug.LogError($"[Inspect] 场景里没有 {c.name}，相关功能会失效。");
+            count++;
         }
 
         var all = Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include);
         foreach (var mb in all)
         {
             if (mb == null) continue;
+
+            // 只看我们自己写的脚本（Assembly-CSharp），Unity 内置组件的 m_ 字段全是噪音
+            if (mb.GetType().Assembly.GetName().Name != "Assembly-CSharp") continue;
 
             var so = new SerializedObject(mb);
             var it = so.GetIterator();
@@ -50,11 +54,28 @@ public static class SceneSetupTools
                 if (it.name == "m_Script") continue;
                 if (it.objectReferenceValue != null) continue;
 
-                Debug.LogWarning($"[Inspect] {mb.GetType().Name}.{it.name} 是空的（物体：{mb.name}）", mb);
-                missing++;
+                missing.AppendLine($"  · {mb.GetType().Name}.{it.name}　（物体：{GetPath(mb.transform)}）");
+                count++;
             }
         }
 
-        Debug.Log($"[Inspect] 检查完毕：{all.Length} 个 MonoBehaviour，发现 {missing} 处待确认。");
+        if (count == 0)
+        {
+            Debug.Log("[Inspect] 干净：所有脚本的引用都接上了。");
+            return;
+        }
+
+        Debug.LogWarning($"[Inspect] 发现 {count} 处待接的引用：\n{missing}");
+    }
+
+    private static string GetPath(Transform t)
+    {
+        var sb = new StringBuilder(t.name);
+        while (t.parent != null)
+        {
+            t = t.parent;
+            sb.Insert(0, t.name + "/");
+        }
+        return sb.ToString();
     }
 }
