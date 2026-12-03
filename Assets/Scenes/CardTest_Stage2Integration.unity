@@ -119,6 +119,38 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &869379 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8918887265779723084, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+  m_PrefabInstance: {fileID: 1144007266569358991}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &869381 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4428432140175375774, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+  m_PrefabInstance: {fileID: 1144007266569358991}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 869379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &869383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 869379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 120d70be91630d245936e903c3641779, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UITimeSpentFlash
+  target: {fileID: 869381}
+  duration: 0.18
+  scaleAmount: 1.02
+  flashColor: {r: 1, g: 0.93, b: 0.72, a: 1}
 --- !u!1 &6742430
 GameObject:
   m_ObjectHideFlags: 0
@@ -131,6 +163,7 @@ GameObject:
   - component: {fileID: 6742434}
   - component: {fileID: 6742433}
   - component: {fileID: 6742432}
+  - component: {fileID: 6742435}
   m_Layer: 5
   m_Name: "\u52A0\u94B1"
   m_TagString: Untagged
@@ -240,6 +273,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6742430}
   m_CullTransparentMesh: 1
+--- !u!114 &6742435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6742430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &25434684
 GameObject:
   m_ObjectHideFlags: 0
@@ -324,7 +373,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16.65
+  m_fontSize: 16.2
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -389,6 +438,7 @@ GameObject:
   - component: {fileID: 46179602}
   - component: {fileID: 46179601}
   - component: {fileID: 46179600}
+  - component: {fileID: 46179603}
   m_Layer: 5
   m_Name: UseButton
   m_TagString: Untagged
@@ -498,6 +548,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 46179598}
   m_CullTransparentMesh: 1
+--- !u!114 &46179603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46179598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &49013256
 GameObject:
   m_ObjectHideFlags: 0
@@ -587,6 +653,7 @@ GameObject:
   - component: {fileID: 74028679}
   - component: {fileID: 74028682}
   - component: {fileID: 74028681}
+  - component: {fileID: 74028683}
   m_Layer: 0
   m_Name: "\u7ED3\u5C40\u9762\u677F(Panel)"
   m_TagString: Untagged
@@ -654,6 +721,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 74028678}
   m_CullTransparentMesh: 1
+--- !u!114 &74028683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 74028678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfbe5b6bfac8e9408ef28309354561a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPanelPopIn
+  mode: 0
+  duration: 0.22
+  fromScale: 0.92
+  slideDistance: 42
+  fade: 1
 --- !u!1 &83434950
 GameObject:
   m_ObjectHideFlags: 0
@@ -701,6 +785,23 @@ MonoBehaviour:
   workButton: {fileID: 1724660875}
   workPanel: {fileID: 1529797405}
   desktopGroup: {fileID: 0}
+--- !u!114 &90025995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8000000000000000050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfbe5b6bfac8e9408ef28309354561a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPanelPopIn
+  mode: 0
+  duration: 0.22
+  fromScale: 0.92
+  slideDistance: 42
+  fade: 1
 --- !u!1 &96710020
 GameObject:
   m_ObjectHideFlags: 0
@@ -713,6 +814,7 @@ GameObject:
   - component: {fileID: 96710024}
   - component: {fileID: 96710023}
   - component: {fileID: 96710022}
+  - component: {fileID: 96710025}
   m_Layer: 5
   m_Name: Sell
   m_TagString: Untagged
@@ -737,7 +839,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.06630214, y: 0.101485394}
   m_AnchorMax: {x: 0.92923266, y: 0.2417427}
-  m_AnchoredPosition: {x: 0.99990845, y: -2.4064636}
+  m_AnchoredPosition: {x: 0.99990845, y: -2.406479}
   m_SizeDelta: {x: 2.9024963, y: 3.9676971}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &96710022
@@ -822,6 +924,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 96710020}
   m_CullTransparentMesh: 1
+--- !u!114 &96710025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96710020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &160261085
 GameObject:
   m_ObjectHideFlags: 0
@@ -834,6 +952,7 @@ GameObject:
   - component: {fileID: 160261089}
   - component: {fileID: 160261088}
   - component: {fileID: 160261087}
+  - component: {fileID: 160261090}
   m_Layer: 5
   m_Name: "DMButton(\u79C1\u804A\u6309\u94AE)"
   m_TagString: Untagged
@@ -858,7 +977,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.17089014}
   m_AnchorMax: {x: 1, y: 0.28100002}
-  m_AnchoredPosition: {x: 0, y: -1.5002441}
+  m_AnchoredPosition: {x: 0, y: -1.5003052}
   m_SizeDelta: {x: 0, y: -1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &160261087
@@ -943,6 +1062,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 160261085}
   m_CullTransparentMesh: 1
+--- !u!114 &160261090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 160261085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &167945150
 GameObject:
   m_ObjectHideFlags: 0
@@ -1241,7 +1376,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 19.65
+  m_fontSize: 18.7
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -1306,6 +1441,7 @@ GameObject:
   - component: {fileID: 215404869}
   - component: {fileID: 215404868}
   - component: {fileID: 215404867}
+  - component: {fileID: 215404870}
   m_Layer: 5
   m_Name: "TestNextDayButton(\u6D4B\u8BD5\u7528,\u8FDB\u5165\u4E0B\u4E00\u5929)"
   m_TagString: Untagged
@@ -1427,6 +1563,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 215404865}
   m_CullTransparentMesh: 1
+--- !u!114 &215404870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 215404865}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &217648522
 GameObject:
   m_ObjectHideFlags: 0
@@ -2152,6 +2304,7 @@ GameObject:
   - component: {fileID: 321602658}
   - component: {fileID: 321602657}
   - component: {fileID: 321602659}
+  - component: {fileID: 321602660}
   m_Layer: 5
   m_Name: ShopPanel
   m_TagString: Untagged
@@ -2241,6 +2394,23 @@ MonoBehaviour:
   view: {fileID: 241341719}
   ShopItemsList: []
   nowItem: {fileID: 0}
+--- !u!114 &321602660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 321602655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfbe5b6bfac8e9408ef28309354561a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPanelPopIn
+  mode: 0
+  duration: 0.22
+  fromScale: 0.92
+  slideDistance: 42
+  fade: 1
 --- !u!1 &322792183
 GameObject:
   m_ObjectHideFlags: 0
@@ -2390,6 +2560,7 @@ GameObject:
   - component: {fileID: 346667331}
   - component: {fileID: 346667330}
   - component: {fileID: 346667329}
+  - component: {fileID: 346667332}
   m_Layer: 5
   m_Name: Button1
   m_TagString: Untagged
@@ -2499,6 +2670,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 346667327}
   m_CullTransparentMesh: 1
+--- !u!114 &346667332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 346667327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &349813567
 GameObject:
   m_ObjectHideFlags: 0
@@ -2606,7 +2793,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13
+  m_fontSize: 12.05
   m_fontSizeBase: 21
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -2743,7 +2930,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22.1
+  m_fontSize: 20.85
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -2945,6 +3132,7 @@ GameObject:
   - component: {fileID: 364257216}
   - component: {fileID: 364257215}
   - component: {fileID: 364257214}
+  - component: {fileID: 364257217}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -3054,6 +3242,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 364257212}
   m_CullTransparentMesh: 1
+--- !u!114 &364257217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 364257212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &377836517
 GameObject:
   m_ObjectHideFlags: 0
@@ -3120,7 +3324,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291618803
   m_fontColor: {r: 0.9529412, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3133,7 +3337,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -3276,6 +3480,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 380414286}
   m_CullTransparentMesh: 1
+--- !u!114 &387018079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8000000000000000037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfbe5b6bfac8e9408ef28309354561a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPanelPopIn
+  mode: 0
+  duration: 0.22
+  fromScale: 0.92
+  slideDistance: 42
+  fade: 1
 --- !u!1 &395600435
 GameObject:
   m_ObjectHideFlags: 0
@@ -3288,6 +3509,7 @@ GameObject:
   - component: {fileID: 395600439}
   - component: {fileID: 395600438}
   - component: {fileID: 395600437}
+  - component: {fileID: 395600440}
   m_Layer: 0
   m_Name: "\u91CD\u5F00\u4E00\u5C40"
   m_TagString: Untagged
@@ -3397,6 +3619,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 395600435}
   m_CullTransparentMesh: 1
+--- !u!114 &395600440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395600435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &401622415
 GameObject:
   m_ObjectHideFlags: 0
@@ -3912,7 +4150,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 21.55
+  m_fontSize: 20.65
   m_fontSizeBase: 26.9
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -4095,7 +4333,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14.45
+  m_fontSize: 15.2
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -4495,7 +4733,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13
+  m_fontSize: 12.05
   m_fontSizeBase: 21
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -4560,6 +4798,7 @@ GameObject:
   - component: {fileID: 529928434}
   - component: {fileID: 529928433}
   - component: {fileID: 529928432}
+  - component: {fileID: 529928435}
   m_Layer: 5
   m_Name: Button1 (1)
   m_TagString: Untagged
@@ -4669,6 +4908,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 529928430}
   m_CullTransparentMesh: 1
+--- !u!114 &529928435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529928430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &537188745
 GameObject:
   m_ObjectHideFlags: 0
@@ -4753,7 +5008,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 12.3
+  m_fontSize: 11.4
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -4877,7 +5132,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: b20d38f35ff8afb4ca584c3b742c20ca, type: 3}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -4906,6 +5161,7 @@ GameObject:
   - component: {fileID: 556646503}
   - component: {fileID: 556646502}
   - component: {fileID: 556646501}
+  - component: {fileID: 556646504}
   m_Layer: 5
   m_Name: "\u6539\u4EF7"
   m_TagString: Untagged
@@ -5015,6 +5271,39 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 556646499}
   m_CullTransparentMesh: 1
+--- !u!114 &556646504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 556646499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
+--- !u!114 &613684725
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8000000000000000307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfbe5b6bfac8e9408ef28309354561a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPanelPopIn
+  mode: 0
+  duration: 0.22
+  fromScale: 0.92
+  slideDistance: 42
+  fade: 1
 --- !u!1 &616595925
 GameObject:
   m_ObjectHideFlags: 0
@@ -5026,6 +5315,7 @@ GameObject:
   - component: {fileID: 616595926}
   - component: {fileID: 616595928}
   - component: {fileID: 616595927}
+  - component: {fileID: 616595929}
   m_Layer: 5
   m_Name: MyMoney)
   m_TagString: Untagged
@@ -5099,7 +5389,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 15.2
+  m_fontSize: 14.5
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -5152,6 +5442,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 616595925}
   m_CullTransparentMesh: 1
+--- !u!114 &616595929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 616595925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6da6305ee1464d148b8ea236d426208b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UINumberRoll
+  label: {fileID: 0}
+  duration: 0.45
+  minDelta: 0.001
 --- !u!1 &620084897
 GameObject:
   m_ObjectHideFlags: 0
@@ -5362,6 +5667,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 665631486}
   m_CullTransparentMesh: 1
+--- !u!114 &671980516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8000000000000000252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &702166665
 GameObject:
   m_ObjectHideFlags: 0
@@ -5736,7 +6057,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.079623885, y: 0.88770586}
   m_AnchorMax: {x: 0.9248653, y: 0.9164313}
-  m_AnchoredPosition: {x: -0.99993896, y: -13.599976}
+  m_AnchoredPosition: {x: -0.9999695, y: -13.599976}
   m_SizeDelta: {x: -130, y: 28}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &772274802
@@ -5851,6 +6172,7 @@ GameObject:
   - component: {fileID: 832645823}
   - component: {fileID: 832645822}
   - component: {fileID: 832645821}
+  - component: {fileID: 832645824}
   m_Layer: 5
   m_Name: "MailButton(\u90AE\u4EF6\u6309\u94AE)"
   m_TagString: Untagged
@@ -5960,6 +6282,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 832645819}
   m_CullTransparentMesh: 1
+--- !u!114 &832645824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 832645819}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &860586954
 GameObject:
   m_ObjectHideFlags: 0
@@ -6454,7 +6792,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4285775584
   m_fontColor: {r: 0.8784314, g: 0.74509805, b: 0.4509804, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -6467,7 +6805,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -6664,6 +7002,7 @@ GameObject:
   - component: {fileID: 998093142}
   - component: {fileID: 998093141}
   - component: {fileID: 998093140}
+  - component: {fileID: 998093143}
   m_Layer: 5
   m_Name: Close
   m_TagString: Untagged
@@ -6773,6 +7112,39 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 998093138}
   m_CullTransparentMesh: 1
+--- !u!114 &998093143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998093138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
+--- !u!114 &1001535857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8000000000000000137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfbe5b6bfac8e9408ef28309354561a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPanelPopIn
+  mode: 0
+  duration: 0.22
+  fromScale: 0.92
+  slideDistance: 42
+  fade: 1
 --- !u!1 &1016241126
 GameObject:
   m_ObjectHideFlags: 0
@@ -7169,6 +7541,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1053244101}
   m_CullTransparentMesh: 1
+--- !u!114 &1066252488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8000000000000000197}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1078008985
 GameObject:
   m_ObjectHideFlags: 0
@@ -7181,6 +7569,7 @@ GameObject:
   - component: {fileID: 1078008989}
   - component: {fileID: 1078008988}
   - component: {fileID: 1078008987}
+  - component: {fileID: 1078008990}
   m_Layer: 5
   m_Name: Buy
   m_TagString: Untagged
@@ -7205,7 +7594,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.06630214, y: 0.101485394}
   m_AnchorMax: {x: 0.92923266, y: 0.2417427}
-  m_AnchoredPosition: {x: 0.99990845, y: -2.4064636}
+  m_AnchoredPosition: {x: 0.99990845, y: -2.406479}
   m_SizeDelta: {x: 2.9024963, y: 3.9676971}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1078008987
@@ -7290,6 +7679,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1078008985}
   m_CullTransparentMesh: 1
+--- !u!114 &1078008990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1078008985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1080550557
 GameObject:
   m_ObjectHideFlags: 0
@@ -7374,7 +7779,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 12.65
+  m_fontSize: 12.1
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -7511,7 +7916,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 21.75
+  m_fontSize: 20.45
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -7682,6 +8087,7 @@ GameObject:
   - component: {fileID: 1107487785}
   - component: {fileID: 1107487784}
   - component: {fileID: 1107487783}
+  - component: {fileID: 1107487786}
   m_Layer: 5
   m_Name: Button1 (1)
   m_TagString: Untagged
@@ -7791,6 +8197,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1107487781}
   m_CullTransparentMesh: 1
+--- !u!114 &1107487786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1107487781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1119147320
 GameObject:
   m_ObjectHideFlags: 0
@@ -8012,7 +8434,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 11.3
+  m_fontSize: 10.8
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -8149,7 +8571,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 12.6
+  m_fontSize: 12.1
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -8214,6 +8636,7 @@ GameObject:
   - component: {fileID: 1162737205}
   - component: {fileID: 1162737204}
   - component: {fileID: 1162737203}
+  - component: {fileID: 1162737206}
   m_Layer: 5
   m_Name: "ChatButton(\u8BBA\u575B\u6309\u94AE)"
   m_TagString: Untagged
@@ -8323,6 +8746,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1162737201}
   m_CullTransparentMesh: 1
+--- !u!114 &1162737206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1162737201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1168253223
 GameObject:
   m_ObjectHideFlags: 0
@@ -8472,6 +8911,7 @@ GameObject:
   - component: {fileID: 1168838251}
   - component: {fileID: 1168838250}
   - component: {fileID: 1168838249}
+  - component: {fileID: 1168838252}
   m_Layer: 5
   m_Name: Button1 (2)
   m_TagString: Untagged
@@ -8581,6 +9021,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1168838247}
   m_CullTransparentMesh: 1
+--- !u!114 &1168838252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1168838247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1169061796
 GameObject:
   m_ObjectHideFlags: 0
@@ -9152,7 +9608,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16.05
+  m_fontSize: 15.2
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -9483,6 +9939,7 @@ GameObject:
   - component: {fileID: 1276836594}
   - component: {fileID: 1276836593}
   - component: {fileID: 1276836592}
+  - component: {fileID: 1276836595}
   m_Layer: 5
   m_Name: "NewsButton(\u65B0\u95FB\u6309\u94AE)"
   m_TagString: Untagged
@@ -9592,6 +10049,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1276836590}
   m_CullTransparentMesh: 1
+--- !u!114 &1276836595
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1276836590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1292286541
 GameObject:
   m_ObjectHideFlags: 0
@@ -9786,6 +10259,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1321429480}
   m_CullTransparentMesh: 1
+--- !u!114 &1333703306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8000000000000000298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1341644717
 GameObject:
   m_ObjectHideFlags: 0
@@ -9833,7 +10322,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291618803
   m_fontColor: {r: 0.9529412, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -9846,7 +10335,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -9936,6 +10425,7 @@ GameObject:
   - component: {fileID: 1359856244}
   - component: {fileID: 1359856246}
   - component: {fileID: 1359856243}
+  - component: {fileID: 1359856247}
   m_Layer: 5
   m_Name: "BackpackButton(\u80CC\u5305\u6309\u94AE)"
   m_TagString: Untagged
@@ -10059,6 +10549,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackpackView
   OpenBackpack: {fileID: 1359856243}
   backpackPanel: {fileID: 1666426273}
+--- !u!114 &1359856247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1359856241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1364780351
 GameObject:
   m_ObjectHideFlags: 0
@@ -10638,7 +11144,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 11.85
+  m_fontSize: 11.3
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -10775,7 +11281,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16.05
+  m_fontSize: 15.2
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -10840,6 +11346,7 @@ GameObject:
   - component: {fileID: 1491155196}
   - component: {fileID: 1491155195}
   - component: {fileID: 1491155194}
+  - component: {fileID: 1491155197}
   m_Layer: 5
   m_Name: Button1
   m_TagString: Untagged
@@ -10949,6 +11456,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1491155192}
   m_CullTransparentMesh: 1
+--- !u!114 &1491155197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1491155192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1495123179
 GameObject:
   m_ObjectHideFlags: 0
@@ -11033,7 +11556,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 21.55
+  m_fontSize: 20.65
   m_fontSizeBase: 26.9
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -11170,7 +11693,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.25
+  m_fontSize: 12.7
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -11235,6 +11758,7 @@ GameObject:
   - component: {fileID: 1529797408}
   - component: {fileID: 1529797407}
   - component: {fileID: 1529797409}
+  - component: {fileID: 1529797410}
   m_Layer: 5
   m_Name: WorkPanel
   m_TagString: Untagged
@@ -11316,6 +11840,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WorkPanel
   text: {fileID: 471776163}
   slider: {fileID: 2017324004}
+--- !u!114 &1529797410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1529797405}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfbe5b6bfac8e9408ef28309354561a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPanelPopIn
+  mode: 0
+  duration: 0.22
+  fromScale: 0.92
+  slideDistance: 42
+  fade: 1
 --- !u!1 &1537381094
 GameObject:
   m_ObjectHideFlags: 0
@@ -11603,6 +12144,7 @@ GameObject:
   - component: {fileID: 1579243381}
   - component: {fileID: 1579243380}
   - component: {fileID: 1579243379}
+  - component: {fileID: 1579243382}
   m_Layer: 5
   m_Name: Button1 (2)
   m_TagString: Untagged
@@ -11712,6 +12254,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1579243377}
   m_CullTransparentMesh: 1
+--- !u!114 &1579243382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1579243377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1586031670
 GameObject:
   m_ObjectHideFlags: 0
@@ -11796,7 +12354,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 19.65
+  m_fontSize: 18.7
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -12003,7 +12561,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13
+  m_fontSize: 12.05
   m_fontSizeBase: 21
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -12179,6 +12737,7 @@ GameObject:
   - component: {fileID: 1666426276}
   - component: {fileID: 1666426275}
   - component: {fileID: 1666426277}
+  - component: {fileID: 1666426278}
   m_Layer: 5
   m_Name: "BackpackPanel(\u80CC\u5305\u754C\u9762)"
   m_TagString: Untagged
@@ -12269,6 +12828,23 @@ MonoBehaviour:
   itemButtonList: []
   itemButton: {fileID: 1696032131279195836, guid: d7c0555383e704c4c89b62767711791d, type: 3}
   nowItem: {fileID: 0}
+--- !u!114 &1666426278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666426273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfbe5b6bfac8e9408ef28309354561a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPanelPopIn
+  mode: 0
+  duration: 0.22
+  fromScale: 0.92
+  slideDistance: 42
+  fade: 1
 --- !u!1 &1685699212
 GameObject:
   m_ObjectHideFlags: 0
@@ -12353,7 +12929,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.25
+  m_fontSize: 12.7
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -12490,7 +13066,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.25
+  m_fontSize: 12.7
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -12543,6 +13119,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1691131814}
   m_CullTransparentMesh: 1
+--- !u!1 &1704574034 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4766227809555757742, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+  m_PrefabInstance: {fileID: 1144007266569358991}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1704574039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1704574034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1724660873
 GameObject:
   m_ObjectHideFlags: 0
@@ -12555,6 +13152,7 @@ GameObject:
   - component: {fileID: 1724660877}
   - component: {fileID: 1724660876}
   - component: {fileID: 1724660875}
+  - component: {fileID: 1724660878}
   m_Layer: 5
   m_Name: "WorkButton(\u6253\u5DE5\u6309\u94AE)"
   m_TagString: Untagged
@@ -12580,7 +13178,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.008757182, y: 0.011156039}
   m_AnchorMax: {x: 0.07349539, y: 0.109000005}
-  m_AnchoredPosition: {x: -0.69921875, y: 3.8300781}
+  m_AnchoredPosition: {x: -0.69921875, y: 3.829956}
   m_SizeDelta: {x: -1.4174194, y: -7.7911987}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1724660875
@@ -12665,6 +13263,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1724660873}
   m_CullTransparentMesh: 1
+--- !u!114 &1724660878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1724660873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1731479581
 GameObject:
   m_ObjectHideFlags: 0
@@ -12780,7 +13394,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 2.73
 --- !u!222 &1755508031
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -12873,7 +13487,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 33.7
+  m_fontSize: 31.75
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -12938,6 +13552,7 @@ GameObject:
   - component: {fileID: 1781954256}
   - component: {fileID: 1781954255}
   - component: {fileID: 1781954254}
+  - component: {fileID: 1781954257}
   m_Layer: 5
   m_Name: "\u7ED3\u7B97"
   m_TagString: Untagged
@@ -13047,6 +13662,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1781954252}
   m_CullTransparentMesh: 1
+--- !u!114 &1781954257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1781954252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1789043084
 GameObject:
   m_ObjectHideFlags: 0
@@ -13059,6 +13690,7 @@ GameObject:
   - component: {fileID: 1789043088}
   - component: {fileID: 1789043087}
   - component: {fileID: 1789043086}
+  - component: {fileID: 1789043089}
   m_Layer: 5
   m_Name: "ShopButton(\u5546\u5E97\u6309\u94AE)"
   m_TagString: Untagged
@@ -13169,6 +13801,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1789043084}
   m_CullTransparentMesh: 1
+--- !u!114 &1789043089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789043084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1803857792
 GameObject:
   m_ObjectHideFlags: 0
@@ -13181,6 +13829,7 @@ GameObject:
   - component: {fileID: 1803857796}
   - component: {fileID: 1803857795}
   - component: {fileID: 1803857794}
+  - component: {fileID: 1803857797}
   m_Layer: 5
   m_Name: Button
   m_TagString: Untagged
@@ -13290,6 +13939,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1803857792}
   m_CullTransparentMesh: 1
+--- !u!114 &1803857797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1803857792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1805118687
 GameObject:
   m_ObjectHideFlags: 0
@@ -13421,7 +14086,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 9.45
+  m_fontSize: 8.9
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -13540,7 +14205,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291618803
   m_fontColor: {r: 0.9529412, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -13553,7 +14218,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -13623,6 +14288,7 @@ GameObject:
   - component: {fileID: 1853008487}
   - component: {fileID: 1853008486}
   - component: {fileID: 1853008485}
+  - component: {fileID: 1853008488}
   m_Layer: 5
   m_Name: Button1 (3)
   m_TagString: Untagged
@@ -13732,6 +14398,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1853008483}
   m_CullTransparentMesh: 1
+--- !u!114 &1853008488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1853008483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1862367452
 GameObject:
   m_ObjectHideFlags: 0
@@ -13818,6 +14500,7 @@ GameObject:
   - component: {fileID: 1890528203}
   - component: {fileID: 1890528205}
   - component: {fileID: 1890528204}
+  - component: {fileID: 1890528206}
   m_Layer: 0
   m_Name: "\u6BCF\u65E5\u7ED3\u7B97\u63D0\u793A(Toast)"
   m_TagString: Untagged
@@ -13883,6 +14566,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1890528202}
   m_CullTransparentMesh: 1
+--- !u!114 &1890528206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1890528202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfbe5b6bfac8e9408ef28309354561a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPanelPopIn
+  mode: 1
+  duration: 0.22
+  fromScale: 0.92
+  slideDistance: 30
+  fade: 1
 --- !u!1 &1934295215
 GameObject:
   m_ObjectHideFlags: 0
@@ -14164,6 +14864,7 @@ GameObject:
   - component: {fileID: 1962632489}
   - component: {fileID: 1962632491}
   - component: {fileID: 1962632490}
+  - component: {fileID: 1962632492}
   m_Layer: 5
   m_Name: Money
   m_TagString: Untagged
@@ -14237,7 +14938,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35.5
+  m_fontSize: 37.3
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -14290,6 +14991,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1962632488}
   m_CullTransparentMesh: 1
+--- !u!114 &1962632492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1962632488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6da6305ee1464d148b8ea236d426208b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UINumberRoll
+  label: {fileID: 0}
+  duration: 0.45
+  minDelta: 0.001
 --- !u!1 &1976710874
 GameObject:
   m_ObjectHideFlags: 0
@@ -14511,7 +15227,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.25
+  m_fontSize: 12.7
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -14576,6 +15292,7 @@ GameObject:
   - component: {fileID: 1993182031}
   - component: {fileID: 1993182030}
   - component: {fileID: 1993182029}
+  - component: {fileID: 1993182032}
   m_Layer: 5
   m_Name: Close
   m_TagString: Untagged
@@ -14685,6 +15402,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1993182027}
   m_CullTransparentMesh: 1
+--- !u!114 &1993182032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1993182027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &1994674274
 GameObject:
   m_ObjectHideFlags: 0
@@ -14804,7 +15537,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.70100003, y: 0.2791044}
   m_AnchorMax: {x: 0.97200006, y: 0.39000002}
-  m_AnchoredPosition: {x: 0.986084, y: -0.6499634}
+  m_AnchoredPosition: {x: 0.986084, y: -0.6499939}
   m_SizeDelta: {x: -0.980011, y: -0.12000275}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2002881954
@@ -14947,7 +15680,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13
+  m_fontSize: 12.05
   m_fontSizeBase: 21
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -15084,7 +15817,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.25
+  m_fontSize: 12.7
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -15584,7 +16317,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.25
+  m_fontSize: 12.7
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -15649,6 +16382,7 @@ GameObject:
   - component: {fileID: 2097746797}
   - component: {fileID: 2097746796}
   - component: {fileID: 2097746795}
+  - component: {fileID: 2097746798}
   m_Layer: 5
   m_Name: Button1 (3)
   m_TagString: Untagged
@@ -15758,6 +16492,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2097746793}
   m_CullTransparentMesh: 1
+--- !u!114 &2097746798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2097746793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1 &2104276865
 GameObject:
   m_ObjectHideFlags: 0
@@ -15953,6 +16703,7 @@ GameObject:
   - component: {fileID: 2129003543}
   - component: {fileID: 2129003545}
   - component: {fileID: 2129003544}
+  - component: {fileID: 2129003546}
   m_Layer: 5
   m_Name: MyMoney)
   m_TagString: Untagged
@@ -16026,7 +16777,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 15.2
+  m_fontSize: 14.5
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -16079,6 +16830,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2129003542}
   m_CullTransparentMesh: 1
+--- !u!114 &2129003546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2129003542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6da6305ee1464d148b8ea236d426208b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UINumberRoll
+  label: {fileID: 0}
+  duration: 0.45
+  minDelta: 0.001
+--- !u!114 &2133088088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8000000000000000228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28055b2664d28146b9dc79e09f7d8b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UIPressEffect
+  hoverScale: 1.035
+  pressScale: 0.955
+  smooth: 16
+  respectInteractable: 1
 --- !u!1001 &1144007266569358991
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16093,7 +16875,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 695916619873336151, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontSize
-      value: 22.7
+      value: 21.85
       objectReference: {fileID: 0}
     - target: {fileID: 695916619873336151, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontColor.b
@@ -16125,7 +16907,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2403601128927254873, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontSize
-      value: 22.75
+      value: 22.2
       objectReference: {fileID: 0}
     - target: {fileID: 2403601128927254873, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontStyle
@@ -16157,11 +16939,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2665782120600793128, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -4.0000305
+      value: -4.000061
+      objectReference: {fileID: 0}
+    - target: {fileID: 2714684436045725888, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2714684436045725888, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+      propertyPath: m_PixelsPerUnitMultiplier
+      value: 1.27
+      objectReference: {fileID: 0}
+    - target: {fileID: 3629526369628016862, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+      propertyPath: m_PixelsPerUnitMultiplier
+      value: 2.23
       objectReference: {fileID: 0}
     - target: {fileID: 3774969533830434381, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontSize
-      value: 13.45
+      value: 12.85
       objectReference: {fileID: 0}
     - target: {fileID: 3774969533830434381, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontColor.b
@@ -16195,9 +16989,21 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 4.785034
       objectReference: {fileID: 0}
+    - target: {fileID: 4428432140175375774, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+      propertyPath: m_PixelsPerUnitMultiplier
+      value: 8.41
+      objectReference: {fileID: 0}
     - target: {fileID: 5222805646479429463, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5569239628607245517, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6099734352646018279, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+      propertyPath: m_PixelsPerUnitMultiplier
+      value: 7.13
       objectReference: {fileID: 0}
     - target: {fileID: 6181019896043367110, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_Name
@@ -16205,7 +17011,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6288808065526968873, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontSize
-      value: 28
+      value: 27.35
       objectReference: {fileID: 0}
     - target: {fileID: 6288808065526968873, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontColor.b
@@ -16314,7 +17120,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8918887265779723084, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 869383}
+    - targetCorrespondingSourceObject: {fileID: 4766227809555757742, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1704574039}
   m_SourcePrefab: {fileID: 100100000, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
 --- !u!114 &8000000000000000000 stripped
 MonoBehaviour:
@@ -17074,6 +17886,7 @@ GameObject:
   - component: {fileID: 8000000000000000038}
   - component: {fileID: 8000000000000000040}
   - component: {fileID: 8000000000000000039}
+  - component: {fileID: 387018079}
   m_Layer: 5
   m_Name: ChatPanel
   m_TagString: Untagged
@@ -17355,6 +18168,7 @@ GameObject:
   - component: {fileID: 8000000000000000053}
   - component: {fileID: 8000000000000000052}
   - component: {fileID: 8000000000000000054}
+  - component: {fileID: 90025995}
   m_Layer: 5
   m_Name: "NewsOverlay(\u65B0\u95FB\u603B\u9762\u677F)"
   m_TagString: Untagged
@@ -19500,6 +20314,7 @@ GameObject:
   - component: {fileID: 8000000000000000140}
   - component: {fileID: 8000000000000000139}
   - component: {fileID: 8000000000000000141}
+  - component: {fileID: 1001535857}
   m_Layer: 5
   m_Name: "MailOverlay(\u90AE\u4EF6\u603B\u9762\u677F) "
   m_TagString: Untagged
@@ -21046,6 +21861,7 @@ GameObject:
   - component: {fileID: 8000000000000000201}
   - component: {fileID: 8000000000000000200}
   - component: {fileID: 8000000000000000199}
+  - component: {fileID: 1066252488}
   m_Layer: 5
   m_Name: "ReturnButton(\u90AE\u4EF6\u9000\u51FA\u6309\u94AE)"
   m_TagString: Untagged
@@ -21913,6 +22729,7 @@ GameObject:
   - component: {fileID: 8000000000000000232}
   - component: {fileID: 8000000000000000231}
   - component: {fileID: 8000000000000000230}
+  - component: {fileID: 2133088088}
   m_Layer: 5
   m_Name: "ReturnButton(\u8BBA\u575B/\u804A\u5929\u9000\u51FA\u6309\u94AE)"
   m_TagString: Untagged
@@ -22484,6 +23301,7 @@ GameObject:
   - component: {fileID: 8000000000000000256}
   - component: {fileID: 8000000000000000255}
   - component: {fileID: 8000000000000000254}
+  - component: {fileID: 671980516}
   m_Layer: 5
   m_Name: "ReturnButton(\u65B0\u95FB\u9000\u51FA\u6309\u94AE)"
   m_TagString: Untagged
@@ -23616,6 +24434,7 @@ GameObject:
   - component: {fileID: 8000000000000000302}
   - component: {fileID: 8000000000000000301}
   - component: {fileID: 8000000000000000300}
+  - component: {fileID: 1333703306}
   m_Layer: 5
   m_Name: "ReturnButton(\u79C1\u804A\u9000\u51FA\u6309\u94AE)"
   m_TagString: Untagged
@@ -23815,6 +24634,7 @@ GameObject:
   - component: {fileID: 8000000000000000310}
   - component: {fileID: 8000000000000000309}
   - component: {fileID: 8000000000000000311}
+  - component: {fileID: 613684725}
   m_Layer: 5
   m_Name: "DMOverlay(\u79C1\u804A\u603B\u9762\u677F) "
   m_TagString: Untagged
@@ -24013,6 +24833,7 @@ GameObject:
   - component: {fileID: 8000000000000000318}
   - component: {fileID: 8000000000000000320}
   - component: {fileID: 8000000000000000319}
+  - component: {fileID: 8000000000000000322}
   m_Layer: 5
   m_Name: "EventBulletin(\u4E8B\u4EF6\u7684\u6587\u5B57)"
   m_TagString: Untagged
@@ -24168,6 +24989,21 @@ MonoBehaviour:
   baseUpChance: 50
   upRange: {x: 8, y: 14}
   downRange: {x: 8, y: 14}
+--- !u!114 &8000000000000000322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8000000000000000317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 732a59da99eb7e548a60e2ff23340a34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UITextFadeChange
+  label: {fileID: 0}
+  duration: 0.24
+  rise: 10
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

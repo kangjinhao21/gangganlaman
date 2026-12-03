@@ -150,6 +150,7 @@ GameObject:
   - component: {fileID: 8767766293521610745}
   - component: {fileID: 7584852017165590969}
   - component: {fileID: 1116546127731396700}
+  - component: {fileID: 1220476458455677459}
   m_Layer: 5
   m_Name: "CardButton(\u5177\u4F53\u7684\u5361\u7247)"
   m_TagString: Untagged
@@ -279,3 +280,19 @@ MonoBehaviour:
   frontInk: {r: 0.251, g: 0.153, b: 0.059, a: 1}
   halfDuration: 0.13
   popScale: 1.06
+--- !u!114 &1220476458455677459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9214485985114758664}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3518be1b2048204bbbbb9b19425fe09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.UICardDeal
+  fromScale: 0.6
+  duration: 0.26
+  stagger: 0.035
+  rise: 14

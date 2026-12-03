@@ -31,6 +31,9 @@ namespace GH.Game.UI
         private bool revealed;
         private bool animating;
 
+        /// <summary>这张牌是否已经被翻开（供发牌动画等表现层判断，不做业务用途）。</summary>
+        public bool IsRevealed => revealed;
+
         private void Awake()
         {
             rt = (RectTransform)transform;
