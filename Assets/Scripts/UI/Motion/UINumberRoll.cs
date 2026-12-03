@@ -18,6 +18,9 @@ namespace GH.Game.UI
         [SerializeField] private float duration = 0.45f;
         [SerializeField] private float minDelta = 0.001f;
 
+        /// <summary>数值真的发生滚动时触发：(旧显示值, 新目标值)。纯表现层用来做震动/音效/粒子。</summary>
+        public event System.Action<double, double> ValueChanged;
+
         private static readonly Regex NumberPattern =
             new Regex(@"[-+]?\d+(?:[.,]\d+)?", RegexOptions.Compiled);
 
@@ -56,6 +59,7 @@ namespace GH.Game.UI
 
             if (routine != null) StopCoroutine(routine);
             if (!isActiveAndEnabled) { shownValue = target; return; }
+            ValueChanged?.Invoke(shownValue, target);
             routine = StartCoroutine(Roll(shownValue, target, prefix, suffix, decimals, incoming));
         }
 
