@@ -42,12 +42,19 @@ public class WorkView : MonoBehaviour
             desktopGroup.blocksRaycasts = previousRaycasts;
         }
     }
+    /// <summary>演出播完才真正扣时间、发工资，顺序与策划案一致。</summary>
+    private void OnWorkFinished()
+    {
+        if (WorkController.Instance) WorkController.Instance.Work();
+        ReleaseDesktop();
+    }
     private void OnWorkButtonClicked()
     {
         if (!isActiveAndEnabled || !panel || panel.IsWorking || ownsDesktopLock ||
             (desktopGroup && (!desktopGroup.interactable || !desktopGroup.blocksRaycasts))) return;
-        if (!WorkController.Instance || !WorkController.Instance.Work()) return;
-        // 经济结算仍采用 B 的即时结算；面板只负责演出。
+        // 先只做资格检查（不扣时不发钱），演出结束再真正结算。
+        if (!WorkController.Instance || !WorkController.Instance.CanWork()) return;
+        // 只播演出，钱和时间在 OnWorkFinished 里结算。
         if (desktopGroup)
         {
             previousInteractable = desktopGroup.interactable;
@@ -57,6 +64,6 @@ public class WorkView : MonoBehaviour
             desktopGroup.blocksRaycasts = false;
         }
         workPanel.SetActive(true);
-        panel.Work();
+        panel.Play(OnWorkFinished);
     }
 }
