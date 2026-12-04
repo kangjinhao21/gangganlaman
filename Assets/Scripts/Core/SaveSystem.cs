@@ -126,6 +126,19 @@ namespace Kurumi.Save
             return best;
         }
 
+        /// <summary>
+        /// 保存时该写哪个槽：优先第一个空槽，三个都满了才覆盖最近保存的那个。
+        /// （暂停菜单的「保存进度」不再固定写槽位 1）
+        /// </summary>
+        public static int NextSaveSlot()
+        {
+            for (int i = 1; i <= SlotCount; i++)
+                if (!Exists(i)) return i;
+
+            int latest = LatestSlot();
+            return latest > 0 ? latest : 1;
+        }
+
         // ── 采集 / 还原 ────────────────────────────────────────────────
 
         private static GameSaveData Capture()

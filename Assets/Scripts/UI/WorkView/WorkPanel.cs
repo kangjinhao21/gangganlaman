@@ -150,7 +150,7 @@ public class WorkPanel : MonoBehaviour
         float t = 0f;
         while (t < rotateDuration)
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Time.deltaTime;
             t += dt;
             tick?.Invoke(dt);
             float k = Mathf.Clamp01(t / rotateDuration);
@@ -168,7 +168,7 @@ public class WorkPanel : MonoBehaviour
         float t = 0f;
         while (t < seconds)
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Time.deltaTime;
             t += dt;
             tick?.Invoke(dt);
             UpdateSlider();
@@ -191,7 +191,7 @@ public class WorkPanel : MonoBehaviour
         float t = 0f;
         while (t < flipHalfDuration)
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Time.deltaTime;
             t += dt;
             tick?.Invoke(dt);
             float k = Mathf.Clamp01(t / flipHalfDuration);
@@ -207,7 +207,7 @@ public class WorkPanel : MonoBehaviour
         t = 0f;
         while (t < flipHalfDuration)
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Time.deltaTime;
             t += dt;
             tick?.Invoke(dt);
             float k = Mathf.Clamp01(t / flipHalfDuration);

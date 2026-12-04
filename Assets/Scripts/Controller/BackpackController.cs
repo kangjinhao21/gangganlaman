@@ -48,10 +48,69 @@ public class BackpackController : MonoBehaviour
         if (itemView == null || itemView.itemData == null) return false;
 
         var data = itemView.itemData;
+
+        // 先判断"能不能用"，通过了才扣物品：避免效果失败还把道具吞掉
+        if (!CanApplyEffect(data, out string reason))
+        {
+            Debug.LogWarning($"[Item] 无法使用“{data.itemName}”：{reason}");
+            return false;
+        }
+
         if (!playerModel.ItemSubtract(data.itemName)) return false;
 
         ApplyItemEffect(data);
         return true;
+    }
+
+    /// <summary>物品效果现在能不能生效（不产生任何副作用）。</summary>
+    private bool CanApplyEffect(ItemData data, out string reason)
+    {
+        reason = null;
+        if (data == null) { reason = "物品数据为空"; return false; }
+
+        if (!data.canUse)
+        {
+            reason = "是持有型道具，不能主动使用";
+            return false;
+        }
+
+        var effect = data.effect;
+        if (effect == ItemEffect.Auto)
+            effect = data.ItemType == ItemType.Time ? ItemEffect.GainTime : ItemEffect.Auto;
+
+        switch (effect)
+        {
+            case ItemEffect.GainTime:
+                if (TimeController.Instance == null) { reason = "场景里没有 TimeController"; return false; }
+                return true;
+
+            case ItemEffect.Insurance:
+            case ItemEffect.Leverage:
+            case ItemEffect.StopLoss:
+                if (InvestmentItemResolver.Instance == null) { reason = "场景里缺少 InvestmentItemResolver"; return false; }
+                if (!InvestmentItemResolver.Instance.CanActivate(data)) { reason = "已经有投资类道具待生效"; return false; }
+                return true;
+
+            case ItemEffect.ReduceInfoCost:
+                if (dailyCharges.Contains(data.itemName)) { reason = "今天已经生效过了"; return false; }
+                return true;
+
+            case ItemEffect.InfoDiscount:
+                if (infoCharges.ContainsKey(data.itemName)) { reason = "剩余次数还没用完"; return false; }
+                return true;
+
+            case ItemEffect.ReduceMailWait:
+                if (mailWaitReduced) { reason = "已经在生效中"; return false; }
+                return true;
+
+            case ItemEffect.RaiseAccuracy:
+                if (accuracyBoosted) { reason = "已经在生效中"; return false; }
+                return true;
+
+            default:
+                reason = "没有配置 effect，效果未实现";
+                return false;
+        }
     }
 
     /// <summary>道具效果。按 ItemData.effect 分发；effect 还是 Auto 时回退到 ItemType 的旧逻辑。</summary>
