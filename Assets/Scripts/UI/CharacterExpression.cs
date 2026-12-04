@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// 右下角久留美的颜艺贴图：
 /// 鼠标放到卡牌上 → 换成"期待开奖"，离开 → 回到默认；
+/// 翻牌出结果后 → 按涨跌换成对应的表情，过一会儿再回默认；
 /// 每次换图都让立绘"跳一下"。
 /// 不生成任何 UI，图片和判定区域都在 Inspector 里拖。
 /// </summary>
@@ -20,6 +21,20 @@ public class CharacterExpression : MonoBehaviour
     [SerializeField] private Sprite idleSprite;
     [Tooltip("鼠标压在卡牌上时显示的贴图")]
     [SerializeField] private Sprite hoverSprite;
+
+    [Header("翻牌结果表情")]
+    [Tooltip("涨了（小赚）")]
+    [SerializeField] private Sprite gainSprite;
+    [Tooltip("跌了（小亏）")]
+    [SerializeField] private Sprite smallLossSprite;
+    [Tooltip("大跌，慌")]
+    [SerializeField] private Sprite crashSprite;
+    [Tooltip("涨得多，得意")]
+    [SerializeField] private Sprite smugSprite;
+    [Tooltip("大涨/大跌的分界线（百分比）")]
+    [SerializeField] private float bigMovePercent = 8f;
+    [Tooltip("表情保持多久再回默认（秒）")]
+    [SerializeField] private float reactionSeconds = 1.8f;
 
     [Header("悬停判定区域")]
     [Tooltip("拖卡牌容器 CardGrid；鼠标落在它的矩形里就算“看着牌”")]
@@ -34,6 +49,9 @@ public class CharacterExpression : MonoBehaviour
     [SerializeField] private float landScale = 0.98f;
 
     private Coroutine jumpRoutine;
+    private Coroutine reactionRoutine;
+    private Sprite reactionSprite;
+    private CardBoardController board;
     private Vector3 baseScale = Vector3.one;
 
     private void Awake()
@@ -46,16 +64,64 @@ public class CharacterExpression : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        BindBoard();
+    }
+
+    private void OnDisable()
+    {
+        if (board != null) board.CardRevealed -= HandleCardRevealed;
+        board = null;
+    }
+
+    private void BindBoard()
+    {
+        if (board != null) return;
+        board = FindAnyObjectByType<CardBoardController>();
+        if (board != null) board.CardRevealed += HandleCardRevealed;
+    }
+
     private void Update()
     {
         if (portrait == null) return;
         if (GameResultPanel.AnyShown) return;
 
-        var desired = IsPointerOverCards() ? hoverSprite : idleSprite;
+        if (board == null) BindBoard();
+
+        Sprite desired;
+        if (reactionSprite != null) desired = reactionSprite;
+        else desired = IsPointerOverCards() ? hoverSprite : idleSprite;
+
         if (desired == null || portrait.sprite == desired) return;
 
         portrait.sprite = desired;
         PlayJump();
+    }
+
+    /// <summary>翻牌出结果：按涨跌幅挑表情，保持 reactionSeconds 秒。</summary>
+    private void HandleCardRevealed(float percent)
+    {
+        Sprite pick;
+        if (percent >= bigMovePercent) pick = smugSprite;
+        else if (percent > 0f) pick = gainSprite;
+        else if (percent <= -bigMovePercent) pick = crashSprite;
+        else if (percent < 0f) pick = smallLossSprite;
+        else pick = null;
+
+        if (pick == null) return;
+
+        reactionSprite = pick;
+        if (reactionRoutine != null) StopCoroutine(reactionRoutine);
+        reactionRoutine = StartCoroutine(ClearReactionAfter(reactionSeconds));
+    }
+
+    private IEnumerator ClearReactionAfter(float seconds)
+    {
+        float end = Time.unscaledTime + seconds;
+        while (Time.unscaledTime < end) yield return null;
+        reactionSprite = null;
+        reactionRoutine = null;
     }
 
     private bool IsPointerOverCards()
