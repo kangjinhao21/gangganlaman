@@ -33,7 +33,11 @@ namespace Kurumi.Integration.Validation
             checks++;
             if (!condition) throw new InvalidOperationException(message);
         }
-        private static InformationReaderView View(string prefix) => Object.FindObjectsByType<InformationReaderView>(FindObjectsInactive.Include).Single(v => v.name.StartsWith(prefix, StringComparison.Ordinal));
+        private static InformationReaderView View(string prefix)
+        {
+            string field = prefix == "NewsOverlay" ? "news" : prefix == "ChatOverlay" ? "chat" : prefix == "MailOverlay" ? "mail" : "dm";
+            return (InformationReaderView)new SerializedObject(One<InformationWindowController>()).FindProperty(field).objectReferenceValue;
+        }
         private static Button NamedButton(string prefix) => Object.FindObjectsByType<Button>(FindObjectsInactive.Include).Single(b => b.name.StartsWith(prefix, StringComparison.Ordinal));
         private static RectTransform Grid() => Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include).Single(t => t.name.StartsWith("CardGrid", StringComparison.Ordinal));
         private static Button Card() => Grid().GetComponentsInChildren<Button>(true).First(b => b.gameObject.activeSelf && b.interactable);
@@ -111,6 +115,8 @@ namespace Kurumi.Integration.Validation
                 case "merge-config": work = MergeRegressionScenarios.Configuration(); break;
                 case "merge-stage3": work = MergeRegressionScenarios.Stage3(); break;
                 case "merge-economy": work = MergeRegressionScenarios.Economy(); break;
+                case "merge-result-victory": work = MergeRegressionScenarios.Results(true); break;
+                case "merge-result-bankrupt": work = MergeRegressionScenarios.Results(false); break;
                 case "default": work = DefaultScene(); break;
                 case "true-order": work = TrueOrder(); break;
                 case "false": work = FalseEvent(); break;
@@ -212,8 +218,15 @@ namespace Kurumi.Integration.Validation
             yield return new WaitForSecondsRealtime(1.7f); Check(Bulletin().text == first, "First notice lasts before two seconds.");
             yield return new WaitForSecondsRealtime(0.5f); Check(Bulletin().text == first, "Stage 3 bulletin persists beyond two seconds.");
             var eventButton = (Button)new SerializedObject(m).FindProperty("eventPanelButton").objectReferenceValue;
-            var eventPointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
-            eventButton.OnPointerClick(eventPointer); string second = Bulletin().text; Check(second.Length > 0 && second != first, "Stage 3 panel switches on demand.");
+            var page = (TMP_Text)new SerializedObject(m).FindProperty("eventPageText").objectReferenceValue;
+            Check(page && page.text == "1/2", "Event page starts at first of two notices.");
+            Check(eventButton.onClick.GetPersistentEventCount() == 1 && eventButton.onClick.GetPersistentMethodName(0) == "NextEvent", "Panel has exactly one switch binding.");
+            Canvas.ForceUpdateCanvases();
+            var eventPointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left, position = RectTransformUtility.WorldToScreenPoint(null, eventButton.transform.position) };
+            var eventHits = new List<RaycastResult>(); EventSystem.current.RaycastAll(eventPointer, eventHits);
+            Check(eventHits.Count > 0 && ExecuteEvents.GetEventHandler<IPointerClickHandler>(eventHits[0].gameObject) == eventButton.gameObject, "Actual panel hit resolves to switch button.");
+            ExecuteEvents.ExecuteHierarchy(eventHits[0].gameObject, eventPointer, ExecuteEvents.pointerClickHandler);
+            string second = Bulletin().text; Check(second.Length > 0 && second != first && page.text == "2/2", "Stage 3 panel switches once and updates page.");
             yield return new WaitForSecondsRealtime(2.1f); Check(Bulletin().text == second, "Selected bulletin remains visible."); Check(One<TimeController>().Remaining == One<TimeController>().DailyMax, "Notice timing costs no action.");
         }
         private static IEnumerator CrossDay()
@@ -279,9 +292,12 @@ namespace Kurumi.Integration.Validation
             foreach (string prefix in new[] { "NewsOverlay", "ChatOverlay", "MailOverlay", "DMOverlay" })
             {
                 var v = View(prefix); v.pages[0].body = string.Join("\n", Enumerable.Repeat("fixture long article", 150)); int before = clock.Remaining; Open(v); yield return null;
+                // B animates the whole window for 0.22 s. Measure scroll movement only
+                // after that presentation completes; keep the original position tolerance.
+                yield return new WaitForSecondsRealtime(0.3f); Canvas.ForceUpdateCanvases();
                 Check(Rows(v).Length == v.pages.Count(p => p.firstDay <= One<GameBridge>().CurrentDay), "Independent articles."); Check(v.scrollRect.content.rect.height > v.scrollRect.viewport.rect.height, "Long content scrolls.");
                 Vector3 exit = v.returnButton.transform.position; v.scrollRect.verticalNormalizedPosition = 0; yield return null;
-                Check(clock.Remaining == before - 1 && (exit - v.returnButton.transform.position).sqrMagnitude < 0.01f, "Scrolling and fixed exit cost nothing.");
+                Check(clock.Remaining == before - 1 && (exit - v.returnButton.transform.position).sqrMagnitude < 0.01f, $"Scrolling and fixed exit cost nothing: channel={prefix}, time={before}->{clock.Remaining}, exit={exit}->{v.returnButton.transform.position}.");
                 var card = Card(); var pointer = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, card.transform.position), button = PointerEventData.InputButton.Left };
                 var hits = new List<RaycastResult>(); EventSystem.current.RaycastAll(pointer, hits); Check(hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(v.transform), "Reader captures raycast above desktop.");
                 int t = clock.Remaining; ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, ExecuteEvents.pointerClickHandler); Check(clock.Remaining == t && card.interactable, "Masked click never reaches card."); Close(v);

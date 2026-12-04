@@ -23,6 +23,8 @@ namespace Kurumi.Integration.Tests
         [UnityTest] public IEnumerator Merge_ConfigurationAndDayButton() => Scenario("merge-config", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator Merge_Stage3ItemsAndPersistentEvents() => Scenario("merge-stage3", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator Merge_BEconomyWorkShopBagDebt() => Scenario("merge-economy", "CardTest_Stage2Integration");
+        [UnityTest] public IEnumerator Merge_BVictoryAndRestart() => Scenario("merge-result-victory", "CardTest_Stage2Integration");
+        [UnityTest] public IEnumerator Merge_BBankruptcySettlementAndRestart() => Scenario("merge-result-bankrupt", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T03_DefaultResourcesAndPlacement() => Scenario("default", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T03_TrueEventAndSamplingOrder() => Scenario("true-order", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T03_FalseEvent() => Scenario("false", "CardTest_Stage2Integration");

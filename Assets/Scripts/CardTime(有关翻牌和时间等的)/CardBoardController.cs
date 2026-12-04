@@ -12,6 +12,9 @@ public class CardBoardController : MonoBehaviour
     [Header("Board Settings")]
     [SerializeField] private int boardSize = 3;
 
+    // Integration scene uses its authored cell size; legacy scenes retain auto sizing.
+    [SerializeField] private bool useConfiguredCellSize;
+
     // 放置所有卡牌的 UI 容器
     [SerializeField] private RectTransform gridParent;
 
@@ -118,7 +121,7 @@ public class CardBoardController : MonoBehaviour
             float cell = Mathf.Max(1f, Mathf.Min(w / n, h / n));
 
             // 限制卡牌最大尺寸，同时保留自动适配能力。
-            layout.cellSize = new Vector2(
+            if (!useConfiguredCellSize) layout.cellSize = new Vector2(
                 Mathf.Min(cell, 80f),
                 Mathf.Min(cell, 90f)
             );
