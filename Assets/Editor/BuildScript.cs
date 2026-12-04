@@ -9,6 +9,7 @@ using UnityEngine;
 /// </summary>
 public static class BuildScript
 {
+    private const string MenuScenePath = "Assets/Scenes/MainMenu.unity";
     private const string ScenePath = "Assets/Scenes/CardTest_Stage2Integration.unity";
     private const string OutputPath = "Builds/GH2026/GH2026.exe";
 
@@ -19,7 +20,7 @@ public static class BuildScript
 
         var options = new BuildPlayerOptions
         {
-            scenes = new[] { ScenePath },
+            scenes = new[] { MenuScenePath, ScenePath },
             locationPathName = OutputPath,
             target = BuildTarget.StandaloneWindows64,
             options = BuildOptions.None

@@ -11,9 +11,13 @@ public class GameRoot : MonoBehaviour
 
     PlayerModel playerModel;
 
+    /// <summary>全局唯一的玩家数据，存档系统要靠它读写。</summary>
+    public static PlayerModel CurrentPlayer { get; private set; }
+
     private void Awake()
     {
         playerModel = new PlayerModel();
+        CurrentPlayer = playerModel;
         playerModel.Money = startingMoney;
         playerModel.Stock = new Stock();
     }

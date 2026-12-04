@@ -268,6 +268,13 @@ public class BackpackController : MonoBehaviour
         }
     }
 
+    /// <summary>读档用：背包被整体替换后，通知所有界面刷新。</summary>
+    public void NotifyBackpackRestored()
+    {
+        OnBackpackCapacityChanged?.Invoke();
+        playerModel?.NotifyBackpackChanged();
+    }
+
     public int UsedCapacity
     {
         get => playerModel.UsedCapacity;

@@ -172,6 +172,12 @@ public class StockController : MonoBehaviour
         return true;
     }
 
+    /// <summary>读档用：恢复"今日是否已结算"，避免读档后能重复结算。</summary>
+    public void RestoreSettled(bool settled)
+    {
+        settledToday = settled;
+    }
+
     /// <summary>进入次日：重置股价与打工次数，保留现金。</summary>
     public bool StartNewDay() => StartNewDay((decimal)basePrice);
 

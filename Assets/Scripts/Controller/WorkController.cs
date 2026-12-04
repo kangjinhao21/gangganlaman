@@ -151,6 +151,14 @@ public class WorkController : MonoBehaviour
         Debug.Log("[Work] 已绑定 A 侧的打工回调（check + credit）。");
     }
 
+    /// <summary>读档用：直接写回今日已打工次数。</summary>
+    public void RestoreWorkCount(int count)
+    {
+        if (playerModel == null) return;
+        playerModel.WorkCount = Mathf.Clamp(count, 0, dailyMaxWorks);
+        OnWorkCountChanged?.Invoke();
+    }
+
     public void UnbindWorkHandler()
     {
         checkHandler = null;

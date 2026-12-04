@@ -120,4 +120,10 @@ public class PlayerModel
             OnBackpackChanged?.Invoke();
         }
     }
+
+    /// <summary>外部直接改了 backpack 列表内容（例如读档）后，手动通知界面刷新。</summary>
+    public void NotifyBackpackChanged()
+    {
+        OnBackpackChanged?.Invoke();
+    }
 }

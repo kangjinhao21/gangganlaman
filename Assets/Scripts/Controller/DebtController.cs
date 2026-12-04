@@ -101,6 +101,16 @@ public class DebtController : MonoBehaviour
         return true;
     }
 
+    /// <summary>读档用：把欠款和已过天数直接写回，并清掉胜负标记。</summary>
+    public void RestoreState(decimal debtAmount, int dayNumber)
+    {
+        Debt = debtAmount < 0m ? 0m : debtAmount;
+        Day = Mathf.Max(1, dayNumber);
+        IsBankrupt = false;
+        IsVictory = false;
+        OnDebtChanged?.Invoke(Debt);
+    }
+
     private void DeclareBankrupt()
     {
         if (IsBankrupt) return;
