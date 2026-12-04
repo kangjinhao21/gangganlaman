@@ -58,6 +58,10 @@ public class GameResultPanel : MonoBehaviour
 
     private void Awake()
     {
+        // 静态标记跟着场景走：重开一局/回主菜单再进游戏时，上一局的"结局面板已显示"
+        // 会残留成 true，导致立绘的颜艺切换被卡住（只显示默认图）。
+        AnyShown = false;
+
         if (root == null) root = gameObject;
         if (debtController == null) debtController = FindAnyObjectByType<DebtController>();
         if (stockController == null) stockController = FindAnyObjectByType<StockController>();
@@ -80,6 +84,8 @@ public class GameResultPanel : MonoBehaviour
 
     private void OnDestroy()
     {
+        AnyShown = false;
+
         if (debtController == null) return;
         debtController.OnVictory -= HandleVictory;
         debtController.OnBankrupt -= HandleBankrupt;
