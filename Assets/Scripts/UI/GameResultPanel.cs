@@ -2,31 +2,59 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Kurumi.Save;
 
 /// <summary>
-/// 结算 / 结局面板：还清债务 → 胜利；债务到期还不上 → 破产。
+/// 结局面板：三种结局
+/// 1) 暴富结局（分支结局）：还清债务，且手上的钱达到 richThreshold
+/// 2) 普通胜利：还清债务
+/// 3) 失败（破产）：债务到期还不上
 /// 按你的习惯，UI 全部在场景里搭好、拖引用，脚本不生成任何控件。
-/// 挂法：做个空物体或直接挂面板根节点，把下面几个字段拖上。
 /// </summary>
 public class GameResultPanel : MonoBehaviour
 {
+    public enum EndingKind
+    {
+        NormalVictory,
+        RichVictory,
+        Bankruptcy
+    }
+
     [Header("面板引用（拖场景里的物体）")]
     [Tooltip("面板根节点，平时隐藏。留空则用脚本所在物体")]
     [SerializeField] private GameObject root;
     [SerializeField] private TextMeshProUGUI titleText;
     [SerializeField] private TextMeshProUGUI bodyText;
-    [Tooltip("可选：重开一局的按钮")]
+    [Tooltip("可选：面板下方的按钮，结局后回到开始菜单")]
     [SerializeField] private Button restartButton;
 
     [Header("数据来源（留空会自动在场景里找）")]
     [SerializeField] private DebtController debtController;
     [SerializeField] private StockController stockController;
 
+    [Header("分支结局阈值")]
+    [Tooltip("还清债务后，手上剩余的钱达到这个数就进入暴富分支结局")]
+    [SerializeField] private decimal richThreshold = 10000m;
+
     [Header("文案")]
     [SerializeField] private string victoryTitle = "债务还清！";
-    [SerializeField] private string bankruptTitle = "破产了……";
     [SerializeField] private string victoryBodyFormat = "你在第 {0} 天还清了全部债务，手上还剩 ¥{1:0.00}。";
+
+    [SerializeField] private string richTitle = "暴富结局";
+    [SerializeField] private string richBodyFormat = "第 {0} 天，你不光还清了全部债务，还剩下 ¥{1:0.00}。\n你不再是那个被债务追着跑的人，这次是钱在追你。";
+
+    [SerializeField] private string bankruptTitle = "破产了……";
     [SerializeField] private string bankruptBodyFormat = "第 {0} 天债务到期，你还有 ¥{1:0.00} 没还上。";
+
+    [Header("颜色")]
+    [SerializeField] private Color victoryColor = new Color(0.55f, 0.9f, 0.55f);
+    [SerializeField] private Color richColor = new Color(1f, 0.85f, 0.35f);
+    [SerializeField] private Color bankruptColor = new Color(0.95f, 0.4f, 0.4f);
+
+    public EndingKind LastEnding { get; private set; }
+
+    /// <summary>有结局面板正在显示时，暂停菜单不再响应 ESC（避免叠在上面）。</summary>
+    public static bool AnyShown { get; private set; }
 
     private void Awake()
     {
@@ -34,7 +62,7 @@ public class GameResultPanel : MonoBehaviour
         if (debtController == null) debtController = FindAnyObjectByType<DebtController>();
         if (stockController == null) stockController = FindAnyObjectByType<StockController>();
 
-        if (restartButton != null) restartButton.onClick.AddListener(Restart);
+        if (restartButton != null) restartButton.onClick.AddListener(BackToMainMenu);
 
         // 订阅放在 Awake：面板根节点可能就是本物体，SetActive(false) 之后 Start 不会再跑
         if (debtController != null)
@@ -61,14 +89,25 @@ public class GameResultPanel : MonoBehaviour
     {
         int day = debtController != null ? debtController.Day : 1;
         decimal money = stockController != null ? stockController.Money : 0m;
-        Show(victoryTitle, string.Format(victoryBodyFormat, day, money), new Color(0.55f, 0.9f, 0.55f));
+
+        if (money >= richThreshold)
+        {
+            LastEnding = EndingKind.RichVictory;
+            Show(richTitle, string.Format(richBodyFormat, day, money), richColor);
+            return;
+        }
+
+        LastEnding = EndingKind.NormalVictory;
+        Show(victoryTitle, string.Format(victoryBodyFormat, day, money), victoryColor);
     }
 
     private void HandleBankrupt()
     {
         int day = debtController != null ? debtController.Day : 1;
         decimal debt = debtController != null ? debtController.Debt : 0m;
-        Show(bankruptTitle, string.Format(bankruptBodyFormat, day, debt), new Color(0.95f, 0.4f, 0.4f));
+
+        LastEnding = EndingKind.Bankruptcy;
+        Show(bankruptTitle, string.Format(bankruptBodyFormat, day, debt), bankruptColor);
     }
 
     public void Show(string title, string body, Color titleColor)
@@ -80,14 +119,26 @@ public class GameResultPanel : MonoBehaviour
         }
         if (bodyText != null) bodyText.text = body;
         if (restartButton != null) restartButton.gameObject.SetActive(true);
+        AnyShown = true;
         root.SetActive(true);
     }
 
-    public void Hide() => root.SetActive(false);
-
-    public void Restart()
+    public void Hide()
     {
-        // 重开当前场景；如果以后有开始菜单，改成加载菜单场景
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        AnyShown = false;
+        root.SetActive(false);
     }
+
+    /// <summary>
+    /// 结局按钮：回开始菜单（开始菜单里的「继续游戏」会读最近的存档）。
+    /// </summary>
+    public void BackToMainMenu()
+    {
+        Time.timeScale = 1f;
+        MenuReturn.FromPause = false;
+        SceneManager.LoadScene(MenuReturn.MainMenuSceneName);
+    }
+
+    /// <summary>兼容旧调用：效果等同于回开始菜单。</summary>
+    public void Restart() => BackToMainMenu();
 }

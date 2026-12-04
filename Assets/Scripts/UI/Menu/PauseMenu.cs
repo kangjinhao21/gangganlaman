@@ -55,6 +55,9 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
+        // 结算/结局面板在显示时，ESC 不应该再弹出暂停菜单
+        if (GameResultPanel.AnyShown) return;
+
 #if ENABLE_INPUT_SYSTEM
         // 本工程 Active Input Handling 设为 Input System，读旧版 Input 会抛异常
         var keyboard = UnityEngine.InputSystem.Keyboard.current;
