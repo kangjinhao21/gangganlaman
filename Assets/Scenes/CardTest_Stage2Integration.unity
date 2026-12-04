@@ -6694,15 +6694,15 @@ RectTransform:
   m_GameObject: {fileID: 703534459}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.76, y: 2.76, z: 2.76}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1755508029}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &703534461
 MonoBehaviour:
@@ -6726,7 +6726,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 5945960668558026147, guid: 3bb1879c175287b4faabb9a17c885807, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -12644,7 +12644,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 20
@@ -15734,6 +15734,7 @@ GameObject:
   - component: {fileID: 1755508029}
   - component: {fileID: 1755508031}
   - component: {fileID: 1755508030}
+  - component: {fileID: 1755508032}
   m_Layer: 5
   m_Name: "LivePlaceholder(\u5C0F\u4E45\u7684\u989C\u827A\u9762\u677F)"
   m_TagString: Untagged
@@ -15799,6 +15800,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1755508028}
   m_CullTransparentMesh: 1
+--- !u!114 &1755508032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1755508028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab77cae11cdf5224a955903ee8414dc8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterExpression
+  portrait: {fileID: 703534461}
+  idleSprite: {fileID: -965869511379283091, guid: 150f0511e32a80646a9114a330cd5282, type: 3}
+  hoverSprite: {fileID: 7405684987058105382, guid: e8aefa8d096f4ab4cbc5e8bad908aa05, type: 3}
+  hoverArea: {fileID: 1762787094}
+  uiCamera: {fileID: 0}
+  jumpScale: 1.06
+  upTime: 0.07
+  downTime: 0.16
+  landScale: 0.98
 --- !u!1 &1757964406
 GameObject:
   m_ObjectHideFlags: 0
@@ -15936,6 +15958,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1757964406}
   m_CullTransparentMesh: 1
+--- !u!224 &1762787094 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5569239628607245517, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
+  m_PrefabInstance: {fileID: 1144007266569358991}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1781954252
 GameObject:
   m_ObjectHideFlags: 0
@@ -20012,7 +20039,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2403601128927254873, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontSize
-      value: 24
+      value: 24.7
       objectReference: {fileID: 0}
     - target: {fileID: 2403601128927254873, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontStyle
@@ -20044,7 +20071,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2403601128927254873, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 4290767866
+      value: 4291292154
       objectReference: {fileID: 0}
     - target: {fileID: 2403601128927254873, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_VerticalAlignment
