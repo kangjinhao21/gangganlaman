@@ -124,6 +124,13 @@ public class CharacterExpression : MonoBehaviour
         reactionRoutine = null;
     }
 
+    /// <summary>让场上所有立绘弹一下（点击卡牌/按钮时用），不管贴图有没有变。</summary>
+    public static void BounceAll()
+    {
+        foreach (var expr in FindObjectsByType<CharacterExpression>(FindObjectsInactive.Exclude))
+            expr.PlayJump();
+    }
+
     private bool IsPointerOverCards()
     {
         if (hoverArea == null) return false;
@@ -150,6 +157,11 @@ public class CharacterExpression : MonoBehaviour
     private void PlayJump()
     {
         if (portrait == null) return;
+        if (!isActiveAndEnabled)
+        {
+            portrait.rectTransform.localScale = baseScale;
+            return;
+        }
         if (jumpRoutine != null) StopCoroutine(jumpRoutine);
         jumpRoutine = StartCoroutine(JumpRoutine());
     }

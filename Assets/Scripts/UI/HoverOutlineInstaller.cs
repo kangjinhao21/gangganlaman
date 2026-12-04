@@ -3,8 +3,10 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 给场景里所有可点的控件（Button）自动挂上 HoverOutline，
-/// 包含运行时才生成出来的卡牌——所以卡牌中途生成也能描边。
+/// 给场景里所有可点的控件（Button）自动挂上：
+///   HoverOutline —— 悬停描边
+///   UiHoverEffect —— 悬停放大 / 点击让立绘弹一下
+/// 包含运行时才生成出来的卡牌，所以卡牌中途生成也能生效。
 /// 挂在任意常驻物体上即可，不需要手动一个个拖。
 /// </summary>
 [DisallowMultipleComponent]
@@ -15,6 +17,9 @@ public class HoverOutlineInstaller : MonoBehaviour
 
     [Tooltip("多久扫一次（秒），给运行时新生成的卡牌用")]
     [SerializeField] private float scanInterval = 0.5f;
+
+    [Tooltip("是否同时挂悬停放大")]
+    [SerializeField] private bool addHoverScale = true;
 
     private readonly HashSet<Button> done = new HashSet<Button>();
     private float nextScan;
@@ -55,11 +60,15 @@ public class HoverOutlineInstaller : MonoBehaviour
         if (button == null) return;
         if (!done.Add(button)) return;
 
-        if (button.GetComponent<HoverOutline>() != null) return;
-
         // 描边默认描 Button 的 targetGraphic（卡牌就是牌面图），
         // 这样描边和点击区域完全对齐。
-        var hover = button.gameObject.AddComponent<HoverOutline>();
-        hover.SetTarget(button.targetGraphic);
+        if (button.GetComponent<HoverOutline>() == null)
+        {
+            var hover = button.gameObject.AddComponent<HoverOutline>();
+            hover.SetTarget(button.targetGraphic);
+        }
+
+        if (addHoverScale && button.GetComponent<UiHoverEffect>() == null)
+            button.gameObject.AddComponent<UiHoverEffect>();
     }
 }
