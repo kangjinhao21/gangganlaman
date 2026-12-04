@@ -34,6 +34,9 @@ namespace GH.Game.UI
         /// <summary>这张牌是否已经被翻开（供发牌动画等表现层判断，不做业务用途）。</summary>
         public bool IsRevealed => revealed;
 
+        /// <summary>翻转动画是否正在播（悬停缩放要避让，别和它抢 localScale）。</summary>
+        public bool IsAnimating => animating;
+
         private void Awake()
         {
             rt = (RectTransform)transform;

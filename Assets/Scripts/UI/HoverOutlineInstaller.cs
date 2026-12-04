@@ -1,13 +1,13 @@
 using System.Collections.Generic;
+using GH.Game.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 给场景里所有可点的控件（Button）自动挂上：
-///   HoverOutline —— 悬停描边
-///   UiHoverEffect —— 悬停放大 / 点击让立绘弹一下
+/// 给场景里所有可点的控件自动补上：
+///   HoverOutline —— 悬停描边 + 点击让立绘弹一下（所有按钮、卡牌）
+///   UIPressEffect —— 悬停放大 / 按下回缩（普通按钮；卡牌的缩放在 UICardDeal 里处理）
 /// 包含运行时才生成出来的卡牌，所以卡牌中途生成也能生效。
-/// 挂在任意常驻物体上即可，不需要手动一个个拖。
 /// </summary>
 [DisallowMultipleComponent]
 public class HoverOutlineInstaller : MonoBehaviour
@@ -18,8 +18,8 @@ public class HoverOutlineInstaller : MonoBehaviour
     [Tooltip("多久扫一次（秒），给运行时新生成的卡牌用")]
     [SerializeField] private float scanInterval = 0.5f;
 
-    [Tooltip("是否同时挂悬停放大")]
-    [SerializeField] private bool addHoverScale = true;
+    [Tooltip("是否给普通按钮挂悬停放大（卡牌由 UICardDeal 自己处理）")]
+    [SerializeField] private bool addPressEffect = true;
 
     private readonly HashSet<Button> done = new HashSet<Button>();
     private float nextScan;
@@ -68,7 +68,12 @@ public class HoverOutlineInstaller : MonoBehaviour
             hover.SetTarget(button.targetGraphic);
         }
 
-        if (addHoverScale && button.GetComponent<UiHoverEffect>() == null)
-            button.gameObject.AddComponent<UiHoverEffect>();
+        // 卡牌自己（UICardDeal / CardFaceFlip）负责缩放，别再加第二个改缩放的组件
+        bool isCard = button.GetComponent<UICardDeal>() != null
+                      || button.GetComponent<CardFaceFlip>() != null;
+        if (!addPressEffect || isCard) return;
+
+        if (button.GetComponent<UIPressEffect>() == null)
+            button.gameObject.AddComponent<UIPressEffect>();
     }
 }

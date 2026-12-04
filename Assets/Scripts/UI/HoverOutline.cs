@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 public class HoverOutline : MonoBehaviour,
-    IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
+    IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler, IPointerClickHandler
 {
     [Tooltip("描哪张图；留空则用自身的 GetComponent<Graphic>()")]
     [SerializeField] private Graphic target;
@@ -22,6 +22,9 @@ public class HoverOutline : MonoBehaviour,
 
     [Tooltip("勾上后键盘选中（Select）也描边")]
     [SerializeField] private bool outlineWhenSelected = true;
+
+    [Tooltip("点击时是否让右下角立绘弹一下")]
+    [SerializeField] private bool bouncePortraitOnClick = true;
 
     private Outline outline;
     private bool selected;
@@ -51,6 +54,12 @@ public class HoverOutline : MonoBehaviour,
         if (!outlineWhenSelected) return;
         selected = true;
         SetOutline(true);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (!bouncePortraitOnClick) return;
+        CharacterExpression.BounceAll();
     }
 
     public void OnDeselect(BaseEventData eventData)
