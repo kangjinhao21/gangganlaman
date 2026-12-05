@@ -49,6 +49,18 @@ public class BackpackController : MonoBehaviour
 
         var data = itemView.itemData;
 
+        // ① 有 A 侧正式接口的道具（速溶咖啡 / 高速网络 / 临时订阅会员）先走 A：
+        //    只有 A 执行成功才扣物，避免"效果没生效但道具被吞"。
+        if (TryUseThroughAStage(data, out string stageReason, out bool handled))
+            return true;
+
+        if (handled)
+        {
+            Debug.LogWarning($"[Item] 无法使用“{data.itemName}”：{stageReason}");
+            return false;
+        }
+
+        // ② 其余道具走 B 自己的实现
         // 先判断"能不能用"，通过了才扣物品：避免效果失败还把道具吞掉
         if (!CanApplyEffect(data, out string reason))
         {
@@ -60,6 +72,64 @@ public class BackpackController : MonoBehaviour
 
         ApplyItemEffect(data);
         return true;
+    }
+
+    /// <summary>
+    /// A 侧已经提供正式接口的道具，统一在这里执行。
+    /// handled=false 表示"这不是 A 侧道具"，交给 B 自己的逻辑。
+    /// 契约：A 返回 false 时 B 不扣物、不扣钱、不改任何状态。
+    /// </summary>
+    private bool TryUseThroughAStage(ItemData data, out string reason, out bool handled)
+    {
+        reason = null;
+        handled = false;
+
+        if (data == null) return false;
+
+        // 速溶咖啡：A 的 TimeController.TryUseCoffee() 自带"每天 1 次 / 时间不能超上限 / 牌阵未结束"校验
+        if (data.itemName == "速溶咖啡" && data.effect == ItemEffect.GainTime)
+        {
+            handled = true;
+
+            TimeController clock = TimeController.Instance;
+            if (clock == null) { reason = "场景里没有 TimeController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+            if (clock.Remaining >= clock.DailyMax) { reason = "今天的时间已经满了，先翻一张牌再用"; return false; }
+
+            if (!clock.TryUseCoffee()) { reason = "今天已经喝过咖啡了（或牌阵已结束）"; return false; }
+
+            playerModel.ItemSubtract(data.itemName);
+            Debug.Log("[Item] 使用“速溶咖啡”，时间 +1 格（走 A 的 TryUseCoffee）。");
+            return true;
+        }
+
+        // 高速网络(2) / 临时订阅会员(8)：A 的 InformationWindowController 负责"当日减免一次/两次阅读"
+        int infoItemId = data.itemName == "高速网络" ? 2
+                       : data.itemName == "临时订阅会员" ? 8
+                       : 0;
+
+        if (infoItemId != 0)
+        {
+            handled = true;
+
+            var info = Object.FindAnyObjectByType<InformationWindowController>();
+            if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+
+            if (!info.CanActivateInfoDiscount(infoItemId))
+            {
+                reason = "现在用不了（今天已用过、还没解锁，或本日阅读次数已用完）";
+                return false;
+            }
+
+            if (!info.TryActivateInfoDiscount(infoItemId)) { reason = "减免激活失败"; return false; }
+
+            playerModel.ItemSubtract(data.itemName);
+            Debug.Log($"[Item] 使用“{data.itemName}”，本次阅读耗时减免（走 A 的 InfoDiscount）。");
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>物品效果现在能不能生效（不产生任何副作用）。</summary>

@@ -92,6 +92,8 @@ public class ShopController : MonoBehaviour
         {
             var item = dic.itemsList[i];
             if (item == null) continue;
+            // shopWeight <= 0 的道具不上架（测试道具 Test/Timely 用它排除，别让策划表里的权重被测试数据稀释）
+            if (item.shopWeight <= 0) continue;
             if (enforceUnlockDay && !item.IsUnlocked(day)) continue;
             pool.Add(item);
         }
