@@ -9,7 +9,10 @@ namespace Kurumi.Save
     [Serializable]
     public class GameSaveData
     {
-        public int version = 1;
+        /// <summary>当前能读写的存档版本。改规则（天数/时间格/字段含义）时必须 +1，并在 SaveSystem 里写迁移。</summary>
+        public const int CurrentVersion = 1;
+
+        public int version = CurrentVersion;
         public string savedAt = "";
 
         public int day = 1;

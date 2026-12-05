@@ -182,6 +182,10 @@ public class CardBoardController : MonoBehaviour
         // 已翻开的卡牌禁止再次点击
         b.interactable = false;
 
+        // 业务提交成功后才播翻面（CardFaceFlip 不再自己监听点击）
+        GH.Game.UI.CardFaceFlip flip = b.GetComponent<GH.Game.UI.CardFaceFlip>();
+        if (flip != null) flip.RevealAfterCommit();
+
         // 将问号替换为涨跌百分比
         TMP_Text label = b.GetComponentInChildren<TMP_Text>();
 

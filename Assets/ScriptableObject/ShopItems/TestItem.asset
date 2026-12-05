@@ -18,5 +18,7 @@ MonoBehaviour:
   timely: 0
   canUse: 0
   size: 2
+  unlockDay: 1
+  shopWeight: 0
   price: 50
   text: hiahiahia
