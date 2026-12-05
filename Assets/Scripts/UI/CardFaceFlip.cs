@@ -55,7 +55,36 @@ namespace GH.Game.UI
             }
 
             ApplyFace(false);
-            GetComponent<Button>().onClick.AddListener(Reveal);
+            // 注意：这里不再自己监听 Button.onClick。
+            // 翻牌是"业务提交成功后"才允许播的表现，由 CardBoardController 调 RevealAfterCommit()。
+            // （A/B 共享脚本的最小补丁，见 A_剩余任务_配套参考代码 SharedPatch/CardFaceFlip.patch）
+        }
+
+        /// <summary>
+        /// 只有翻牌业务真正成功（扣时、算涨跌、发事件都过了）才调用这个方法播翻面。
+        /// 业务被拦下时牌面保持牌背，不会出现"没扣时间却翻开了"。
+        /// </summary>
+        public void RevealAfterCommit()
+        {
+            Reveal();
+        }
+
+        /// <summary>
+        /// 读档只恢复正反面，不播动画、不触发收益、不再扣时间。
+        /// </summary>
+        public void RestoreFace(bool value)
+        {
+            StopAllCoroutines();
+            revealed = value;
+            animating = false;
+
+            if (rt == null) rt = (RectTransform)transform;
+            Vector3 scale = rt.localScale;
+            // 翻到一半（x≈0）的场景不能留着，至少还原成正面的宽度
+            float width = Mathf.Abs(scale.x) < 0.001f ? 1f : Mathf.Abs(scale.x);
+            rt.localScale = new Vector3(width, scale.y, scale.z);
+
+            ApplyFace(value);
         }
 
         private void Update()

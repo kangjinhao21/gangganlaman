@@ -84,6 +84,48 @@ namespace Kurumi.Save
         }
 
         /// <summary>
+        /// 读档前的整体校验：版本、天数、时间、金额、持仓、打工次数、背包格式。
+        /// 任何一项不合法都直接拒绝，绝不把半套数据写进正在跑的局面。
+        /// （A 的 AStageSaveCoordinator 也是这个顺序：先 Validate 再 Restore）
+        /// </summary>
+        public static bool Validate(GameSaveData data)
+        {
+            if (data == null) return Fail("存档内容为空");
+
+            if (data.version <= 0 || data.version > GameSaveData.CurrentVersion)
+                return Fail("存档版本 " + data.version + " 不受支持（当前 " + GameSaveData.CurrentVersion + "）");
+
+            if (data.day < 1 || data.day > 7) return Fail("天数 " + data.day + " 越界");
+            if (data.timeMax < 1 || data.timeMax > 10) return Fail("每日时间上限 " + data.timeMax + " 越界");
+            if (data.timeRemaining < 0 || data.timeRemaining > data.timeMax)
+                return Fail("剩余时间 " + data.timeRemaining + " 不在 0~" + data.timeMax + " 之间");
+
+            if (data.money < 0f) return Fail("现金为负：" + data.money);
+            if (data.debt < 0f) return Fail("债务为负：" + data.debt);
+            if (data.debtDay < 1 || data.debtDay > 7) return Fail("债务天数 " + data.debtDay + " 越界");
+            if (data.workCount < 0 || data.workCount > 2) return Fail("打工次数 " + data.workCount + " 越界");
+            if (data.stockPrice <= 0f) return Fail("股价 " + data.stockPrice + " 非正数");
+            if (data.stockShares < 0) return Fail("持股数 " + data.stockShares + " 为负");
+
+            if (data.backpack != null)
+            {
+                foreach (string entry in data.backpack)
+                {
+                    if (!data.TryParseBackpack(entry, out string name, out int count) || count <= 0)
+                        return Fail("背包条目格式错误：" + entry);
+                    if (string.IsNullOrEmpty(name)) return Fail("背包条目缺少道具名：" + entry);
+                }
+            }
+            return true;
+        }
+
+        private static bool Fail(string reason)
+        {
+            Debug.LogWarning("[Save] 存档校验失败，已放弃读档：" + reason);
+            return false;
+        }
+
+        /// <summary>
         /// 读档要等新场景所有 Start 跑完再写数据，否则会被 Start 里的初始化覆盖
         /// （例如 WorkController 在 Start 里把打工次数重置成上限）。
         /// </summary>
@@ -184,6 +226,8 @@ namespace Kurumi.Save
 
         private static bool Apply(GameSaveData data)
         {
+            if (!Validate(data)) return false;
+
             PlayerModel player = GameRoot.CurrentPlayer;
             if (player == null)
             {
