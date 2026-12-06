@@ -57,7 +57,7 @@ public class MainMenu : MonoBehaviour
     private void RefreshContinue()
     {
         int latest = SaveSystem.LatestSlot();
-        bool hasSave = latest > 0;
+        bool hasSave = latest > 0 && SaveSystem.CanLoad(latest, out _);
 
         if (continueButton != null) continueButton.interactable = hasSave;
         if (continueLabel != null)
@@ -86,16 +86,23 @@ public class MainMenu : MonoBehaviour
         {
             int slot = i + 1;
             bool has = SaveSystem.Exists(slot);
+            bool usable = has && SaveSystem.CanLoad(slot, out _);
 
-            if (slotButtons[i] != null) slotButtons[i].interactable = has;
+            if (slotButtons[i] != null) slotButtons[i].interactable = usable;
             if (slotLabels[i] != null)
-                slotLabels[i].text = "槽位 " + slot + "　" + SaveSystem.Describe(slot);
+                slotLabels[i].text = "槽位 " + slot + "　" + SaveSystem.Describe(slot) + (has && !usable ? "（旧版存档）" : "");
         }
     }
 
     private void LoadSlot(int slot)
     {
         if (!SaveSystem.Exists(slot)) return;
+
+        if (!SaveSystem.CanLoad(slot, out string error))
+        {
+            if (hintText != null) hintText.text = "无法读取：" + error;
+            return;
+        }
 
         pendingSlot = slot;
         SceneManager.sceneLoaded += OnGameSceneLoaded;

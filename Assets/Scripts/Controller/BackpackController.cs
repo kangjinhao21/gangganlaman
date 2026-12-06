@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -7,6 +8,9 @@ public class BackpackController : MonoBehaviour
 {
     public event UnityAction<BackpackItems> OnClickItemButton;
     public event UnityAction OnBackpackCapacityChanged;
+
+    /// <summary>道具使用结果（鉴别结论、行情报告文本等），界面上用来显示。</summary>
+    public event Action<string> OnItemMessage;
 
     public static BackpackController Instance { get; set; }
 
@@ -48,10 +52,219 @@ public class BackpackController : MonoBehaviour
         if (itemView == null || itemView.itemData == null) return false;
 
         var data = itemView.itemData;
+
+        // ① 有 A 侧正式接口的道具（速溶咖啡 / 高速网络 / 临时订阅会员）先走 A：
+        //    只有 A 执行成功才扣物，避免"效果没生效但道具被吞"。
+        if (TryUseThroughAStage(data, out string stageReason, out bool handled))
+            return true;
+
+        if (handled)
+        {
+            Debug.LogWarning($"[Item] 无法使用“{data.itemName}”：{stageReason}");
+            return false;
+        }
+
+        // ② 其余道具走 B 自己的实现
+        // 先判断"能不能用"，通过了才扣物品：避免效果失败还把道具吞掉
+        if (!CanApplyEffect(data, out string reason))
+        {
+            Debug.LogWarning($"[Item] 无法使用“{data.itemName}”：{reason}");
+            return false;
+        }
+
         if (!playerModel.ItemSubtract(data.itemName)) return false;
 
         ApplyItemEffect(data);
         return true;
+    }
+
+    /// <summary>
+    /// A 侧已经提供正式接口的道具，统一在这里执行。
+    /// handled=false 表示"这不是 A 侧道具"，交给 B 自己的逻辑。
+    /// 契约：A 返回 false 时 B 不扣物、不扣钱、不改任何状态。
+    /// </summary>
+    private bool TryUseThroughAStage(ItemData data, out string reason, out bool handled)
+    {
+        reason = null;
+        handled = false;
+
+        if (data == null) return false;
+
+        // 速溶咖啡：A 的 TimeController.TryUseCoffee() 自带"每天 1 次 / 时间不能超上限 / 牌阵未结束"校验
+        if (data.itemName == "速溶咖啡" && data.effect == ItemEffect.GainTime)
+        {
+            handled = true;
+
+            TimeController clock = TimeController.Instance;
+            if (clock == null) { reason = "场景里没有 TimeController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+            if (clock.Remaining >= clock.DailyMax) { reason = "今天的时间已经满了，先翻一张牌再用"; return false; }
+
+            if (!clock.TryUseCoffee()) { reason = "今天已经喝过咖啡了（或牌阵已结束）"; return false; }
+
+            playerModel.ItemSubtract(data.itemName);
+            Debug.Log("[Item] 使用“速溶咖啡”，时间 +1 格（走 A 的 TryUseCoffee）。");
+            return true;
+        }
+
+        // 高速网络(2) / 临时订阅会员(8)：A 的 InformationWindowController 负责"当日减免一次/两次阅读"
+        int infoItemId = data.itemName == "高速网络" ? 2
+                       : data.itemName == "临时订阅会员" ? 8
+                       : 0;
+
+        if (infoItemId != 0)
+        {
+            handled = true;
+
+            var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
+            if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+
+            if (!info.CanActivateInfoDiscount(infoItemId))
+            {
+                reason = "现在用不了（今天已用过、还没解锁，或本日阅读次数已用完）";
+                return false;
+            }
+
+            if (!info.TryActivateInfoDiscount(infoItemId)) { reason = "减免激活失败"; return false; }
+
+            playerModel.ItemSubtract(data.itemName);
+            Debug.Log($"[Item] 使用“{data.itemName}”，本次阅读耗时减免（走 A 的 InfoDiscount）。");
+            return true;
+        }
+
+        // 邮件加急券：减少选中邮件的等待 2 格，每日一次，到达判定归 A
+        if (data.itemName == "邮件加急券")
+        {
+            handled = true;
+
+            var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
+            if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+
+            if (!info.CanExpediteSelectedMail())
+            {
+                reason = "先在邮件里选中一封还在等待的邮件（今天已经加急过一次也不行）";
+                return false;
+            }
+
+            if (!info.TryExpediteSelectedMail()) { reason = "加急失败"; return false; }
+
+            playerModel.ItemSubtract(data.itemName);
+            Raise("邮件已加急：等待减少 2 格");
+            Debug.Log("[Item] 使用“邮件加急券”，等待减少 2 格（走 A 的 TryExpediteSelectedMail）。");
+            return true;
+        }
+
+        // 谣言鉴别器：立刻判定当前选中的可疑信息，结果由 A 给出
+        if (data.itemName == "谣言鉴别器")
+        {
+            handled = true;
+
+            var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
+            if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+
+            if (!info.CanIdentifySelectedRumor())
+            {
+                reason = "先在信息里选中一条读过、且还没判定过的可疑消息";
+                return false;
+            }
+
+            if (!info.TryIdentifySelectedRumor(out bool judgedTrue)) { reason = "鉴别失败"; return false; }
+
+            playerModel.ItemSubtract(data.itemName);
+            Raise(judgedTrue ? "鉴别结果：这条消息是真的" : "鉴别结果：这条消息是谣言");
+            Debug.Log("[Item] 使用“谣言鉴别器”，判定结果 judgedTrue=" + judgedTrue);
+            return true;
+        }
+
+        // 行情分析报告：读取一份当日行情判断，文案由 A 生成
+        if (data.itemName == "行情分析报告")
+        {
+            handled = true;
+
+            var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
+            if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+
+            if (!info.CanShowMarketReport())
+            {
+                reason = "现在看不了行情（第 2 天才开放，或今天已经看过、或市场还没配置报告规则）";
+                return false;
+            }
+
+            if (!info.TryShowMarketReport(out string report) || string.IsNullOrEmpty(report))
+            {
+                reason = "行情报告生成失败";
+                return false;
+            }
+
+            playerModel.ItemSubtract(data.itemName);
+            Raise(report);
+            Debug.Log("[Item] 使用“行情分析报告”：" + report);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>把道具使用结果抛给界面（背包详情栏会显示）。</summary>
+    private void Raise(string message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+        OnItemMessage?.Invoke(message);
+    }
+
+    /// <summary>物品效果现在能不能生效（不产生任何副作用）。</summary>
+    private bool CanApplyEffect(ItemData data, out string reason)
+    {
+        reason = null;
+        if (data == null) { reason = "物品数据为空"; return false; }
+
+        if (!data.canUse)
+        {
+            reason = "是持有型道具，不能主动使用";
+            return false;
+        }
+
+        var effect = data.effect;
+        if (effect == ItemEffect.Auto)
+            effect = data.ItemType == ItemType.Time ? ItemEffect.GainTime : ItemEffect.Auto;
+
+        switch (effect)
+        {
+            case ItemEffect.GainTime:
+                if (TimeController.Instance == null) { reason = "场景里没有 TimeController"; return false; }
+                return true;
+
+            case ItemEffect.Insurance:
+            case ItemEffect.Leverage:
+            case ItemEffect.StopLoss:
+                if (InvestmentItemResolver.Instance == null) { reason = "场景里缺少 InvestmentItemResolver"; return false; }
+                if (!InvestmentItemResolver.Instance.CanActivate(data)) { reason = "已经有投资类道具待生效"; return false; }
+                return true;
+
+            case ItemEffect.ReduceInfoCost:
+                if (dailyCharges.Contains(data.itemName)) { reason = "今天已经生效过了"; return false; }
+                return true;
+
+            case ItemEffect.InfoDiscount:
+                if (infoCharges.ContainsKey(data.itemName)) { reason = "剩余次数还没用完"; return false; }
+                return true;
+
+            case ItemEffect.ReduceMailWait:
+                if (mailWaitReduced) { reason = "已经在生效中"; return false; }
+                return true;
+
+            case ItemEffect.RaiseAccuracy:
+                if (accuracyBoosted) { reason = "已经在生效中"; return false; }
+                return true;
+
+            default:
+                reason = "没有配置 effect，效果未实现";
+                return false;
+        }
     }
 
     /// <summary>道具效果。按 ItemData.effect 分发；effect 还是 Auto 时回退到 ItemType 的旧逻辑。</summary>

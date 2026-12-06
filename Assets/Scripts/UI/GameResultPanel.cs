@@ -61,6 +61,7 @@ public class GameResultPanel : MonoBehaviour
         // 静态标记跟着场景走：重开一局/回主菜单再进游戏时，上一局的"结局面板已显示"
         // 会残留成 true，导致立绘的颜艺切换被卡住（只显示默认图）。
         AnyShown = false;
+        GameSession.Reset();
 
         if (root == null) root = gameObject;
         if (debtController == null) debtController = FindAnyObjectByType<DebtController>();
@@ -85,6 +86,7 @@ public class GameResultPanel : MonoBehaviour
     private void OnDestroy()
     {
         AnyShown = false;
+        GameSession.Reset();
 
         if (debtController == null) return;
         debtController.OnVictory -= HandleVictory;
@@ -126,13 +128,25 @@ public class GameResultPanel : MonoBehaviour
         if (bodyText != null) bodyText.text = body;
         if (restartButton != null) restartButton.gameObject.SetActive(true);
         AnyShown = true;
+        // 业务级终局位：A 的 AInteractionGate 接进来后直接读这个，不用猜面板显不显示
+        GameSession.SetOver(LastEnding.ToString());
+        SetGateGameOver(true);
         root.SetActive(true);
     }
 
     public void Hide()
     {
         AnyShown = false;
+        GameSession.Reset();
+        SetGateGameOver(false);
         root.SetActive(false);
+    }
+
+    /// <summary>通知 A 的交互锁：终局后除了结局界面别的都不许点。</summary>
+    private static void SetGateGameOver(bool value)
+    {
+        var gate = UnityEngine.Object.FindAnyObjectByType<AInteractionGate>();
+        if (gate != null) gate.SetGameOver(value);
     }
 
     /// <summary>

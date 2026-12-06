@@ -28,6 +28,7 @@ public class SettlementToast : MonoBehaviour
     private GameBridge bridge;
     private float timer;
     private bool showing;
+    private IntegrationSettlementSnapshot queued;
 
     private void Awake()
     {
@@ -36,7 +37,10 @@ public class SettlementToast : MonoBehaviour
         bridge = FindAnyObjectByType<GameBridge>();
         if (bridge != null)
         {
-            bridge.SettlementCompleted += HandleSettlement;
+            // 结算分两步：SettlementCompleted 是"钱已经扣了"，
+            // SettlementReadyForDisplay 才是"阅读/演出都结束了，可以给玩家看"。
+            // 提示条必须等后者，否则会被遮罩挡在后面直接消失。
+            bridge.SettlementReadyForDisplay += HandleSettlement;
         }
 
         if (root != gameObject) root.SetActive(false);
@@ -44,24 +48,54 @@ public class SettlementToast : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (bridge != null) bridge.SettlementCompleted -= HandleSettlement;
+        if (bridge != null) bridge.SettlementReadyForDisplay -= HandleSettlement;
     }
 
     private void Update()
     {
+        // 打工演出还没播完时先憋着，等演完再弹
+        if (queued != null)
+        {
+            if (IsWorkPlaying()) return;
+            var snapshot = queued;
+            queued = null;
+            Show(snapshot);
+            return;
+        }
+
         if (!showing) return;
 
-        timer -= Time.deltaTime;
+        timer -= Time.unscaledDeltaTime;
         if (timer > 0f) return;
 
         showing = false;
         if (root != null) root.SetActive(false);
     }
 
+    private static bool IsWorkPlaying()
+    {
+        var panels = FindObjectsByType<WorkPanel>(FindObjectsInactive.Exclude);
+        foreach (var panel in panels)
+            if (panel != null && panel.IsWorking) return true;
+        return false;
+    }
+
     private void HandleSettlement(IntegrationSettlementSnapshot snapshot)
     {
         if (snapshot == null || label == null) return;
 
+        // 演出中先排队，Update 里等它结束再弹
+        if (IsWorkPlaying())
+        {
+            queued = snapshot;
+            return;
+        }
+
+        Show(snapshot);
+    }
+
+    private void Show(IntegrationSettlementSnapshot snapshot)
+    {
         label.text = string.Format(format,
             snapshot.Day, snapshot.ClosingPrice, snapshot.SharesLiquidated, snapshot.Charge, snapshot.CashAfter);
 

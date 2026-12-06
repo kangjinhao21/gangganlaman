@@ -208,7 +208,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: 6bd111c32519c984fbf828e1a12f36ab, type: 3}
-  m_Type: 1
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -275,10 +275,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GH.Game.UI.CardFaceFlip
   faceImage: {fileID: 8767766293521610745}
   label: {fileID: 6395393735000043419}
-  backSprite: {fileID: 21300000, guid: 6bd111c32519c984fbf828e1a12f36ab, type: 3}
-  frontSprite: {fileID: 21300000, guid: c37f0b2983cf8804b97ea25f50297e49, type: 3}
-  backInk: {r: 0.878, g: 0.745, b: 0.451, a: 1}
-  frontInk: {r: 0.251, g: 0.153, b: 0.059, a: 1}
+  backSprite: {fileID: 21300000, guid: bd204a4c16163d947a351876d533c5fa, type: 3}
+  frontSprite: {fileID: 21300000, guid: 5ab6857fe16509f40822160344202184, type: 3}
+  backInk: {r: 0.93, g: 0.88, b: 0.8, a: 1}
+  frontInk: {r: 0.24, g: 0.16, b: 0.12, a: 1}
   halfDuration: 0.13
   popScale: 1.06
 --- !u!114 &1220476458455677459
@@ -296,7 +296,9 @@ MonoBehaviour:
   fromScale: 0.6
   duration: 0.26
   stagger: 0.035
-  rise: 14
+  hoverScale: 1.035
+  pressScale: 0.955
+  hoverSmooth: 16
 --- !u!114 &3282705031114711668
 MonoBehaviour:
   m_ObjectHideFlags: 0

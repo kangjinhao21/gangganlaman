@@ -52,6 +52,12 @@ public class WorkView : MonoBehaviour
     {
         if (!isActiveAndEnabled || !panel || panel.IsWorking || ownsDesktopLock ||
             (desktopGroup && (!desktopGroup.interactable || !desktopGroup.blocksRaycasts))) return;
+        // 商店 / 背包 / A 的窗口开着时不允许再开打工
+        if (!BPanelGuard.CanOpenPanel(out string reason))
+        {
+            Debug.Log("[WorkView] 打不开打工：" + reason);
+            return;
+        }
         // 先只做资格检查（不扣时不发钱），演出结束再真正结算。
         if (!WorkController.Instance || !WorkController.Instance.CanWork()) return;
         // 只播演出，钱和时间在 OnWorkFinished 里结算。

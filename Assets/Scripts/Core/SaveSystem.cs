@@ -54,12 +54,36 @@ namespace Kurumi.Save
 
         public static bool Save(int slot)
         {
+            LastError = null;
+
+            // 0. A 侧快照：A 只负责"能不能拍"和"拍出来是什么"，文件读写仍在这里。
+            AStageSaveCoordinator stage = FindStage();
+            if (stage == null)
+            {
+                Fail("场景里没有 AStateSystem（AStageSaveCoordinator），无法保证 A 侧数据一致");
+                return false;
+            }
+
+            if (!stage.CanCapture)
+            {
+                Fail("当前不是可保存状态（详情窗口 / 阅读中 / 打工演出中 / 读档中），请先退回桌面再保存");
+                return false;
+            }
+
+            if (!stage.TryCaptureJson(out string aJson))
+            {
+                Fail("A 侧快照失败，已取消保存");
+                return false;
+            }
+
             GameSaveData data = Capture();
             if (data == null)
             {
                 Debug.LogWarning("[Save] 没有找到可以保存的游戏数据。");
                 return false;
             }
+
+            data.aState = aJson;
 
             try
             {
@@ -76,12 +100,92 @@ namespace Kurumi.Save
             }
         }
 
-        public static bool Load(int slot)
+        /// <summary>
+        /// 读档前先问一句"这个槽能不能读"，用来在界面上禁用/标注旧版存档，
+        /// 避免先重载场景、再在加载器里静默失败（玩家只看到回到第一天的画面）。
+        /// </summary>
+        public static bool CanLoad(int slot, out string error)
         {
             GameSaveData data = Peek(slot);
-            if (data == null) return false;
+            if (data == null)
+            {
+                error = "存档不存在或已损坏";
+                return false;
+            }
+
+            if (!Validate(data))
+            {
+                error = LastError ?? "存档数据不合法";
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(data.aState))
+            {
+                error = "旧版存档不含 A 侧数据（v1），无法安全读取，请开新档";
+                return false;
+            }
+
+            error = null;
+            return true;
+        }
+
+        public static bool Load(int slot)
+        {
+            LastError = null;
+            GameSaveData data = Peek(slot);
+            if (data == null)
+            {
+                Fail("存档不存在或已损坏");
+                return false;
+            }
             return Apply(data);
         }
+
+        /// <summary>
+        /// 读档前的整体校验：版本、天数、时间、金额、持仓、打工次数、背包格式。
+        /// 任何一项不合法都直接拒绝，绝不把半套数据写进正在跑的局面。
+        /// （A 的 AStageSaveCoordinator 也是这个顺序：先 Validate 再 Restore）
+        /// </summary>
+        public static bool Validate(GameSaveData data)
+        {
+            if (data == null) return Fail("存档内容为空");
+
+            if (data.version <= 0 || data.version > GameSaveData.CurrentVersion)
+                return Fail("存档版本 " + data.version + " 不受支持（当前 " + GameSaveData.CurrentVersion + "）");
+
+            if (data.day < 1 || data.day > 7) return Fail("天数 " + data.day + " 越界");
+            if (data.timeMax < 1 || data.timeMax > 10) return Fail("每日时间上限 " + data.timeMax + " 越界");
+            if (data.timeRemaining < 0 || data.timeRemaining > data.timeMax)
+                return Fail("剩余时间 " + data.timeRemaining + " 不在 0~" + data.timeMax + " 之间");
+
+            if (data.money < 0f) return Fail("现金为负：" + data.money);
+            if (data.debt < 0f) return Fail("债务为负：" + data.debt);
+            if (data.debtDay < 1 || data.debtDay > 7) return Fail("债务天数 " + data.debtDay + " 越界");
+            if (data.workCount < 0 || data.workCount > 2) return Fail("打工次数 " + data.workCount + " 越界");
+            if (data.stockPrice <= 0f) return Fail("股价 " + data.stockPrice + " 非正数");
+            if (data.stockShares < 0) return Fail("持股数 " + data.stockShares + " 为负");
+
+            if (data.backpack != null)
+            {
+                foreach (string entry in data.backpack)
+                {
+                    if (!data.TryParseBackpack(entry, out string name, out int count) || count <= 0)
+                        return Fail("背包条目格式错误：" + entry);
+                    if (string.IsNullOrEmpty(name)) return Fail("背包条目缺少道具名：" + entry);
+                }
+            }
+            return true;
+        }
+
+        private static bool Fail(string reason)
+        {
+            LastError = reason;
+            Debug.LogWarning("[Save] 存档校验失败，已放弃读档：" + reason);
+            return false;
+        }
+
+        /// <summary>最近一次失败的原因，界面拿它提示玩家（成功时清空）。</summary>
+        public static string LastError { get; private set; }
 
         /// <summary>
         /// 读档要等新场景所有 Start 跑完再写数据，否则会被 Start 里的初始化覆盖
@@ -126,6 +230,19 @@ namespace Kurumi.Save
             return best;
         }
 
+        /// <summary>
+        /// 保存时该写哪个槽：优先第一个空槽，三个都满了才覆盖最近保存的那个。
+        /// （暂停菜单的「保存进度」不再固定写槽位 1）
+        /// </summary>
+        public static int NextSaveSlot()
+        {
+            for (int i = 1; i <= SlotCount; i++)
+                if (!Exists(i)) return i;
+
+            int latest = LatestSlot();
+            return latest > 0 ? latest : 1;
+        }
+
         // ── 采集 / 还原 ────────────────────────────────────────────────
 
         private static GameSaveData Capture()
@@ -166,11 +283,18 @@ namespace Kurumi.Save
                 data.AddBackpack(item.itemData.itemName, item.count);
             }
 
+            // A 侧快照（回滚备份也靠它）
+            AStageSaveCoordinator stage = FindStage();
+            if (stage != null && stage.CanCapture && stage.TryCaptureJson(out string aJson))
+                data.aState = aJson;
+
             return data;
         }
 
         private static bool Apply(GameSaveData data)
         {
+            if (!Validate(data)) return false;
+
             PlayerModel player = GameRoot.CurrentPlayer;
             if (player == null)
             {
@@ -178,19 +302,56 @@ namespace Kurumi.Save
                 return false;
             }
 
-            // 1. 天数（GameBridge 的 ledger.Day 是 private set）
+            // ── A 侧快照先行校验：天数必须和 B 侧存档一致，否则说明写坏了 ──
+            AStageSaveCoordinator stage = FindStage();
+            if (stage == null) return Fail("场景里没有 AStateSystem（AStageSaveCoordinator），无法安全读档");
+            if (string.IsNullOrEmpty(data.aState)) return Fail("存档缺少 A 侧快照（v1 旧存档），请开新档");
+            if (!stage.ValidateJson(data.aState, data.day))
+                return Fail("A 侧快照非法，或与存档天数 " + data.day + " 不一致");
+
+            // ── 回滚用备份（B 侧数据 + A 侧快照）──
+            GameSaveData backup = Capture();
+
+            AInteractionGate gate = FindGate();
+            if (gate != null) gate.SetRestoring(true);
+
+            try
+            {
+                // 1. B 侧数据（时间不再用 ResetDay/TrySpend 重演，全部交给 A 快照）
+                ApplyOwn(data, player);
+
+                // 2. A 侧数据（时间 / 牌阵 / 市场事件 / 阅读器，直接写状态不发事件）
+                if (!stage.TryRestoreJson(data.aState, data.day))
+                {
+                    Debug.LogWarning("[Save] A 侧恢复失败，回滚双方数据…");
+
+                    if (backup != null)
+                    {
+                        ApplyOwn(backup, player);
+                        if (!string.IsNullOrEmpty(backup.aState)) stage.TryRestoreJson(backup.aState, backup.day);
+                    }
+
+                    Debug.LogWarning("[Save] 读档失败，已回滚到读档前的状态。");
+                    return false;
+                }
+
+                Debug.Log("[Save] 已读档：第 " + data.day + " 天，现金 " + data.money.ToString("0.00"));
+                return true;
+            }
+            finally
+            {
+                if (gate != null) gate.SetRestoring(false);
+            }
+        }
+
+        /// <summary>
+        /// 只恢复 B 自己负责的数据。刻意不碰 TimeController：
+        /// 时间属于 A 快照，用 ResetDay/TrySpend 写会触发 DayStarted/TimeSpent，把日初和事件重演一遍。
+        /// </summary>
+        private static void ApplyOwn(GameSaveData data, PlayerModel player)
+        {
             ApplyDay(data.day);
 
-            // 2. 时间：ResetDay 会把 Remaining 拉满，再倒着扣回存档值
-            TimeController clock = TimeController.Instance;
-            if (clock != null)
-            {
-                clock.ResetDay(Mathf.Max(1, data.timeMax));
-                int spend = clock.Remaining - data.timeRemaining;
-                if (spend > 0) clock.TrySpend(spend);
-            }
-
-            // 3. 经济
             player.Money = (decimal)data.money;
             player.Stock.price = (decimal)data.stockPrice;
             player.Stock.has = data.stockShares;
@@ -205,27 +366,33 @@ namespace Kurumi.Save
             WorkController work = WorkController.Instance;
             if (work != null) work.RestoreWorkCount(data.workCount);
 
-            // 4. 背包
             player.Backpack.Clear();
             ItemsDic dic = ItemsDic.Instance;
-            foreach (string entry in data.backpack)
+            if (data.backpack != null)
             {
-                if (!data.TryParseBackpack(entry, out string itemName, out int count)) continue;
-
-                ItemData template = dic != null ? dic.GetItemByName(itemName) : null;
-                if (template == null)
+                foreach (string entry in data.backpack)
                 {
-                    Debug.LogWarning("[Save] 存档里的道具找不到：" + itemName);
-                    continue;
+                    if (!data.TryParseBackpack(entry, out string itemName, out int count)) continue;
+
+                    ItemData template = dic != null ? dic.GetItemByName(itemName) : null;
+                    if (template == null)
+                    {
+                        Debug.LogWarning("[Save] 存档里的道具找不到：" + itemName);
+                        continue;
+                    }
+
+                    player.Backpack.Add(new BackpackItemData(template, count));
                 }
-
-                player.Backpack.Add(new BackpackItemData(template, count));
             }
-            BackpackController.Instance?.NotifyBackpackRestored();
 
-            Debug.Log("[Save] 已读档：第 " + data.day + " 天，现金 " + data.money.ToString("0.00"));
-            return true;
+            BackpackController.Instance?.NotifyBackpackRestored();
         }
+
+        private static AStageSaveCoordinator FindStage() =>
+            UnityEngine.Object.FindAnyObjectByType<AStageSaveCoordinator>();
+
+        private static AInteractionGate FindGate() =>
+            UnityEngine.Object.FindAnyObjectByType<AInteractionGate>();
 
         private static int CurrentDay()
         {

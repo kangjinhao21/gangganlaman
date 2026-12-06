@@ -56,7 +56,7 @@ public class PauseMenu : MonoBehaviour
     private void Update()
     {
         // 结算/结局面板在显示时，ESC 不应该再弹出暂停菜单
-        if (GameResultPanel.AnyShown) return;
+        if (GameResultPanel.AnyShown || GameSession.IsOver) return;
 
 #if ENABLE_INPUT_SYSTEM
         // 本工程 Active Input Handling 设为 Input System，读旧版 Input 会抛异常
@@ -69,6 +69,9 @@ public class PauseMenu : MonoBehaviour
 
     public void Toggle()
     {
+        // 结局面板已经出现 / 本局已终局时，暂停菜单不该再叠上去（ESC 走 Update 有同样的守卫，
+        // 这里再挡一次，防止别的代码直接调 Toggle/Open）。
+        if (!isOpen && (GameResultPanel.AnyShown || GameSession.IsOver)) return;
         if (isOpen) Resume();
         else Open();
     }
@@ -102,15 +105,16 @@ public class PauseMenu : MonoBehaviour
         slotPanel.SetActive(true);
         RefreshSlots();
 
-        // 暂停菜单里的"保存"直接写快速存档槽（槽位 1），避免多一步选择
-        if (SaveSystem.Save(1))
+        // 不再固定写槽位 1：优先写第一个空槽，三个都满了才覆盖最近保存的那个
+        int slot = SaveSystem.NextSaveSlot();
+        if (SaveSystem.Save(slot))
         {
             RefreshSlots();
-            SetHint("已保存到槽位 1（" + System.DateTime.Now.ToString("HH:mm") + "）");
+            SetHint("已保存到槽位 " + slot + "（" + System.DateTime.Now.ToString("HH:mm") + "）");
         }
         else
         {
-            SetHint("保存失败：没有找到游戏数据");
+            SetHint("保存失败：" + (SaveSystem.LastError ?? "没有找到游戏数据"));
         }
     }
 
@@ -129,16 +133,23 @@ public class PauseMenu : MonoBehaviour
         {
             int slot = i + 1;
             bool has = SaveSystem.Exists(slot);
+            bool usable = has && SaveSystem.CanLoad(slot, out _);
 
-            if (slotButtons[i] != null) slotButtons[i].interactable = has;
+            if (slotButtons[i] != null) slotButtons[i].interactable = usable;
             if (slotLabels[i] != null)
-                slotLabels[i].text = "槽位 " + slot + "　" + SaveSystem.Describe(slot);
+                slotLabels[i].text = "槽位 " + slot + "　" + SaveSystem.Describe(slot) + (has && !usable ? "（旧版存档）" : "");
         }
     }
 
     private void LoadSlot(int slot)
     {
         if (!SaveSystem.Exists(slot)) return;
+
+        if (!SaveSystem.CanLoad(slot, out string error))
+        {
+            SetHint("无法读取：" + error);
+            return;
+        }
 
         Time.timeScale = 1f;
         pendingSlot = slot;

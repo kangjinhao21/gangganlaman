@@ -18,6 +18,8 @@ public class InvestmentItemResolver : MonoBehaviour
     [SerializeField] private float insuranceRefundRatio = 0.5f;    // 投资保险：亏损补偿比例
     [SerializeField] private float insuranceMaxRefund = 60f;       // 投资保险：单次补偿上限（元）
     [SerializeField] private float stopLossMaxDropPercent = 8f;    // 止损协议：跌幅上限（百分点）
+    [Tooltip("投资类道具最大作用本金（道具与商店表：1000 元）")]
+    [SerializeField] private float maxCoveredPrincipal = 1000f;
 
     /// <summary>道具被激活（等待下一次翻牌）。参数为道具名，接 UI 提示用。</summary>
     public event UnityAction<string> OnEffectActivated;
@@ -88,29 +90,51 @@ public class InvestmentItemResolver : MonoBehaviour
         pending = null;          // 用掉即失效（一次性）
         if (item == null) return percent;
 
+        // 道具与商店表："投资类道具最大作用本金 1000 元"。
+        // 持仓总市值里超出 1000 的部分不享受杠杆 / 止损 / 保险，按覆盖比例折算。
+        decimal position = shares > 0 ? shares * price : 0m;
+        decimal covered = Math.Min(position, (decimal)Mathf.Max(0f, maxCoveredPrincipal));
+        float coverRatio = position > 0m ? (float)(covered / position) : 0f;
+
+        if (coverRatio <= 0f)
+        {
+            Debug.Log($"[Investment] “{item.itemName}”没有可用持仓（{shares} 股 × {price:0.00}），本次不生效。");
+            return percent;
+        }
+
         switch (item.effect)
         {
             case ItemEffect.StopLoss:
-                if (percent < -stopLossMaxDropPercent)
+            {
+                // 只保护本金 1000 以内的部分：最大亏损 = 覆盖本金 × 8%
+                decimal maxLoss = covered * (decimal)(stopLossMaxDropPercent / 100f);
+                decimal loss = position * (decimal)(-percent / 100f);
+                if (percent < 0f && loss > maxLoss && position > 0m)
                 {
-                    Debug.Log($"[Investment] 止损协议生效：{percent:0.##}% 截断为 -{stopLossMaxDropPercent:0.##}%");
-                    percent = -stopLossMaxDropPercent;
+                    float cappedPercent = -(float)(maxLoss / position * 100m);
+                    Debug.Log($"[Investment] 止损协议生效：{percent:0.##}% 截断为 {cappedPercent:0.##}%（覆盖本金 ¥{covered:0.00}）");
+                    percent = cappedPercent;
                 }
                 break;
+            }
 
             case ItemEffect.Leverage:
-                Debug.Log($"[Investment] 杠杆协议生效：{percent:0.##}% × {leverageMultiplier} = {percent * leverageMultiplier:0.##}%");
-                percent *= leverageMultiplier;
+            {
+                // 只有被覆盖的那部分仓位享受放大倍数
+                float multiplier = 1f + (leverageMultiplier - 1f) * coverRatio;
+                Debug.Log($"[Investment] 杠杆协议生效：{percent:0.##}% × {multiplier:0.###}（覆盖本金 ¥{covered:0.00}）= {percent * multiplier:0.##}%");
+                percent *= multiplier;
                 break;
+            }
 
             case ItemEffect.Insurance:
                 if (percent < 0f && shares > 0 && price > 0m)
                 {
-                    decimal loss = shares * price * (decimal)(-percent / 100f);
+                    decimal loss = covered * (decimal)(-percent / 100f);
                     decimal refund = Math.Min(loss * (decimal)insuranceRefundRatio,
                                               (decimal)insuranceMaxRefund);
                     cashDelta = Math.Round(refund, 2, MidpointRounding.AwayFromZero);
-                    Debug.Log($"[Investment] 投资保险生效：浮亏 {loss:0.00}，补偿 {cashDelta:0.00}");
+                    Debug.Log($"[Investment] 投资保险生效：覆盖本金 ¥{covered:0.00} 浮亏 {loss:0.00}，补偿 {cashDelta:0.00}");
                 }
                 else
                 {

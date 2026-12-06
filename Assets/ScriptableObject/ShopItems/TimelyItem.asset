@@ -18,5 +18,7 @@ MonoBehaviour:
   timely: 1
   canUse: 1
   size: 1
+  unlockDay: 1
+  shopWeight: 0
   price: 100
   text: 

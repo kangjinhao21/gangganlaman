@@ -5,7 +5,7 @@ public static class MenuReturn
 {
     public static bool FromPause;
 
-    public const string GameSceneName = "CardTest_Stage2Integration";
+    public const string GameSceneName = "CardTest_A_Final";
     public const string MainMenuSceneName = "MainMenu";
 
     public static void LoadGame()

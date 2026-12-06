@@ -21,6 +21,8 @@ public class BackpackPanel : MonoBehaviour
 
     public BackpackItems nowItem;
 
+    private string pendingMessage;
+
     void Start()
     {
         DefaultItemDes();
@@ -28,13 +30,17 @@ public class BackpackPanel : MonoBehaviour
         UseItem.onClick.AddListener(OnUseItem);
         if (DiscardItem != null) DiscardItem.onClick.AddListener(OnDiscardItem);
         BackpackController.Instance.OnClickItemButton += UpdateItemDescribe;
+        BackpackController.Instance.OnItemMessage += ShowItemMessage;
         UpdateSelf();
     }
 
     void OnDestroy()
     {
         if (BackpackController.Instance != null)
+        {
             BackpackController.Instance.OnClickItemButton -= UpdateItemDescribe;
+            BackpackController.Instance.OnItemMessage -= ShowItemMessage;
+        }
     }
 
     void Onclose()
@@ -45,10 +51,21 @@ public class BackpackPanel : MonoBehaviour
     void OnUseItem()
     {
         if (nowItem == null) return;
-        BackpackController.Instance.UseItem(nowItem);
+        bool ok = BackpackController.Instance.UseItem(nowItem);
         nowItem = null;
-        DefaultItemDes();
         UpdateSelf();
+        DefaultItemDes();
+
+        // 使用结果（鉴别结论 / 行情报告）要盖住默认描述
+        if (!string.IsNullOrEmpty(pendingMessage))
+        {
+            ItemDescription.text = pendingMessage;
+            pendingMessage = null;
+        }
+        else if (!ok)
+        {
+            ItemDescription.text = "这个道具现在用不了";
+        }
     }
 
     /// <summary>丢弃当前选中的道具，返还 0 元。也给按钮的 OnClick 直接挂。</summary>
@@ -115,5 +132,14 @@ public class BackpackPanel : MonoBehaviour
         UseItem.gameObject.SetActive(itemView.itemData.canUse);
         if (DiscardItem != null) DiscardItem.gameObject.SetActive(true);
         nowItem = itemView;
+    }
+
+    /// <summary>道具使用结果（鉴别结论 / 行情报告）显示在详情栏。</summary>
+    void ShowItemMessage(string message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+
+        pendingMessage = message;
+        if (ItemDescription != null) ItemDescription.text = message;
     }
 }

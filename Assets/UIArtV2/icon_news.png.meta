@@ -1,0 +1,1211 @@
+fileFormatVersion: 2
+guid: 1d2f2e3b5a549a547a4c051d79e379f4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3510906623975212629
+    second: icon_news_0
+  - first:
+      213: -5717725206217581813
+    second: icon_news_1
+  - first:
+      213: 5859360747702959117
+    second: icon_news_2
+  - first:
+      213: -3261113371769248632
+    second: icon_news_3
+  - first:
+      213: -8188540829074227867
+    second: icon_news_4
+  - first:
+      213: -4523867417202533188
+    second: icon_news_5
+  - first:
+      213: 7121174317819106911
+    second: icon_news_6
+  - first:
+      213: -5080032943171577213
+    second: icon_news_7
+  - first:
+      213: 8949624070702238099
+    second: icon_news_8
+  - first:
+      213: -5156763539771254450
+    second: icon_news_9
+  - first:
+      213: 5652550530395056825
+    second: icon_news_10
+  - first:
+      213: -2254225521601934238
+    second: icon_news_11
+  - first:
+      213: 8142643570504472214
+    second: icon_news_12
+  - first:
+      213: -9158063026453070986
+    second: icon_news_13
+  - first:
+      213: 5525033434894158248
+    second: icon_news_14
+  - first:
+      213: 4925837138462432736
+    second: icon_news_15
+  - first:
+      213: 239379348050604264
+    second: icon_news_16
+  - first:
+      213: 2290756366532603756
+    second: icon_news_17
+  - first:
+      213: 418391697299600225
+    second: icon_news_18
+  - first:
+      213: -3649306793456385323
+    second: icon_news_19
+  - first:
+      213: 2286661752445962811
+    second: icon_news_20
+  - first:
+      213: -6338941102308101802
+    second: icon_news_21
+  - first:
+      213: 4032095846663691284
+    second: icon_news_22
+  - first:
+      213: 825694959095670013
+    second: icon_news_23
+  - first:
+      213: 261632662177307080
+    second: icon_news_24
+  - first:
+      213: -7698165573831380407
+    second: icon_news_25
+  - first:
+      213: -774835534744271833
+    second: icon_news_26
+  - first:
+      213: 2198246181165988330
+    second: icon_news_27
+  - first:
+      213: -1494710346215393747
+    second: icon_news_28
+  - first:
+      213: -4143758621031251653
+    second: icon_news_29
+  - first:
+      213: -2697894505875921402
+    second: icon_news_30
+  - first:
+      213: 4763556029867138050
+    second: icon_news_31
+  - first:
+      213: 3164546890071647981
+    second: icon_news_32
+  - first:
+      213: -5093522237833496040
+    second: icon_news_33
+  - first:
+      213: 3198291743972666930
+    second: icon_news_34
+  - first:
+      213: -1474885286023591505
+    second: icon_news_35
+  - first:
+      213: -774106040389213220
+    second: icon_news_36
+  - first:
+      213: -1339717326281307911
+    second: icon_news_37
+  - first:
+      213: -2928060003767308062
+    second: icon_news_38
+  - first:
+      213: -2913063716596862725
+    second: icon_news_39
+  - first:
+      213: 6585132609792345283
+    second: icon_news_40
+  - first:
+      213: -6957447757956010050
+    second: icon_news_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: icon_news_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 816
+        height: 768
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 556cb9119fe39b030800000000000000
+      internalID: 3510906623975212629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_1
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 742
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0b9a10083f86a0b0800000000000000
+      internalID: -5717725206217581813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_2
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 715
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0cb3b94e81a05150800000000000000
+      internalID: 5859360747702959117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_3
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 715
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 884ea6f9aa23eb2d0800000000000000
+      internalID: -3261113371769248632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_4
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 699
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56d7f3e20857c5e80800000000000000
+      internalID: -8188540829074227867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_5
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 635
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbcdda27d8ef731c0800000000000000
+      internalID: -4523867417202533188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_6
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 625
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f561e3dff4e73d260800000000000000
+      internalID: 7121174317819106911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_7
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 521
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38ad9fe04f81089b0800000000000000
+      internalID: -5080032943171577213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 497
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3990e77dca3733c70800000000000000
+      internalID: 8949624070702238099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_9
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 492
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e499f3dd1ee7f68b0800000000000000
+      internalID: -5156763539771254450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_10
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 471
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9baa42742c4e17e40800000000000000
+      internalID: 5652550530395056825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_11
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 468
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26c0c4dd4d167b0e0800000000000000
+      internalID: -2254225521601934238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_12
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 472
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69699809f2b700170800000000000000
+      internalID: 8142643570504472214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_13
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 458
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67b30ade23608e080800000000000000
+      internalID: -9158063026453070986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_14
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 353
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a9c50bd2acdcac40800000000000000
+      internalID: 5525033434894158248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_15
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 351
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0edda7b77c61c5440800000000000000
+      internalID: 4925837138462432736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_16
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 353
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e0fe1faf32725300800000000000000
+      internalID: 239379348050604264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_17
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 330
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6fe32647c66acf10800000000000000
+      internalID: 2290756366532603756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_18
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 292
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 163f38e280d6ec500800000000000000
+      internalID: 418391697299600225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_19
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 291
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d2cc936ece0b5dc0800000000000000
+      internalID: -3649306793456385323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_20
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 285
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3a8304afbadbbf10800000000000000
+      internalID: 2286661752445962811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 273
+        width: 5
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6517dc017ae8708a0800000000000000
+      internalID: -6338941102308101802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_22
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 207
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41c97b04fc1e4f730800000000000000
+      internalID: 4032095846663691284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_23
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 201
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df46ab9c035757b00800000000000000
+      internalID: 825694959095670013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_24
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 192
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c9d7b2258181a300800000000000000
+      internalID: 261632662177307080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_25
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 45
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 942b3ad723f9a2590800000000000000
+      internalID: -7698165573831380407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_26
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 50
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 724c738bf2b3f35f0800000000000000
+      internalID: -774835534744271833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_27
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 35
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae9f145414db18e10800000000000000
+      internalID: 2198246181165988330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_28
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 10
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d26fab30cd8b14be0800000000000000
+      internalID: -1494710346215393747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_29
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 9
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b31487e1d796e76c0800000000000000
+      internalID: -4143758621031251653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_30
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 15
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 606a9cfad372f8ad0800000000000000
+      internalID: -2697894505875921402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_31
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 9
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20c96e388fc8b1240800000000000000
+      internalID: 4763556029867138050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_32
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de6a9c941aabaeb20800000000000000
+      internalID: 3164546890071647981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_33
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 9
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81ab166e28c2059b0800000000000000
+      internalID: -5093522237833496040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_34
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 4
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23e2e87556d926c20800000000000000
+      internalID: 3198291743972666930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_35
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 4
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa90d1a85a7288be0800000000000000
+      internalID: -1474885286023591505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_36
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 4
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd3ed1c58a2d145f0800000000000000
+      internalID: -774106040389213220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_37
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 5
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f8019b903e586de0800000000000000
+      internalID: -1339717326281307911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_38
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 4
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e0bb6aa0f07d57d0800000000000000
+      internalID: -2928060003767308062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_39
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 5
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf03a2cdbf7b297d0800000000000000
+      internalID: -2913063716596862725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_40
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 4
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c483851837136b50800000000000000
+      internalID: 6585132609792345283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_news_41
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 5
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebfa1b3502e227f90800000000000000
+      internalID: -6957447757956010050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      icon_news_0: 3510906623975212629
+      icon_news_1: -5717725206217581813
+      icon_news_10: 5652550530395056825
+      icon_news_11: -2254225521601934238
+      icon_news_12: 8142643570504472214
+      icon_news_13: -9158063026453070986
+      icon_news_14: 5525033434894158248
+      icon_news_15: 4925837138462432736
+      icon_news_16: 239379348050604264
+      icon_news_17: 2290756366532603756
+      icon_news_18: 418391697299600225
+      icon_news_19: -3649306793456385323
+      icon_news_2: 5859360747702959117
+      icon_news_20: 2286661752445962811
+      icon_news_21: -6338941102308101802
+      icon_news_22: 4032095846663691284
+      icon_news_23: 825694959095670013
+      icon_news_24: 261632662177307080
+      icon_news_25: -7698165573831380407
+      icon_news_26: -774835534744271833
+      icon_news_27: 2198246181165988330
+      icon_news_28: -1494710346215393747
+      icon_news_29: -4143758621031251653
+      icon_news_3: -3261113371769248632
+      icon_news_30: -2697894505875921402
+      icon_news_31: 4763556029867138050
+      icon_news_32: 3164546890071647981
+      icon_news_33: -5093522237833496040
+      icon_news_34: 3198291743972666930
+      icon_news_35: -1474885286023591505
+      icon_news_36: -774106040389213220
+      icon_news_37: -1339717326281307911
+      icon_news_38: -2928060003767308062
+      icon_news_39: -2913063716596862725
+      icon_news_4: -8188540829074227867
+      icon_news_40: 6585132609792345283
+      icon_news_41: -6957447757956010050
+      icon_news_5: -4523867417202533188
+      icon_news_6: 7121174317819106911
+      icon_news_7: -5080032943171577213
+      icon_news_8: 8949624070702238099
+      icon_news_9: -5156763539771254450
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -19,6 +19,13 @@ public class ShopView : MonoBehaviour
     }
     void OnShopButtonClicked()
     {
+        // A 的窗口或别的 B 面板已经开着时不允许再叠一层
+        if (!BPanelGuard.CanOpenPanel(out string reason))
+        {
+            Debug.Log("[ShopView] 打不开商店：" + reason);
+            return;
+        }
+
         if (TimeController.Instance.TrySpend(1))
         {
 
