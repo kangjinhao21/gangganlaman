@@ -1002,15 +1002,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u4E45\u7559\u7F8E\u6A21\u62DF\u5668"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
-  m_sharedMaterial: {fileID: -7083922635606383072, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 2a527f53dd063144bada99268aec71de, type: 2}
+  m_sharedMaterial: {fileID: -19263203612967849, guid: 2a527f53dd063144bada99268aec71de, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4291620351
-  m_fontColor: {r: 1, g: 0.93, b: 0.8, a: 1}
+    rgba: 4282590767
+  m_fontColor: {r: 0.18515952, g: 0.15035003, b: 0.26415092, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2927,8 +2927,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 3647715545
-  m_fontColor: {r: 0.85, g: 0.72, b: 0.42, a: 0.85}
+    rgba: 3644340280
+  m_fontColor: {r: 0.21960786, g: 0.21960786, b: 0.21960786, a: 0.85}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
