@@ -30393,7 +30393,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f64aa35be6910ee40898b82a97fdfbdf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MarketEventController
-  reportRule: 0
+  reportRule: 1
   neutralBand: 0
   clock: {fileID: 8000000000000000000}
   readers: {fileID: 8000000000000000235}
