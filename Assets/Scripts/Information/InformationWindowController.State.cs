@@ -9,56 +9,102 @@ public partial class InformationWindowController
         public InformationPage data;
         public bool hasTruthSource, sourceIsTrue, isRead, hasJudgment, judgedTrue;
     }
+
     [Serializable]
-    public class ChannelState { public List<PageState> pages = new List<PageState>(); }
+    public class ChannelState
+    {
+        public List<PageState> pages = new List<PageState>();
+    }
+
     [Serializable]
-    public class MailState { public PageState page; public int left; public bool keepAcrossDays; }
+    public class MailState
+    {
+        public PageState page;
+        public int left;
+        public bool keepAcrossDays;
+    }
+
     [Serializable]
     public class State
     {
         public int day, freeReadsLeft, waivedToday;
         public bool dayEnded, networkUsedToday, membershipUsedToday, rumorUsedToday;
-        public bool mailAdvanceUsedToday, reportUsedToday;
-        public string selectedPageKey, selectedMailKey;
+        public bool reportUsedToday;
+        public string selectedPageKey;
         public List<ChannelState> channels = new List<ChannelState>();
         public List<MailState> waiting = new List<MailState>();
     }
-    private static PageState SavePage(InformationPage page) => new PageState {
-        data = page, hasTruthSource = page.hasTruthSource, sourceIsTrue = page.sourceIsTrue,
+
+    private static PageState SavePage(InformationPage page) => new PageState
+    {
+        data = page,
+        hasTruthSource = page.hasTruthSource,
+        sourceIsTrue = page.sourceIsTrue,
         isRead = page.isRead,
-        hasJudgment = page.hasJudgment, judgedTrue = page.judgedTrue };
+        hasJudgment = page.hasJudgment,
+        judgedTrue = page.judgedTrue
+    };
+
     private static InformationPage LoadPage(PageState state)
     {
         var page = state.data;
-        page.hasTruthSource = state.hasTruthSource; page.sourceIsTrue = state.sourceIsTrue;
+        page.hasTruthSource = state.hasTruthSource;
+        page.sourceIsTrue = state.sourceIsTrue;
         page.isRead = state.isRead;
-        page.hasJudgment = state.hasJudgment; page.judgedTrue = state.judgedTrue;
+        page.hasJudgment = state.hasJudgment;
+        page.judgedTrue = state.judgedTrue;
         return page;
     }
+
     public State CaptureState()
     {
-        var state = new State { day = day, dayEnded = dayEnded, freeReadsLeft = freeReadsLeft,
-            waivedToday = waivedToday, networkUsedToday = networkUsedToday,
-            membershipUsedToday = membershipUsedToday, rumorUsedToday = rumorUsedToday,
-            mailAdvanceUsedToday = mailAdvanceUsedToday, reportUsedToday = reportUsedToday,
-            selectedPageKey = selectedPageKey, selectedMailKey = selectedMailKey };
+        var state = new State
+        {
+            day = day,
+            dayEnded = dayEnded,
+            freeReadsLeft = freeReadsLeft,
+            waivedToday = waivedToday,
+            networkUsedToday = networkUsedToday,
+            membershipUsedToday = membershipUsedToday,
+            rumorUsedToday = rumorUsedToday,
+            reportUsedToday = reportUsedToday,
+            selectedPageKey = selectedPageKey
+        };
+
         foreach (var view in views)
         {
             var channel = new ChannelState();
-            foreach (var page in view.pages) channel.pages.Add(SavePage(page));
+            foreach (var page in view.pages)
+                channel.pages.Add(SavePage(page));
+
             state.channels.Add(channel);
         }
+
         foreach (var mail in pendingMail)
-            state.waiting.Add(new MailState { page = SavePage(mail.page),
-                left = mail.left, keepAcrossDays = mail.keepAcrossDays });
+        {
+            state.waiting.Add(new MailState
+            {
+                page = SavePage(mail.page),
+                left = mail.left,
+                keepAcrossDays = mail.keepAcrossDays
+            });
+        }
+
         return state;
     }
+
     private static bool ValidatePage(PageState page, HashSet<string> keys)
     {
-        if (page == null || page.data == null || string.IsNullOrEmpty(page.data.pageKey) ||
-            !keys.Add(page.data.pageKey) || page.data.firstDay < 1) return false;
+        if (page == null ||
+            page.data == null ||
+            string.IsNullOrEmpty(page.data.pageKey) ||
+            !keys.Add(page.data.pageKey) ||
+            page.data.firstDay < 1)
+            return false;
+
         return true;
     }
+
     public bool ValidateState(State state)
     {
         // 检查日期、每日额度及基础数据结构。
@@ -79,9 +125,8 @@ public partial class InformationWindowController
         // 所有文章与待收邮件共用唯一键检查。
         var keys = new HashSet<string>();
 
-        // 分别记录已发布文章和待收邮件。
+        // 记录已发布文章。
         var articleKeys = new HashSet<string>();
-        var mailKeys = new HashSet<string>();
 
         foreach (var channel in state.channels)
         {
@@ -112,8 +157,6 @@ public partial class InformationWindowController
             // 尚未到达的邮件不能已经阅读或鉴别。
             if (mail.page.isRead || mail.page.hasJudgment)
                 return false;
-
-            mailKeys.Add(mail.page.data.pageKey);
         }
 
         // 检查选中的文章是否存在。
@@ -121,29 +164,46 @@ public partial class InformationWindowController
             !articleKeys.Contains(state.selectedPageKey))
             return false;
 
-        // 检查选中的待收邮件是否存在。
-        if (!string.IsNullOrEmpty(state.selectedMailKey) &&
-            !mailKeys.Contains(state.selectedMailKey))
-            return false;
-
         return true;
     }
+
     public void RestoreState(State state)
     {
-        if (!ValidateState(state)) throw new ArgumentException("信息存档无效。");
+        if (!ValidateState(state))
+            throw new ArgumentException("信息存档无效。");
+
         CloseWindow();
-        day = state.day; dayEnded = state.dayEnded; freeReadsLeft = state.freeReadsLeft;
-        waivedToday = state.waivedToday; networkUsedToday = state.networkUsedToday;
-        membershipUsedToday = state.membershipUsedToday; rumorUsedToday = state.rumorUsedToday;
-        mailAdvanceUsedToday = state.mailAdvanceUsedToday; reportUsedToday = state.reportUsedToday;
-        selectedPageKey = state.selectedPageKey; selectedMailKey = state.selectedMailKey;
+
+        day = state.day;
+        dayEnded = state.dayEnded;
+        freeReadsLeft = state.freeReadsLeft;
+        waivedToday = state.waivedToday;
+        networkUsedToday = state.networkUsedToday;
+        membershipUsedToday = state.membershipUsedToday;
+        rumorUsedToday = state.rumorUsedToday;
+        reportUsedToday = state.reportUsedToday;
+        selectedPageKey = state.selectedPageKey;
+
         for (int i = 0; i < 4; i++)
             views[i].pages = state.channels[i].pages.ConvertAll(LoadPage).ToArray();
+
         pendingMail.Clear();
+
         foreach (var item in state.waiting)
-            pendingMail.Add(new PendingMail { page = LoadPage(item.page),
-                left = item.left, keepAcrossDays = item.keepAcrossDays });
+        {
+            pendingMail.Add(new PendingMail
+            {
+                page = LoadPage(item.page),
+                left = item.left,
+                keepAcrossDays = item.keepAcrossDays
+            });
+        }
+
         // 不调用 Publish，也不消耗阅读额度。
     }
-    public void RefreshAfterRestore() { RefreshEntries(); RefreshMailSelector(); }
+
+    public void RefreshAfterRestore()
+    {
+        RefreshEntries();
+    }
 }

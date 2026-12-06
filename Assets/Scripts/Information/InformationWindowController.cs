@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// å››ä¸ªç‹¬ç«‹çª—å£å…±ç”¨ä¸€ä¸ªæ§åˆ¶å™¨ï¼Œæ¯æ¬¡æ‰“å¼€ç”Ÿæˆè¿ç»­æ–‡ç« åˆ—è¡¨ã€‚
+// ËÄ¸ö¶ÀÁ¢´°¿Ú¹²ÓÃÒ»¸ö¿ØÖÆÆ÷£¬Ã¿´Î´ò¿ªÉú³ÉÁ¬ĞøÎÄÕÂÁĞ±í¡£
 public partial class InformationWindowController : MonoBehaviour
 {
     [Header("Shared")]
@@ -19,33 +19,33 @@ public partial class InformationWindowController : MonoBehaviour
     private int day = 1;
     private bool dayEnded, ready, bound;
 
-    // æœ¬æ—¥å‰©ä½™å…è´¹é˜…è¯»æ¬¡æ•°ã€‚
+    // ±¾ÈÕÊ£ÓàÃâ·ÑÔÄ¶Á´ÎÊı¡£
     private int freeReadsLeft;
 
-    // æœ¬æ—¥ç´¯è®¡å‡å…æ ¼æ•°ã€‚
+    // ±¾ÈÕÀÛ¼Æ¼õÃâ¸ñÊı¡£
     private int waivedToday;
 
-    // ä»Šæ—¥æ˜¯å¦å·²ç»æ¿€æ´»é«˜é€Ÿç½‘ç»œã€‚
+    // ½ñÈÕÊÇ·ñÒÑ¾­¼¤»î¸ßËÙÍøÂç¡£
     private bool networkUsedToday;
 
-    // ä»Šæ—¥æ˜¯å¦å·²ç»æ¿€æ´»ä¸´æ—¶è®¢é˜…ä¼šå‘˜ã€‚
+    // ½ñÈÕÊÇ·ñÒÑ¾­¼¤»îÁÙÊ±¶©ÔÄ»áÔ±¡£
     private bool membershipUsedToday;
 
-    // è®°å½•ä»Šå¤©æ˜¯å¦ä½¿ç”¨è¿‡è°£è¨€é‰´åˆ«å™¨ã€‚
+    // ¼ÇÂ¼½ñÌìÊÇ·ñÊ¹ÓÃ¹ıÒ¥ÑÔ¼ø±ğÆ÷¡£
     private bool rumorUsedToday;
 
-    // æ¯ä¸€æ¡ç”Ÿæˆçš„æ–‡ç« ç‹¬ç«‹ä¿å­˜æ•°æ®å¼•ç”¨ã€‚
+    // Ã¿Ò»ÌõÉú³ÉµÄÎÄÕÂ¶ÀÁ¢±£´æÊı¾İÒıÓÃ¡£
     private class Row
     {
         public InformationPage data;
         public InformationArticleView ui;
     }
     private readonly List<Row> rows = new List<Row>();
-    // ç»“ç®—ç•Œé¢é€šè¿‡æ­¤å±æ€§åˆ¤æ–­ç©å®¶æ˜¯å¦è¿˜åœ¨é˜…è¯»ã€‚
+    // ½áËã½çÃæÍ¨¹ı´ËÊôĞÔÅĞ¶ÏÍæ¼ÒÊÇ·ñ»¹ÔÚÔÄ¶Á¡£
     public bool IsReading => active != null;
     public event System.Action ReadingClosed;
 
-    // æ£€æŸ¥å››ä¸ªæ¸ é“å„è‡ªçš„å¼•ç”¨ï¼Œéšåéšè—çª—å£å’Œæ¨¡æ¿ã€‚
+    // ¼ì²éËÄ¸öÇşµÀ¸÷×ÔµÄÒıÓÃ£¬ËæºóÒş²Ø´°¿ÚºÍÄ£°å¡£
     private void Awake()
     {
         views = new[] { news, chat, mail, dm };
@@ -83,11 +83,9 @@ public partial class InformationWindowController : MonoBehaviour
             v.gameObject.SetActive(false);
         }
         ready = true;
-        if (mail.pendingMailDropdown)
-            mail.pendingMailDropdown.onValueChanged.AddListener(SelectPendingMail);
     }
 
-    // å¯ç”¨æ—¶ç»‘å®šå…¥å£ã€é€€å‡ºå’Œæ—¶é—´äº‹ä»¶ã€‚
+    // ÆôÓÃÊ±°ó¶¨Èë¿Ú¡¢ÍË³öºÍÊ±¼äÊÂ¼ş¡£
     private void OnEnable()
     {
         if (!ready || bound) return;
@@ -102,13 +100,13 @@ public partial class InformationWindowController : MonoBehaviour
         interactionGate.StateChanged += RefreshEntries;
         bound = true;
     }
-    // é¦–å¸§æ ¹æ®å‰©ä½™æ—¶é—´å†³å®šå„å…¥å£èƒ½å¦ç‚¹å‡»ã€‚
+    // Ê×Ö¡¸ù¾İÊ£ÓàÊ±¼ä¾ö¶¨¸÷Èë¿ÚÄÜ·ñµã»÷¡£
     private void Start()
     {
         RefreshEntries();
     }
 
-    // æ£€æŸ¥æ˜¯å¦å¯ä»¥æ¿€æ´»ä¿¡æ¯å‡æ—¶é“å…·ã€‚
+    // ¼ì²éÊÇ·ñ¿ÉÒÔ¼¤»îĞÅÏ¢¼õÊ±µÀ¾ß¡£
     public bool CanActivateInfoDiscount(int itemId)
     {
         if (!isActiveAndEnabled || !ready || dayEnded ||
@@ -116,18 +114,18 @@ public partial class InformationWindowController : MonoBehaviour
             freeReadsLeft > 0 || waivedToday >= 2)
             return false;
 
-        // é«˜é€Ÿç½‘ç»œï¼Œç¬¬ 1 å¤©è§£é”ã€‚
+        // ¸ßËÙÍøÂç£¬µÚ 1 Ìì½âËø¡£
         if (itemId == 2)
             return !networkUsedToday;
 
-        // ä¸´æ—¶è®¢é˜…ä¼šå‘˜ï¼Œç¬¬ 2 å¤©è§£é”ã€‚
+        // ÁÙÊ±¶©ÔÄ»áÔ±£¬µÚ 2 Ìì½âËø¡£
         if (itemId == 8)
             return day >= 2 && !membershipUsedToday;
 
         return false;
     }
 
-    // æ¿€æ´»ä¿¡æ¯å‡æ—¶é“å…·ã€‚
+    // ¼¤»îĞÅÏ¢¼õÊ±µÀ¾ß¡£
     public bool TryActivateInfoDiscount(int itemId)
     {
         if (!CanActivateInfoDiscount(itemId))
@@ -151,7 +149,7 @@ public partial class InformationWindowController : MonoBehaviour
         return true;
     }
 
-    // å…¼å®¹åŸå…¥å£ï¼›B å¯ä½¿ç”¨ TryIdentifySelectedRumorï¼Œä¸éœ€è‡ªå·±ä¿å­˜æ–‡ç« å¼•ç”¨ã€‚
+    // ¼æÈİÔ­Èë¿Ú£»B ¿ÉÊ¹ÓÃ TryIdentifySelectedRumor£¬²»Ğè×Ô¼º±£´æÎÄÕÂÒıÓÃ¡£
     public bool TryIdentifyRumor(InformationPage item, out bool judgedTrue)
     {
         judgedTrue = false;
@@ -172,22 +170,22 @@ public partial class InformationWindowController : MonoBehaviour
 
     private void Open(InformationReaderView view)
     {
-        // æ£€æŸ¥æ˜¯å¦å…è®¸è¿›å…¥é˜…è¯»çª—å£ã€‚
+        // ¼ì²éÊÇ·ñÔÊĞí½øÈëÔÄ¶Á´°¿Ú¡£
         if (dayEnded || active || !interactionGate.CanEnter || !desktopGroup.interactable ||
             timeController.Remaining <= 0)
             return;
 
-        // åˆ¤æ–­æ˜¯å¦ä½¿ç”¨å…è´¹é˜…è¯»é¢åº¦ã€‚
+        // ÅĞ¶ÏÊÇ·ñÊ¹ÓÃÃâ·ÑÔÄ¶Á¶î¶È¡£
         bool useFreeRead = freeReadsLeft > 0 && waivedToday < 2;
 
         if (!interactionGate.TryOpen(this)) return;
-        // æ²¡æœ‰å…è´¹é¢åº¦æ—¶æ­£å¸¸æ‰£æ—¶ï¼›æ‰“å¼€å¤±è´¥é‡Šæ”¾æœ¬æ¬¡é”ã€‚
+        // Ã»ÓĞÃâ·Ñ¶î¶ÈÊ±Õı³£¿ÛÊ±£»´ò¿ªÊ§°ÜÊÍ·Å±¾´ÎËø¡£
         if (!useFreeRead && !timeController.TrySpend(1))
         { interactionGate.Close(this); return; }
         active = view;
         view.gameObject.SetActive(true);
 
-        // çª—å£æ‰“å¼€åæ¶ˆè€—å…è´¹é˜…è¯»é¢åº¦ã€‚
+        // ´°¿Ú´ò¿ªºóÏûºÄÃâ·ÑÔÄ¶Á¶î¶È¡£
         if (useFreeRead)
         {
             freeReadsLeft--;
@@ -196,12 +194,11 @@ public partial class InformationWindowController : MonoBehaviour
 
         }
 
-        // åªç”Ÿæˆå·²ç»åˆ°è¾¾æ˜¾ç¤ºæ—¥æœŸçš„æ–‡ç« ã€‚
+        // Ö»Éú³ÉÒÑ¾­µ½´ïÏÔÊ¾ÈÕÆÚµÄÎÄÕÂ¡£
         foreach (var item in view.pages)
             if (item.firstDay <= day) AddRow(item);
         if (rows.Count == 0) AddRow(null);
         RefreshRows(true);
-        RefreshMailSelector();
         view.returnButton.Select();
         MarkVisible();
         EndIfEmpty();
@@ -209,7 +206,7 @@ public partial class InformationWindowController : MonoBehaviour
 
     private void AddRow(InformationPage item)
     {
-        // ä»éšè—çš„æ¨¡æ¿å¤åˆ¶ä¸€ç¯‡ç‹¬ç«‹æ–‡ç« ï¼Œå¼•ç”¨éšå‰¯æœ¬é‡æ˜ å°„ã€‚
+        // ´ÓÒş²ØµÄÄ£°å¸´ÖÆÒ»Æª¶ÀÁ¢ÎÄÕÂ£¬ÒıÓÃËæ¸±±¾ÖØÓ³Éä¡£
         var ui = Instantiate(active.articleTemplate,
                              active.scrollRect.content, false);
         var row = new Row { data = item, ui = ui };
@@ -219,7 +216,7 @@ public partial class InformationWindowController : MonoBehaviour
         RenderRow(row);
     }
 
-    // æŠŠæ–‡ç« æ•°æ®æ˜¾ç¤ºåˆ°å½“å‰å‰¯æœ¬ä¸­ã€‚
+    // °ÑÎÄÕÂÊı¾İÏÔÊ¾µ½µ±Ç°¸±±¾ÖĞ¡£
     private void RenderRow(Row row)
     {
         var ui = row.ui;
@@ -227,21 +224,21 @@ public partial class InformationWindowController : MonoBehaviour
         if (item == null)
         {
             ui.titleText.text = active.channelTitle;
-            ui.bodyText.text = "æš‚æ— æ¶ˆæ¯";
+            ui.bodyText.text = "ÔİÎŞÏûÏ¢";
             return;
         }
-        ui.titleText.text = (item.pageKey == selectedPageKey ? "ã€å·²é€‰æ‹©ã€‘" : "") +
-            active.channelTitle + "ï½œ" + item.title;
+        ui.titleText.text = (item.pageKey == selectedPageKey ? "¡¾ÒÑÑ¡Ôñ¡¿" : "") +
+            active.channelTitle + "£ü" + item.title;
         ui.bodyText.text = item.body;
         if (item.hasJudgment)
-            ui.bodyText.text += "\n\né‰´åˆ«ç»“æœï¼š" + (item.judgedTrue ? "å€¾å‘ä¸ºçœŸ" : "å€¾å‘ä¸ºå‡") + "ï¼ˆå¯èƒ½åˆ¤æ–­é”™è¯¯ï¼‰";
+            ui.bodyText.text += "\n\n¼ø±ğ½á¹û£º" + (item.judgedTrue ? "ÇãÏòÎªÕæ" : "ÇãÏòÎª¼Ù") + "£¨¿ÉÄÜÅĞ¶Ï´íÎó£©";
     }
 
     private void RefreshRows(bool resetScroll = false)
     {
         if (!active) return;
         var scroll = active.scrollRect;
-        // æ›´æ–°å†…å®¹æ—¶å°½é‡ä¿æŒé˜…è¯»ä½ç½®ï¼Œåªæœ‰é‡æ–°è¿›å…¥æ‰å›åˆ°é¡¶éƒ¨ã€‚
+        // ¸üĞÂÄÚÈİÊ±¾¡Á¿±£³ÖÔÄ¶ÁÎ»ÖÃ£¬Ö»ÓĞÖØĞÂ½øÈë²Å»Øµ½¶¥²¿¡£
         float y = scroll.content.anchoredPosition.y;
         foreach (var row in rows) RenderRow(row);
         Canvas.ForceUpdateCanvases();
@@ -259,7 +256,7 @@ public partial class InformationWindowController : MonoBehaviour
         }
     }
 
-    // å·²è¯»å®šä¹‰ä¸ºæ–‡ç« é¦–æ¬¡æœ‰ä¸€éƒ¨åˆ†è¿›å…¥è§†å£ï¼Œä¸ç­‰äºå®é™…è¯»å®Œã€‚
+    // ÒÑ¶Á¶¨ÒåÎªÎÄÕÂÊ×´ÎÓĞÒ»²¿·Ö½øÈëÊÓ¿Ú£¬²»µÈÓÚÊµ¼Ê¶ÁÍê¡£
     private void LateUpdate() { MarkVisible(); }
     private void MarkVisible()
     {
@@ -281,46 +278,45 @@ public partial class InformationWindowController : MonoBehaviour
         }
     }
 
-    // è¿›å…¥æ¸ é“æ°å¥½ç”¨å®Œæ—¶é—´æ—¶ï¼Œé€šçŸ¥ç‰Œæ¡Œç»“æŸå½“å¤©ã€‚
+    // ½øÈëÇşµÀÇ¡ºÃÓÃÍêÊ±¼äÊ±£¬Í¨ÖªÅÆ×À½áÊøµ±Ìì¡£
     private void EndIfEmpty()
     {
         if (timeController.Remaining == 0) cardBoard.RequestEndDay();
     }
-    // æ—¶é—´å˜åŒ–æ—¶åˆ·æ–°å…¥å£çš„å¯ç”¨çŠ¶æ€ã€‚
+    // Ê±¼ä±ä»¯Ê±Ë¢ĞÂÈë¿ÚµÄ¿ÉÓÃ×´Ì¬¡£
     private void OnTimeChanged(int remaining)
     {
         RefreshEntries();
         RefreshRows();
     }
-    // è¿›å…¥æ¬¡æ—¥åå…³é—­æ—§çª—å£ï¼Œé‡æ–°å¼€æ”¾å¯ç”¨å…¥å£ã€‚
+    // ½øÈë´ÎÈÕºó¹Ø±Õ¾É´°¿Ú£¬ÖØĞÂ¿ª·Å¿ÉÓÃÈë¿Ú¡£
     public void BeginDayFromMarket(int date)
     {
-        // ç”±å¸‚åœºåœ¨æ™¨é—´å‘å¸ƒå‰ç»Ÿä¸€è°ƒç”¨ï¼Œé¿å…è®¢é˜…é¡ºåºæ¸…æ‰åˆšç”Ÿæˆçš„æ–°é‚®ä»¶ã€‚
+        // ÓÉÊĞ³¡ÔÚ³¿¼ä·¢²¼Ç°Í³Ò»µ÷ÓÃ£¬±ÜÃâ¶©ÔÄË³ĞòÇåµô¸ÕÉú³ÉµÄĞÂÓÊ¼ş¡£
         if (date <= day) return;
         day = date;
         dayEnded = false;
 
-        // é‡ç½®æ¯æ—¥å‡å…é¢åº¦åŠæ¿€æ´»èµ„æ ¼ã€‚
+        // ÖØÖÃÃ¿ÈÕ¼õÃâ¶î¶È¼°¼¤»î×Ê¸ñ¡£
         freeReadsLeft = 0;
         waivedToday = 0;
         networkUsedToday = false;
         membershipUsedToday = false;
 
-        // è¿›å…¥æ¬¡æ—¥åæ¢å¤è°£è¨€é‰´åˆ«å™¨ä½¿ç”¨èµ„æ ¼ã€‚
+        // ½øÈë´ÎÈÕºó»Ö¸´Ò¥ÑÔ¼ø±ğÆ÷Ê¹ÓÃ×Ê¸ñ¡£
         rumorUsedToday = false;
-        mailAdvanceUsedToday = reportUsedToday = false;
+        reportUsedToday = false;
         pendingMail.RemoveAll(x => !x.keepAcrossDays);
-        RefreshMailSelector();
 
         CloseWindow();
         RefreshEntries();
     }
-    // æ—¥ç»ˆæ—¶é”å®šæ“ä½œï¼Œå½“å‰çª—å£ä»å¯ç»§ç»­é˜…è¯»ã€‚
+    // ÈÕÖÕÊ±Ëø¶¨²Ù×÷£¬µ±Ç°´°¿ÚÈÔ¿É¼ÌĞøÔÄ¶Á¡£
     private void OnDayEnded()
     {
         dayEnded = true;
 
-        // æ¸…é™¤å½“å¤©æœªä½¿ç”¨çš„å…è´¹æ¬¡æ•°ã€‚
+        // Çå³ıµ±ÌìÎ´Ê¹ÓÃµÄÃâ·Ñ´ÎÊı¡£
         freeReadsLeft = 0;
 
         RefreshEntries();
@@ -335,7 +331,7 @@ public partial class InformationWindowController : MonoBehaviour
     {
         if (!active) return;
         Button opener = active.entryButton;
-        // å…ˆéšè—å†é”€æ¯å‰¯æœ¬ï¼›åŸæ¨¡æ¿å’ŒåŸæ–‡ç« æ•°æ®ä¿ç•™ã€‚
+        // ÏÈÒş²ØÔÙÏú»Ù¸±±¾£»Ô­Ä£°åºÍÔ­ÎÄÕÂÊı¾İ±£Áô¡£
         foreach (var row in rows)
         {
             row.ui.gameObject.SetActive(false);
@@ -349,7 +345,7 @@ public partial class InformationWindowController : MonoBehaviour
         if (opener.interactable) opener.Select();
         if (!interactionGate.IsRestoring) ReadingClosed?.Invoke();
     }
-    // åœç”¨æ—¶è§£é™¤ç›‘å¬ï¼Œé¿å…å†æ¬¡å¯ç”¨æ—¶é‡å¤å“åº”ç‚¹å‡»ã€‚
+    // Í£ÓÃÊ±½â³ı¼àÌı£¬±ÜÃâÔÙ´ÎÆôÓÃÊ±ÖØ¸´ÏìÓ¦µã»÷¡£
     private void OnDisable()
     {
         if (!bound) return;

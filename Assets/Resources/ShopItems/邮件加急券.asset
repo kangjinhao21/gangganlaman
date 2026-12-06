@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
-  m_Name: 邮件加急券
+  m_Name: "\u90AE\u4EF6\u52A0\u6025\u5238"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: 邮件加急券
+  itemName: "\u90AE\u4EF6\u52A0\u6025\u5238"
   ItemType: 1
   icon: {fileID: 0}
   timely: 1
@@ -20,6 +20,6 @@ MonoBehaviour:
   size: 1
   price: 8
   unlockDay: 1
-  shopWeight: 100
+  shopWeight: 0
   effect: 3
-  text: 让本应延迟到达的邮件提前 2 格到达。
+  text: "\u8BA9\u672C\u5E94\u5EF6\u8FDF\u5230\u8FBE\u7684\u90AE\u4EF6\u63D0\u524D 2 \u683C\u5230\u8FBE\u3002"
