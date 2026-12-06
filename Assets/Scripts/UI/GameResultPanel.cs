@@ -130,6 +130,7 @@ public class GameResultPanel : MonoBehaviour
         AnyShown = true;
         // 业务级终局位：A 的 AInteractionGate 接进来后直接读这个，不用猜面板显不显示
         GameSession.SetOver(LastEnding.ToString());
+        SetGateGameOver(true);
         root.SetActive(true);
     }
 
@@ -137,7 +138,15 @@ public class GameResultPanel : MonoBehaviour
     {
         AnyShown = false;
         GameSession.Reset();
+        SetGateGameOver(false);
         root.SetActive(false);
+    }
+
+    /// <summary>通知 A 的交互锁：终局后除了结局界面别的都不许点。</summary>
+    private static void SetGateGameOver(bool value)
+    {
+        var gate = UnityEngine.Object.FindAnyObjectByType<AInteractionGate>();
+        if (gate != null) gate.SetGameOver(value);
     }
 
     /// <summary>

@@ -16,7 +16,7 @@ MonoBehaviour:
   ItemType: 1
   icon: {fileID: 0}
   timely: 1
-  canUse: 0
+  canUse: 1
   size: 1
   price: 30
   unlockDay: 2

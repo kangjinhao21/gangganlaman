@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -7,6 +8,9 @@ public class BackpackController : MonoBehaviour
 {
     public event UnityAction<BackpackItems> OnClickItemButton;
     public event UnityAction OnBackpackCapacityChanged;
+
+    /// <summary>道具使用结果（鉴别结论、行情报告文本等），界面上用来显示。</summary>
+    public event Action<string> OnItemMessage;
 
     public static BackpackController Instance { get; set; }
 
@@ -112,7 +116,7 @@ public class BackpackController : MonoBehaviour
         {
             handled = true;
 
-            var info = Object.FindAnyObjectByType<InformationWindowController>();
+            var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
             if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
             if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
 
@@ -129,7 +133,87 @@ public class BackpackController : MonoBehaviour
             return true;
         }
 
+        // 邮件加急券：减少选中邮件的等待 2 格，每日一次，到达判定归 A
+        if (data.itemName == "邮件加急券")
+        {
+            handled = true;
+
+            var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
+            if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+
+            if (!info.CanExpediteSelectedMail())
+            {
+                reason = "先在邮件里选中一封还在等待的邮件（今天已经加急过一次也不行）";
+                return false;
+            }
+
+            if (!info.TryExpediteSelectedMail()) { reason = "加急失败"; return false; }
+
+            playerModel.ItemSubtract(data.itemName);
+            Raise("邮件已加急：等待减少 2 格");
+            Debug.Log("[Item] 使用“邮件加急券”，等待减少 2 格（走 A 的 TryExpediteSelectedMail）。");
+            return true;
+        }
+
+        // 谣言鉴别器：立刻判定当前选中的可疑信息，结果由 A 给出
+        if (data.itemName == "谣言鉴别器")
+        {
+            handled = true;
+
+            var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
+            if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+
+            if (!info.CanIdentifySelectedRumor())
+            {
+                reason = "先在信息里选中一条读过、且还没判定过的可疑消息";
+                return false;
+            }
+
+            if (!info.TryIdentifySelectedRumor(out bool judgedTrue)) { reason = "鉴别失败"; return false; }
+
+            playerModel.ItemSubtract(data.itemName);
+            Raise(judgedTrue ? "鉴别结果：这条消息是真的" : "鉴别结果：这条消息是谣言");
+            Debug.Log("[Item] 使用“谣言鉴别器”，判定结果 judgedTrue=" + judgedTrue);
+            return true;
+        }
+
+        // 行情分析报告：读取一份当日行情判断，文案由 A 生成
+        if (data.itemName == "行情分析报告")
+        {
+            handled = true;
+
+            var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
+            if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+
+            if (!info.CanShowMarketReport())
+            {
+                reason = "现在看不了行情（第 2 天才开放，或今天已经看过、或市场还没配置报告规则）";
+                return false;
+            }
+
+            if (!info.TryShowMarketReport(out string report) || string.IsNullOrEmpty(report))
+            {
+                reason = "行情报告生成失败";
+                return false;
+            }
+
+            playerModel.ItemSubtract(data.itemName);
+            Raise(report);
+            Debug.Log("[Item] 使用“行情分析报告”：" + report);
+            return true;
+        }
+
         return false;
+    }
+
+    /// <summary>把道具使用结果抛给界面（背包详情栏会显示）。</summary>
+    private void Raise(string message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+        OnItemMessage?.Invoke(message);
     }
 
     /// <summary>物品效果现在能不能生效（不产生任何副作用）。</summary>

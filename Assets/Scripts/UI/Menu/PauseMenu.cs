@@ -111,7 +111,7 @@ public class PauseMenu : MonoBehaviour
         }
         else
         {
-            SetHint("保存失败：没有找到游戏数据");
+            SetHint("保存失败：" + (SaveSystem.LastError ?? "没有找到游戏数据"));
         }
     }
 
@@ -130,16 +130,23 @@ public class PauseMenu : MonoBehaviour
         {
             int slot = i + 1;
             bool has = SaveSystem.Exists(slot);
+            bool usable = has && SaveSystem.CanLoad(slot, out _);
 
-            if (slotButtons[i] != null) slotButtons[i].interactable = has;
+            if (slotButtons[i] != null) slotButtons[i].interactable = usable;
             if (slotLabels[i] != null)
-                slotLabels[i].text = "槽位 " + slot + "　" + SaveSystem.Describe(slot);
+                slotLabels[i].text = "槽位 " + slot + "　" + SaveSystem.Describe(slot) + (has && !usable ? "（旧版存档）" : "");
         }
     }
 
     private void LoadSlot(int slot)
     {
         if (!SaveSystem.Exists(slot)) return;
+
+        if (!SaveSystem.CanLoad(slot, out string error))
+        {
+            SetHint("无法读取：" + error);
+            return;
+        }
 
         Time.timeScale = 1f;
         pendingSlot = slot;

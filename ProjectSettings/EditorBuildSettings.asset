@@ -9,8 +9,8 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: 0cd853c174ac9a64590eedbb9b77619f
   - enabled: 1
-    path: Assets/Scenes/CardTest_Stage2Integration.unity
-    guid: 2ad025ab5c2d4db3a07533b07b587b05
+    path: Assets/Scenes/CardTest_A_Final.unity
+    guid: 6bfb40e255d78ec4db4cee9084e26436
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
