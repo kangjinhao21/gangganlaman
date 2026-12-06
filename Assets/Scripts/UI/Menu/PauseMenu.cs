@@ -56,7 +56,7 @@ public class PauseMenu : MonoBehaviour
     private void Update()
     {
         // 结算/结局面板在显示时，ESC 不应该再弹出暂停菜单
-        if (GameResultPanel.AnyShown) return;
+        if (GameResultPanel.AnyShown || GameSession.IsOver) return;
 
 #if ENABLE_INPUT_SYSTEM
         // 本工程 Active Input Handling 设为 Input System，读旧版 Input 会抛异常
@@ -102,11 +102,12 @@ public class PauseMenu : MonoBehaviour
         slotPanel.SetActive(true);
         RefreshSlots();
 
-        // 暂停菜单里的"保存"直接写快速存档槽（槽位 1），避免多一步选择
-        if (SaveSystem.Save(1))
+        // 不再固定写槽位 1：优先写第一个空槽，三个都满了才覆盖最近保存的那个
+        int slot = SaveSystem.NextSaveSlot();
+        if (SaveSystem.Save(slot))
         {
             RefreshSlots();
-            SetHint("已保存到槽位 1（" + System.DateTime.Now.ToString("HH:mm") + "）");
+            SetHint("已保存到槽位 " + slot + "（" + System.DateTime.Now.ToString("HH:mm") + "）");
         }
         else
         {
