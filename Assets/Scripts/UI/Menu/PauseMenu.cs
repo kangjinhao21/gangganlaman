@@ -69,6 +69,9 @@ public class PauseMenu : MonoBehaviour
 
     public void Toggle()
     {
+        // 结局面板已经出现 / 本局已终局时，暂停菜单不该再叠上去（ESC 走 Update 有同样的守卫，
+        // 这里再挡一次，防止别的代码直接调 Toggle/Open）。
+        if (!isOpen && (GameResultPanel.AnyShown || GameSession.IsOver)) return;
         if (isOpen) Resume();
         else Open();
     }
