@@ -14,6 +14,9 @@ namespace Kurumi.Save
     {
         public const int SlotCount = 3;
 
+        /// <summary>已下线、读档时要清掉的道具（A 侧 2026-12-06 取消邮件加急券）。</summary>
+        public const string RetiredMailTicket = "邮件加急券";
+
         public static string Folder => Path.Combine(Application.persistentDataPath, "saves");
 
         public static string PathFor(int slot) => Path.Combine(Folder, "slot" + slot + ".json");
@@ -373,6 +376,13 @@ namespace Kurumi.Save
                 foreach (string entry in data.backpack)
                 {
                     if (!data.TryParseBackpack(entry, out string itemName, out int count)) continue;
+
+                    // 已下线的道具：旧存档里可能还带着，读档时直接丢弃，避免白占道具栏
+                    if (itemName == RetiredMailTicket)
+                    {
+                        Debug.Log("[Save] 丢弃已下线道具：" + itemName + " x" + count);
+                        continue;
+                    }
 
                     ItemData template = dic != null ? dic.GetItemByName(itemName) : null;
                     if (template == null)

@@ -137,7 +137,7 @@ public class BackpackController : MonoBehaviour
         if (data.itemName == "邮件加急券")
         {
             handled = true;
-            reason = "该道具已停用";
+            reason = "邮件加急券已下线：可以在背包里丢弃，不返还金钱";
             return false;
         }
 

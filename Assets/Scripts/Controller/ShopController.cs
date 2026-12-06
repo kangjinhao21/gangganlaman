@@ -62,7 +62,14 @@ public class ShopController : MonoBehaviour
             TimeController.Instance.DayStarted -= HandleNewDay;
     }
 
-    private void HandleNewDay() => RefreshForDay(CurrentDay());
+    // TimeController.DayStarted 触发时，GameBridge 的天数不一定已经推进（两者没有先后约定），
+    // 这里直接 RefreshForDay(CurrentDay()) 会拿到昨天的天数，日志和货架都会慢一天。
+    // 改成只把货架标记为"过期"，真正刷新交给下一次访问 EnsureTodayStock。
+    private void HandleNewDay()
+    {
+        stockedDay = -1;
+        OnShopRefreshed?.Invoke();
+    }
 
     public void UpdateItemDes(ShopItems items) => OnUpdateItemDes?.Invoke(items);
     public void UpdateItemButton() => OnUpdateItemButton?.Invoke();
@@ -77,6 +84,7 @@ public class ShopController : MonoBehaviour
     /// <summary>按天数重建货架。</summary>
     public void RefreshForDay(int day)
     {
+        if (day < 1) day = 1;
         stockedDay = day;
         todayStock.Clear();
 
