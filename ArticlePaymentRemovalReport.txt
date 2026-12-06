@@ -1,0 +1,59 @@
+小久模拟器：四渠道文章付费情报机制永久删除
+日期：2026-12-05
+
+正式需求
+新闻、论坛、邮件、私聊文章不再存在配置收费、购买、额外付费耗时、解锁正文或专用支付接口，也不作为后续扩展保留。不新增替代收费。
+文章原正文、发布、阅读、滚动、选择、真假鉴别和已读状态保留。入口行动时间消耗、高速网络、临时订阅会员、延迟邮件及加急、行情报告、商店和背包保留。
+事件单局去重、每日节点数量上限、子节点跨日恢复、市场概率修正：本次未修改 MarketEventController.cs / MarketEventController.State.cs，保留本地已有实现。正式事件定义、导入数据、B 的商店/背包/经济代码与美术未改。
+
+修改脚本
+Assets/Scripts/Information/InformationArticleView.cs
+Assets/Scripts/Information/InformationReaderView.cs
+Assets/Scripts/Information/InformationWindowController.cs
+Assets/Scripts/Information/InformationWindowController.Formal.cs
+Assets/Scripts/Information/InformationWindowController.State.cs
+Assets/Scripts/Information/EventPresentationCatalog.cs
+Assets/Scripts/AStage/AStageSaveCoordinator.cs
+Assets/Editor/Astage/EventPresentationCatalogTools.cs
+Assets/Scripts/Integration/IntegrationRegressionScenarios.cs
+Assets/Scripts/Integration/Tests/Editor/Stage2IntegrationTests.cs
+新增验证脚本：Assets/Editor/Astage/ArticleRemovalValidation.cs（及 Unity 生成的 .meta）
+
+删除脚本及接口
+InformationPaymentGateway.cs 及 .meta；IntegrationPaymentAdapter.cs 及 .meta。
+删除 BindPaymentHandler、BindOfferPaymentHandler、TryPayOffer、两类上的 TryPay、IsPaying、EventPresentationCatalog.Offer / Entry.GetOffer。
+删除 InformationPage 的 hasOffer / offerText / price / unlockedText / extraTimeCost / purchased；PageState.purchased；文章视图 tradePanel / tradeText / payButton 和相关校验。
+删除支付监听、扣款、重复购买判断、交易提示和正文拼接解锁内容。
+
+资源修改
+Assets/Scenes/CardTest_A_Final.unity
+Assets/Scenes/CardTest_AStage2.unity
+Assets/Scenes/CardTest_Stage2Integration.unity
+Assets/_Recovery/0.unity
+以上清理交易面板及其子对象、支付组件、组件列表和失效引用；同步清理旧场景避免删除脚本后产生 Missing Script。
+Assets/Scripts/Config/EventPresentationCatalog.asset：仅删除四渠道 Offer 配置，保留事件键、详情、图片、邮件延迟等。
+Prefab：无须修改。正式场景依赖的 ShopItem.prefab、BackpackItem.prefab、CardButton(具体的卡片).prefab、CardModule(具体UI汇总+脚本所在处).prefab 均已检查，没有文章交易控件。四渠道文章模板实际内嵌在场景中。
+
+待策划确认的原解锁内容（未公开，未并入正文）
+“据内部人士透露，近期可能公布新的合作计划。”
+该内容在 CardTest_A_Final、CardTest_AStage2、CardTest_Stage2Integration 和 _Recovery/0 的旧新闻文章配置中重复出现。这里只作为下线内容记录；是否属于正式可公开内容、公开范围及投放位置等待策划确认。EventPresentationCatalog 中没有非空解锁正文。
+
+存档兼容与通知 B 的事项
+1. AStageSaveCoordinator 新快照 version=2；接受 version=1 和 version=2，拒绝其他版本。
+2. 旧 JSON 的购买状态和付费配置由 JsonUtility 忽略，不恢复、不退款、不转为正文；原资金/时间不追溯修改。下一次保存不再写入这些字段。旧版本程序不能读取新版本快照。
+3. 正式场景目前没有挂载 AStageSaveCoordinator。本次不擅自接管 B 的存档接线；兼容接口通过运行期临时绑定的测试组件验证。B 接入时仍需统一验证自身经济数据及 A 快照，再恢复。
+4. B 应删除外部分支对上述专用支付接口与 IsPaying 的调用。邮件加急、信息减时、鉴别、行情报告接口保持。
+5. 测试发现旧场景内置文章没有 pageKey，现仅在运行时为缺失键生成稳定的 initial/channel/<渠道>/<序号>，保证选择和存档校验。
+6. 当前场景未绑定邮件下拉框；现即使无下拉框也会建立待收队列的默认选中目标，以保留背包调用加急能力。有下拉框时仍按原选择逻辑。
+7. 不恢复文章支付 UI，不把移除的文案直接公开。本次没有修改或替换 B 美术，也没有提交/推送。
+
+验证
+使用项目版本 Unity 6000.6.4f1 编译成功；Unity CLI recompile 返回 0 错误、0 警告。
+正式场景真实 Play Mode 最终结果：PlayMode=True，Checks=280，Errors=0。
+覆盖四渠道正常发布、打开、正文显示、滚动、选择、已读、真假鉴别及状态恢复、入口耗时、高速网络减免、邮件延迟和加急、v1/v2 存档及未知版本拒绝。
+四个场景与正式场景依赖 Prefab 检查无 Missing Script；四渠道模板及运行时副本无交易控件，最终测试未捕获空引用或其他运行时错误。
+全局业务脚本/场景/Prefab/配置中已无被删机制引用；关键词仅在验证脚本中作为禁止项与旧存档样本保留。
+未执行完整七日流程、商店/背包的全套经济回归；这些模块及事件机制代码此次未改。
+原始日志：Logs/ArticleRemoval/unity.log
+运行结果：Logs/ArticleRemoval/runtime-result.txt
+Prefab 依赖：Logs/ArticleRemoval/prefab-dependencies.txt

@@ -120,6 +120,7 @@ GameObject:
   - component: {fileID: 4514743361468618724}
   - component: {fileID: 1696032131279195836}
   - component: {fileID: 8368920364643712916}
+  - component: {fileID: 3863103118662332452}
   m_Layer: 5
   m_Name: BackpackItem
   m_TagString: Untagged
@@ -263,6 +264,20 @@ MonoBehaviour:
   pressScale: 0.955
   smooth: 16
   respectInteractable: 1
+--- !u!114 &3863103118662332452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4669374552712292377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7429ae4934f9f11458525b1c1930e1ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIEffectProfile
+  shape: 1
+  press: 1
 --- !u!1 &5374850717554932737
 GameObject:
   m_ObjectHideFlags: 0

@@ -27,15 +27,20 @@ namespace GH.Game.UI
             baseScale = transform.localScale;
         }
 
-        private bool Interactive => !respectInteractable || selectable == null || selectable.IsInteractable();
+        private bool hovered;
+        private bool Interactive => !UIEffectProfile.IsExcluded(this)
+            && (GetComponent<UIEffectProfile>() == null || (GetComponent<UIEffectProfile>().shape != UIEffectProfile.Shape.None && GetComponent<UIEffectProfile>().press))
+            && (!respectInteractable || selectable == null || selectable.IsInteractable());
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            hovered = true;
             if (Interactive) target = hoverScale;
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            hovered = false;
             target = 1f;
         }
 
@@ -46,17 +51,19 @@ namespace GH.Game.UI
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (Interactive) target = hoverScale;
+            target = Interactive && hovered ? hoverScale : 1f;
         }
 
         private void OnDisable()
         {
+            hovered = false;
             target = 1f;
             transform.localScale = baseScale;
         }
 
         private void LateUpdate()
         {
+            if (!Interactive) target = 1f;
             Vector3 want = baseScale * target;
             if ((transform.localScale - want).sqrMagnitude < 1e-8f) return;
             float k = 1f - Mathf.Exp(-smooth * Time.unscaledDeltaTime);

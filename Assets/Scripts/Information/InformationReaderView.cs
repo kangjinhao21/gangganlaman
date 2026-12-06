@@ -3,41 +3,33 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Ã¿Ò»Ò³µÄÅäÖÃÓë±¾´ÎÔËĞĞÖĞµÄ¶ÀÁ¢×´Ì¬¡£
+// æ¯ä¸€é¡µçš„é…ç½®ä¸æœ¬æ¬¡è¿è¡Œä¸­çš„ç‹¬ç«‹çŠ¶æ€ã€‚
 [Serializable]
 public class InformationPage
 {
-    // ´ÓÕâ¸öÓÎÏ·ÈÕ¿ªÊ¼£¬ÎÄÕÂ²Å»á³öÏÖÔÚ´°¿ÚÀï¡£
+    // ä»è¿™ä¸ªæ¸¸æˆæ—¥å¼€å§‹ï¼Œæ–‡ç« æ‰ä¼šå‡ºç°åœ¨çª—å£é‡Œã€‚
     [Min(1)] public int firstDay = 1;
-    public string eventId;  // ¿ÉÑ¡À´Ô´±àºÅ£»²»Í¨¹ıÔÄ¶Á´¥·¢ÊĞ³¡Ğ§¹û
+    public string pageKey;
+    [NonSerialized] public bool hasJudgment, judgedTrue;
+    public string eventId;  // å¯é€‰æ¥æºç¼–å·ï¼›ä¸é€šè¿‡é˜…è¯»è§¦å‘å¸‚åœºæ•ˆæœ
 
-    // ÏûÏ¢ÊÇ·ñÓµÓĞ¿É¼ø±ğµÄÊÂ¼şÀ´Ô´¡£
+    // æ¶ˆæ¯æ˜¯å¦æ‹¥æœ‰å¯é‰´åˆ«çš„äº‹ä»¶æ¥æºã€‚
     [NonSerialized] public bool hasTruthSource;
 
-    // À´Ô´ÊÂ¼şµÄÊµ¼ÊÕæ¼Ù¡£
+    // æ¥æºäº‹ä»¶çš„å®é™…çœŸå‡ã€‚
     [NonSerialized] public bool sourceIsTrue;
 
     [NonSerialized] public bool isRead;
     public string title;
     [TextArea(3, 12)] public string body;
-    // ÓĞ½»Ò×¿¨µÄÎÄÕÂ²ÅÓÃµ½¼Û¸ñ¡¢ËµÃ÷ºÍ½âËøÎÄ×Ö¡£
-    public bool hasOffer;
-    [TextArea(2, 5)] public string offerText;
-    [Min(1)] public int price = 20;
-    [TextArea(2, 8)] public string unlockedText;
-
-    // ÔËĞĞÆÚ¼ä¼Ç×¡¹ºÂò½á¹û£¬ÖØĞÂ´ò¿ªÎÄÕÂÊ±¼ÌĞøÊ¹ÓÃ¡£
-    [NonSerialized] public bool purchased;
-
-    // ĞÂ¿ªÒ»¾ÖÊ±Çå³ıÎÄÕÂµÄÔÄ¶ÁºÍ¹ºÂò¼ÇÂ¼¡£
+    // æ–°å¼€ä¸€å±€æ—¶æ¸…é™¤æ–‡ç« çš„é˜…è¯»è®°å½•ã€‚
     public void ResetRuntime()
     {
         isRead = false;
-        purchased = false;
     }
 }
 
-// Ã¿¸ö Overlay ±£´æ×Ô¼ºµÄÈë¿Ú¡¢¹ö¶¯ÇøºÍÄ£°å¡£
+// æ¯ä¸ª Overlay ä¿å­˜è‡ªå·±çš„å…¥å£ã€æ»šåŠ¨åŒºå’Œæ¨¡æ¿ã€‚
 public class InformationReaderView : MonoBehaviour
 {
     public string channelTitle;
@@ -45,9 +37,11 @@ public class InformationReaderView : MonoBehaviour
     public ScrollRect scrollRect;
     public InformationArticleView articleTemplate;
     public Button returnButton;
-    public InformationPage[] pages;
+    public InformationPage[] pages = Array.Empty<InformationPage>();
+    public TMP_Text statusText;
+    public TMP_Dropdown pendingMailDropdown;
 
-    // ´ò¿ªÇşµÀÇ°£¬¼ì²é´°¿ÚÒıÓÃºÍÎÄÕÂÅäÖÃÊÇ·ñÆëÈ«¡£
+    // æ‰“å¼€æ¸ é“å‰ï¼Œæ£€æŸ¥çª—å£å¼•ç”¨å’Œæ–‡ç« é…ç½®æ˜¯å¦é½å…¨ã€‚
     public bool IsConfigured()
     {
         if (!entryButton || !scrollRect || !scrollRect.content ||

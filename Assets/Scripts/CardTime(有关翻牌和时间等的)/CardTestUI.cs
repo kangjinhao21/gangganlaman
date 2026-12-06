@@ -2,65 +2,66 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// È·±£¸Ã¶ÔÏóÉÏ´æÔÚÊ±¼äºÍ·­ÅÆ¿ØÖÆÆ÷
+// ç¡®ä¿è¯¥å¯¹è±¡ä¸Šå­˜åœ¨æ—¶é—´å’Œç¿»ç‰Œæ§åˆ¶å™¨
 [RequireComponent(typeof(TimeController),
                   typeof(CardBoardController))]
-public class CardTestUI : MonoBehaviour
+public partial class CardTestUI : MonoBehaviour
 {
-    // ¶¥²¿Ê±¼äÏÔÊ¾
+    // é¡¶éƒ¨æ—¶é—´æ˜¾ç¤º
     [Header("Top Time Bar")]
 
-    // ÏÔÊ¾Ê£ÓàÊ±¼äµÄÎÄ×Ö
+    // æ˜¾ç¤ºå‰©ä½™æ—¶é—´çš„æ–‡å­—
     [SerializeField] private TMP_Text timeText;
 
-    // ÏÔÊ¾Ê±¼ä½ø¶ÈµÄ»¬¶¯Ìõ
+    // æ˜¾ç¤ºæ—¶é—´è¿›åº¦çš„æ»‘åŠ¨æ¡
     [SerializeField] private Slider timeSlider;
 
-    // ·­ÅÆ½á¹ûÓë×´Ì¬ÏÔÊ¾
+    // ç¿»ç‰Œç»“æœä¸çŠ¶æ€æ˜¾ç¤º
     [Header("Board Feedback")]
 
-    // ÏÔÊ¾×î½üÒ»´Î·­ÅÆµÄÕÇµø°Ù·Ö±È
+    // æ˜¾ç¤ºæœ€è¿‘ä¸€æ¬¡ç¿»ç‰Œçš„æ¶¨è·Œç™¾åˆ†æ¯”
     [SerializeField] private TMP_Text resultText;
 
-    // ½áÊøµ±Ìì°´Å¥
+    // ç»“æŸå½“å¤©æŒ‰é’®
     [SerializeField] private Button endDayButton;
 
-    // °ó¶¨×óÉÏ½Ç°´Å¥ÏÂµÄ Text (TMP)¡£
+    // ç»‘å®šå·¦ä¸Šè§’æŒ‰é’®ä¸‹çš„ Text (TMP)ã€‚
     [SerializeField] private TMP_Text dayButtonLabel;
 
-    // ÔÚ¼ìÊÓÆ÷°ó¶¨µ±Ç°³¡¾°Ô­ÓĞµÄ´ÎÈÕÈë¿Ú¡£
+    // åœ¨æ£€è§†å™¨ç»‘å®šå½“å‰åœºæ™¯åŸæœ‰çš„æ¬¡æ—¥å…¥å£ã€‚
     [SerializeField] private UnityEngine.Events.UnityEvent enterNextDay;
 
-    // Ê±¼ä¿ØÖÆÆ÷
+    // æ—¶é—´æ§åˆ¶å™¨
     private TimeController timeController;
 
-    // ·­ÅÆ¿ØÖÆÆ÷
+    // ç¿»ç‰Œæ§åˆ¶å™¨
     private CardBoardController cardBoard;
 
-    // ¼ÇÂ¼µ±ÌìÊÇ·ñÒÑ¾­½áÊø
+    // è®°å½•å½“å¤©æ˜¯å¦å·²ç»ç»“æŸ
     private bool dayEnded;
+    [SerializeField] private AInteractionGate interactionGate;
 
-    // ³õÊ¼»¯Ê±»ñÈ¡ÆäËû¿ØÖÆÆ÷
+    // åˆå§‹åŒ–æ—¶è·å–å…¶ä»–æ§åˆ¶å™¨
     private void Awake()
     {
         timeController = GetComponent<TimeController>();
         cardBoard = GetComponent<CardBoardController>();
     }
 
-    // ÆôÓÃ½Å±¾Ê±¶©ÔÄÏà¹ØÊÂ¼ş
+    // å¯ç”¨è„šæœ¬æ—¶è®¢é˜…ç›¸å…³äº‹ä»¶
     private void OnEnable()
     {
-        // ¼àÌıÊ±¼ä±ä»¯
+        // ç›‘å¬æ—¶é—´å˜åŒ–
         timeController.TimeChanged += HandleTimeChanged;
 
-        // ¼àÌı·­ÅÆ½á¹û
+        // ç›‘å¬ç¿»ç‰Œç»“æœ
         cardBoard.CardRevealed += HandleCardRevealed;
 
-        // ¼àÌı½áÊøµ±ÌìÊÂ¼ş
+        // ç›‘å¬ç»“æŸå½“å¤©äº‹ä»¶
         cardBoard.DayEndRequested += HandleDayEnded;
     }
 
-    // ½ûÓÃ½Å±¾Ê±È¡ÏûÊÂ¼ş¶©ÔÄ
+    // ç¦ç”¨è„šæœ¬æ—¶å–æ¶ˆäº‹ä»¶è®¢é˜…
     private void OnDisable()
     {
         timeController.TimeChanged -= HandleTimeChanged;
@@ -70,49 +71,49 @@ public class CardTestUI : MonoBehaviour
         cardBoard.DayEndRequested -= HandleDayEnded;
     }
 
-    // ÓÎÏ·¿ªÊ¼Ê±³õÊ¼»¯ UI
+    // æ¸¸æˆå¼€å§‹æ—¶åˆå§‹åŒ– UI
     private void Start()
     {
         RefreshForNewDay();
     }
 
-    // Ê±¼ä±ä»¯Ê±Ë¢ĞÂÏÔÊ¾
+    // æ—¶é—´å˜åŒ–æ—¶åˆ·æ–°æ˜¾ç¤º
     private void HandleTimeChanged(int remaining)
     {
         RefreshTime();
     }
 
-    // ·­ÅÆ³É¹¦ºóÏÔÊ¾ÕÇµø°Ù·Ö±È
+    // ç¿»ç‰ŒæˆåŠŸåæ˜¾ç¤ºæ¶¨è·Œç™¾åˆ†æ¯”
     private void HandleCardRevealed(float percent)
     {
-        // ÕıÊıÌí¼Ó + ºÅ£¬¸ºÊı×Ô´ø - ºÅ
+        // æ­£æ•°æ·»åŠ  + å·ï¼Œè´Ÿæ•°è‡ªå¸¦ - å·
         string sign = percent > 0 ? "+" : "";
 
         if (resultText != null)
-            resultText.text = $"±¾´ÎÕÇµø£º{sign}{percent:0.#}%";
+            resultText.text = $"æœ¬æ¬¡æ¶¨è·Œï¼š{sign}{percent:0.#}%";
     }
 
-    // µ±Ìì½áÊøÊ±¸üĞÂ UI ×´Ì¬
+    // å½“å¤©ç»“æŸæ—¶æ›´æ–° UI çŠ¶æ€
     private void HandleDayEnded()
     {
         dayEnded = true;
         if (dayButtonLabel != null)
-            dayButtonLabel.text = "½øÈë´ÎÈÕ";
+            dayButtonLabel.text = "è¿›å…¥æ¬¡æ—¥";
 
-        // Íæ¼Ò»¹ÒªÓÃÍ¬Ò»¸ö°´Å¥½øÈë´ÎÈÕ¡£
+        // ç©å®¶è¿˜è¦ç”¨åŒä¸€ä¸ªæŒ‰é’®è¿›å…¥æ¬¡æ—¥ã€‚
         if (endDayButton != null)
             endDayButton.interactable = true;
     }
 
-    // ¸ù¾İÊ±¼äÏµÍ³µÄÊı¾İË¢ĞÂ¶¥²¿ UI
+    // æ ¹æ®æ—¶é—´ç³»ç»Ÿçš„æ•°æ®åˆ·æ–°é¡¶éƒ¨ UI
     private void RefreshTime()
     {
-        // ¸üĞÂÊ£ÓàÊ±¼äÎÄ×Ö
+        // æ›´æ–°å‰©ä½™æ—¶é—´æ–‡å­—
         if (timeText != null)
-            timeText.text = $"Ê£ÓàÊ±¼ä£º{timeController.Remaining}/" +
+            timeText.text = $"å‰©ä½™æ—¶é—´ï¼š{timeController.Remaining}/" +
                 $"{timeController.DailyMax}";
 
-        // ¸üĞÂÊ±¼ä½ø¶ÈÌõ
+        // æ›´æ–°æ—¶é—´è¿›åº¦æ¡
         if (timeSlider != null)
         {
             timeSlider.minValue = 0;
@@ -121,56 +122,42 @@ public class CardTestUI : MonoBehaviour
         }
     }
 
-    // ½øÈëĞÂµÄÒ»ÌìÊ±»Ö¸´ UI ÏÔÊ¾
+    // è¿›å…¥æ–°çš„ä¸€å¤©æ—¶æ¢å¤ UI æ˜¾ç¤º
     public void RefreshForNewDay()
     {
-        // »Ö¸´µ±Ìì×´Ì¬
+        // æ¢å¤å½“å¤©çŠ¶æ€
         dayEnded = false;
 
-        // Ë¢ĞÂÊ±¼äÏÔÊ¾
+        // åˆ·æ–°æ—¶é—´æ˜¾ç¤º
         RefreshTime();
 
-        // Çå³ıÉÏÒ»ÌìµÄ·­ÅÆ½á¹û
+        // æ¸…é™¤ä¸Šä¸€å¤©çš„ç¿»ç‰Œç»“æœ
         if (resultText != null)
-            resultText.text = "±¾´ÎÕÇµø£ºÎŞ";
+            resultText.text = "æœ¬æ¬¡æ¶¨è·Œï¼šæ— ";
 
-        // ¿ª¾Ö»ò½øÈë´ÎÈÕÊ±£¬»Ö¸´Ê×Ò³°´Å¥ÎÄ×Ö¡£
+        // å¼€å±€æˆ–è¿›å…¥æ¬¡æ—¥æ—¶ï¼Œæ¢å¤é¦–é¡µæŒ‰é’®æ–‡å­—ã€‚
         if (dayButtonLabel != null)
-            dayButtonLabel.text = "½áÊøµ±Ìì";
+            dayButtonLabel.text = "ç»“æŸå½“å¤©";
 
-        // ÖØĞÂÆôÓÃ½áÊøµ±Ìì°´Å¥
+        // é‡æ–°å¯ç”¨ç»“æŸå½“å¤©æŒ‰é’®
         if (endDayButton != null)
             endDayButton.interactable = true;
     }
 
-    // ½ö¹© CardTest ¶ÀÁ¢²âÊÔÊ¹ÓÃ
-    // ÕıÊ½Ö÷³¡¾°ÓÉ GameBridge ¸ºÔğ½øÈë´ÎÈÕ
+    // æ­£å¼ä¸»åœºæ™¯ç”± GameBridge è´Ÿè´£è¿›å…¥æ¬¡æ—¥
 
     public void OnDayButtonClicked()
     {
+        if (!interactionGate || !interactionGate.CanEnter) return;
         if (dayEnded)
         {
             enterNextDay.Invoke();
-            return; // ´ÎÈÕÒÑÆô¶¯£¬±¾´Îµã»÷µ½´Ë½áÊø¡£
+            return; // æ¬¡æ—¥å·²å¯åŠ¨ï¼Œæœ¬æ¬¡ç‚¹å‡»åˆ°æ­¤ç»“æŸã€‚
         }
 
-        // ÏÈÇå¿ÕÓàÊ±£¬ÔÙÍ¨¹ıÒÑÓĞÈë¿ÚËøÅÆ²¢ÇëÇóÒ»´ÎÈÕÖÕ¡£
+        // å…ˆæ¸…ç©ºä½™æ—¶ï¼Œå†é€šè¿‡å·²æœ‰å…¥å£é”ç‰Œå¹¶è¯·æ±‚ä¸€æ¬¡æ—¥ç»ˆã€‚
         timeController.ClearRemainingForDayEnd();
         cardBoard.RequestEndDay();
     }
 
-    public void TestNextDay()
-    {
-        // Ö»ÓĞµ±Ìì½áÊøºó²ÅÄÜ½øÈë´ÎÈÕ
-        if (!dayEnded) return;
-
-        // ÖØÖÃµ±ÌìÊ±¼ä
-        timeController.ResetDay(timeController.DailyMax);
-
-        // ÖØĞÂÉú³É¿¨ÅÆ
-        cardBoard.ResetBoard();
-
-        // »Ö¸´½çÃæÏÔÊ¾
-        RefreshForNewDay();
-    }
 }

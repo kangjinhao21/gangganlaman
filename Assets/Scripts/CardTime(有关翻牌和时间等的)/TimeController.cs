@@ -1,10 +1,12 @@
 using System;
 using UnityEngine;
 
-public class TimeController : MonoBehaviour
+public partial class TimeController : MonoBehaviour
 {
-    [Header("Test Settings")]
-    [SerializeField] private int startingDayTime = 6;
+    [Header("每日行动时间")]
+    [SerializeField] private int startingDayTime = 10;
+
+    [SerializeField] private AInteractionGate interactionGate;
 
     // 保留 B 的单例接口。
     public static TimeController Instance { get; set; }
@@ -44,7 +46,7 @@ public class TimeController : MonoBehaviour
     // 尝试消耗指定数量的行动时间。
     public bool TrySpend(int cost)
     {
-        if (cost <= 0 || Remaining < cost)
+        if (!isActiveAndEnabled || !interactionGate || !interactionGate.CanAct || cost <= 0 || Remaining < cost)
             return false;
 
         Remaining -= cost;
@@ -60,7 +62,7 @@ public class TimeController : MonoBehaviour
     {
         var board = GetComponent<CardBoardController>();
 
-        if (!isActiveAndEnabled || !board ||
+        if (!isActiveAndEnabled || !interactionGate || !interactionGate.CanAct || !board ||
             board.IsDayEnded || Remaining <= 0)
             return false;
 
@@ -80,12 +82,8 @@ public class TimeController : MonoBehaviour
     // 保留 B 的通用补时接口。
     public void GainTime(int amount)
     {
-        if (amount <= 0) return;
-
-        Remaining = Mathf.Min(
-            DailyMax, Remaining + amount);
-
-        TimeChanged?.Invoke(Remaining);
+        // 旧 B 调用暂时兼容；正式背包必须改用 bool 返回的 TryUseCoffee。
+        if (amount == 1) TryUseCoffee();
     }
 
     // 主动结束当天，清空剩余时间。
@@ -109,16 +107,4 @@ public class TimeController : MonoBehaviour
         TimeChanged?.Invoke(Remaining);
     }
 
-    // 咖啡独立测试入口。
-    [ContextMenu("测试：使用速溶咖啡")]
-    private void DebugUseCoffee()
-    {
-        if (!Application.isPlaying) return;
-
-        bool success = TryUseCoffee();
-
-        Debug.Log(success
-            ? $"咖啡使用成功，剩余时间：{Remaining}"
-            : "咖啡使用失败");
-    }
 }

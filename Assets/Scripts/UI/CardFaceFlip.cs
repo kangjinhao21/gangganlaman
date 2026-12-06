@@ -31,10 +31,10 @@ namespace GH.Game.UI
         private bool revealed;
         private bool animating;
 
-        /// <summary>è¿™å¼ ç‰Œæ˜¯å¦å·²ç»è¢«ç¿»å¼€ï¼ˆä¾›å‘ç‰ŒåŠ¨ç”»ç­‰è¡¨ç°å±‚åˆ¤æ–­ï¼Œä¸åšä¸šåŠ¡ç”¨é€”ï¼‰ã€‚</summary>
+        /// <summary>ÕâÕÅÅÆÊÇ·ñÒÑ¾­±»·­¿ª£¨¹©·¢ÅÆ¶¯»­µÈ±íÏÖ²ãÅĞ¶Ï£¬²»×öÒµÎñÓÃÍ¾£©¡£</summary>
         public bool IsRevealed => revealed;
 
-        /// <summary>ç¿»è½¬åŠ¨ç”»æ˜¯å¦æ­£åœ¨æ’­ï¼ˆæ‚¬åœç¼©æ”¾è¦é¿è®©ï¼Œåˆ«å’Œå®ƒæŠ¢ localScaleï¼‰ã€‚</summary>
+        /// <summary>·­×ª¶¯»­ÊÇ·ñÕıÔÚ²¥£¨ĞüÍ£Ëõ·ÅÒª±ÜÈÃ£¬±ğºÍËüÇÀ localScale£©¡£</summary>
         public bool IsAnimating => animating;
 
         private void Awake()
@@ -45,7 +45,7 @@ namespace GH.Game.UI
 
             if (label != null)
             {
-                // æ•°å€¼å§‹ç»ˆå•è¡Œæ˜¾ç¤ºï¼Œæ”¾ä¸ä¸‹æ—¶è‡ªåŠ¨ç¼©å°å­—å·
+                // ÊıÖµÊ¼ÖÕµ¥ĞĞÏÔÊ¾£¬·Å²»ÏÂÊ±×Ô¶¯ËõĞ¡×ÖºÅ
                 label.enableAutoSizing = true;
                 label.fontSizeMin = 8f;
                 label.fontSizeMax = 34f;
@@ -55,17 +55,31 @@ namespace GH.Game.UI
             }
 
             ApplyFace(false);
-            GetComponent<Button>().onClick.AddListener(Reveal);
         }
 
         private void Update()
         {
-            // ç‰ŒèƒŒä¸æ˜¾ç¤ºä»»ä½•æ–‡å­—ï¼šå ä½ç¬¦ "?" ç”± CardBoardController åœ¨å»ºç‰Œæ—¶å†™å…¥ï¼Œ
-            // è¿™é‡Œæ¯å¸§æ¸…ä¸€æ¬¡ï¼Œç›´åˆ°è¿™å¼ ç‰Œè¢«ç¿»å¼€ä¸ºæ­¢ï¼ˆåªåœ¨æœ‰æ–‡å­—æ—¶æ‰æ“ä½œï¼Œå¼€é”€å¯å¿½ç•¥ï¼‰ã€‚
+            // ÅÆ±³²»ÏÔÊ¾ÈÎºÎÎÄ×Ö£ºÕ¼Î»·û "?" ÓÉ CardBoardController ÔÚ½¨ÅÆÊ±Ğ´Èë£¬
+            // ÕâÀïÃ¿Ö¡ÇåÒ»´Î£¬Ö±µ½ÕâÕÅÅÆ±»·­¿ªÎªÖ¹£¨Ö»ÔÚÓĞÎÄ×ÖÊ±²Å²Ù×÷£¬¿ªÏú¿ÉºöÂÔ£©¡£
             if (!revealed && label != null && label.text.Length > 0)
             {
                 label.text = string.Empty;
             }
+        }
+
+        // Ö»ÓĞ·­ÅÆÒµÎñ³É¹¦£¬ÅÆ×À²Åµ÷ÓÃÕâ¸ö·½·¨¡£
+        public void RevealAfterCommit()
+        {
+            Reveal();
+        }
+
+        // ¶ÁµµÖ»»Ö¸´Õı·´Ãæ£¬²»´¥·¢ÊÕÒæ»òÔÙ´Î¿ÛÊ±¡£
+        public void RestoreFace(bool value)
+        {
+            StopAllCoroutines();
+            revealed = value;
+            animating = false;
+            ApplyFace(value);
         }
 
         private void Reveal()
@@ -83,7 +97,7 @@ namespace GH.Game.UI
             float baseX = Mathf.Approximately(startScale.x, 0f) ? 1f : Mathf.Abs(startScale.x);
             float sign = startScale.x < 0f ? -1f : 1f;
 
-            // ç¬¬ä¸€åŠï¼šä»æ­£é¢æœå‰è½¬åˆ°ä¾§ç«‹ï¼ˆx ç¼©åˆ° 0ï¼‰
+            // µÚÒ»°ë£º´ÓÕıÃæ³¯Ç°×ªµ½²àÁ¢£¨x Ëõµ½ 0£©
             float t = 0f;
             while (t < halfDuration)
             {
@@ -97,10 +111,10 @@ namespace GH.Game.UI
             }
             rt.localScale = new Vector3(0f, startScale.y * popScale, startScale.z);
 
-            // ä¾§ç«‹æ—¶æ¢é¢ï¼Œå¹¶è®©æ•°å€¼å°±ä½
+            // ²àÁ¢Ê±»»Ãæ£¬²¢ÈÃÊıÖµ¾ÍÎ»
             ApplyFace(true);
 
-            // ç¬¬äºŒåŠï¼šä»ä¾§ç«‹è½¬å›æ­£å¯¹é•œå¤´
+            // µÚ¶ş°ë£º´Ó²àÁ¢×ª»ØÕı¶Ô¾µÍ·
             t = 0f;
             while (t < halfDuration)
             {

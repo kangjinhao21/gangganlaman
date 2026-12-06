@@ -151,6 +151,7 @@ GameObject:
   - component: {fileID: 2784501363834782559}
   - component: {fileID: 8676986715774831925}
   - component: {fileID: 2350738025220262554}
+  - component: {fileID: 1137930450850850403}
   m_Layer: 5
   m_Name: ShopItem
   m_TagString: Untagged
@@ -293,6 +294,20 @@ MonoBehaviour:
   pressScale: 0.955
   smooth: 16
   respectInteractable: 1
+--- !u!114 &1137930450850850403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2791749633640308452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7429ae4934f9f11458525b1c1930e1ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIEffectProfile
+  shape: 1
+  press: 1
 --- !u!1 &7159026001008801517
 GameObject:
   m_ObjectHideFlags: 0

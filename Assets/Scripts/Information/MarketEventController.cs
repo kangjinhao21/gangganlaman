@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 
 // 负责抽取事件、推进节点，并计算下一次翻牌的涨跌。
-public class MarketEventController : MonoBehaviour
+public partial class MarketEventController : MonoBehaviour
 {
     [SerializeField] private TimeController clock;
     [SerializeField] private InformationWindowController readers;
@@ -19,7 +19,7 @@ public class MarketEventController : MonoBehaviour
     [Min(0)] public int morningCount = 1, maxInserts = 1;
     [Min(1)] public int maxActive = 2, maxNewPerDay = 2;
     [Range(0, 100)] public float insertChance = 15, baseUpChance = 50;
-    public Vector2 upRange = new Vector2(8, 14);
+    public Vector2 upRange = new Vector2(10, 16);
     public Vector2 downRange = new Vector2(8, 14);
 
     // 记录进行中的事件、当前节点及剩余格数。
@@ -28,12 +28,21 @@ public class MarketEventController : MonoBehaviour
         public MarketEventDefinition data;
         public MarketEventDefinition.Node node;
         public int left;
+        public int runId;
     }
     private readonly List<Live> live = new List<Live>();
+
+    // 记录本局已经触发过的事件
+    private readonly HashSet<string> triggeredEvents =
+        new HashSet<string>();
+
     // 保存玩家当前查看的活动事件。
     private Live selectedEvent;
     private int day = 1, created, inserted;
     private bool bound;
+    [SerializeField] private EventPresentationCatalog presentationCatalog;
+    private int runSerial;
+    public event System.Action DisplayChanged;
 
     private void Awake()
     {
@@ -46,6 +55,7 @@ public class MarketEventController : MonoBehaviour
     // 监听实际扣时和换日，两者分别驱动节点和晨间抽取。
     private void OnEnable()
     {
+        if (!clock || !readers || !bulletin) return;
         clock.TimeSpent += Advance;
         clock.DayStarted += NextMorning;
 
@@ -81,11 +91,16 @@ public class MarketEventController : MonoBehaviour
     private void NextMorning()
     {
         day++;
+        readers.BeginDayFromMarket(day);
 
         live.RemoveAll(x => !x.data.crossesDays);
 
         created = inserted = 0;
 
+        // 优先推进昨天等待中的长事件。
+        ResumePendingNodes();
+
+        // 还有额度时，再抽取晨间新事件。
         DrawMorning();
 
         RefreshBulletin();
@@ -101,32 +116,62 @@ public class MarketEventController : MonoBehaviour
     public void AfterSuccessfulFlip()
     {
         if (inserted >= maxInserts || !Chance(insertChance)) return;
-        if (Draw(insertPool)) inserted++;
+
+        if (Draw(insertPool))
+        {
+            inserted++;
+            Debug.Log($"[事件插入] 第{day}天 今日插入={inserted}/{maxInserts}");
+        }
     }
     private static bool Chance(float pct)
     {
         return pct >= 100 || (pct > 0 && Random.value * 100 < pct);
     }
-    // 从有根节点且当前未运行的候选事件中抽取一个。
+    // 从有根节点、本局未触发且当前未运行的候选事件中抽取一个。
     private bool Draw(MarketEventDefinition[] pool)
     {
         if (pool == null || live.Count >= maxActive ||
             created >= maxNewPerDay) return false;
+
         var options = new List<MarketEventDefinition>();
+
         foreach (var data in pool)
         {
             if (!data || data.nodes == null || options.Contains(data)) continue;
+
+            // 排除当前正在运行的事件
             if (live.Exists(x => x.data == data)) continue;
+
+            // 排除本局已经触发过的事件
+            if (triggeredEvents.Contains(data.eventId)) continue;
+
             if (System.Array.Exists(data.nodes, n => n != null && n.parentId == 0))
                 options.Add(data);
         }
+
         if (options.Count == 0) return false;
+
         var chosen = options[Random.Range(0, options.Count)];
-        var run = new Live { data = chosen };
+
+        var run = new Live { data = chosen, runId = ++runSerial };
+
         live.Add(run);
+
+        // 记录本次触发的事件
+        triggeredEvents.Add(chosen.eventId);
+
         created++;
+
+        Debug.Log(
+    $"[事件抽取] 第{day}天 " +
+    $"来源={(pool == morningPool ? "晨间" : "插入")} " +
+    $"事件={chosen.eventId} " +
+    $"今日新增={created}/{maxNewPerDay}"
+);
+
         Enter(run, PickChild(chosen, 0));
         RefreshBulletin();
+
         return true;
     }
     // 只在同一父节点的直接子节点中随机选一个。
@@ -144,92 +189,153 @@ public class MarketEventController : MonoBehaviour
         run.node = node;
         run.left = Mathf.Max(1, node.duration);
 
-        string id = run.data.eventId + "/" + node.id;
-
-        // 发布消息时同时保存来源事件真假。
+        // 为实际触发的事件节点生成唯一消息标识，避免重复发布。
+        string id = run.data.eventId + "/run/" + run.runId + "/node/" + node.id;
         readers.Publish(day, id, node.headline,
             new[] { node.news, node.chat, node.mail, node.dm },
-            run.data.isTrueEvent);
-
-        Debug.Log($"Event {id} day={day} slots={run.left}");
+            run.data.isTrueEvent,
+            presentationCatalog ? presentationCatalog.Find(run.data.eventId, node.id) : null);
     }
+
     // 根据当前活动事件刷新面板。
     private void RefreshBulletin()
     {
-        int count = live.Count;
-
-        // 当前查看的事件已经结束时，自动选择其他事件。
         if (!live.Contains(selectedEvent))
-            selectedEvent = count > 0 ? live[0] : null;
-
-        int index = live.IndexOf(selectedEvent);
-
-        // 显示当前事件节点的标题及正文。
-        if (bulletin)
-        {
-            var node = selectedEvent?.node;
-
-            bulletin.text = node == null ? "暂无事件" :
-                (string.IsNullOrWhiteSpace(node.bulletinBody)
-                    ? node.headline
-                    : node.headline + "\n" + node.bulletinBody);
-        }
-
-        // 更新事件页码。
-        if (eventPageText)
-            eventPageText.text = $"{index + 1}/{count}";
-
-        // 只有多个事件同时存在时才允许切换。
-        if (eventPanelButton)
-            eventPanelButton.interactable = count > 1;
+            selectedEvent = live.Count > 0 ? live[0] : null;
+        var node = selectedEvent?.node;
+        var extra = node == null || !presentationCatalog ? null :
+            presentationCatalog.Find(selectedEvent.data.eventId, node.id);
+        // 外层只显示概括，不再塞入全部正文。
+        if (bulletin) bulletin.text = node == null ? "暂无事件" :
+            string.IsNullOrWhiteSpace(extra?.shortSummary) ? node.headline :
+            node.headline + "\n" + extra.shortSummary;
+        if (eventPageText) eventPageText.text = live.Count == 0 ? "" :
+            $"{live.Count} 个活动事件 · 点击查看详情";
+        if (eventPanelButton) eventPanelButton.interactable = live.Count > 0;
+        DisplayChanged?.Invoke();
     }
-
-    // 点击整个事件面板，切换至下一事件。
-    public void NextEvent()
+    public int EventCount => live.Count;
+    public int SelectedIndex => live.IndexOf(selectedEvent);
+    // 只供详情页的上一页/下一页使用，不触发任何玩法动作。
+    public void MoveSelected(int direction)
     {
         if (!isActiveAndEnabled || live.Count < 2) return;
-
-        int index = live.IndexOf(selectedEvent);
-
-        selectedEvent = live[(index + 1) % live.Count];
-
+        int index = Mathf.Max(0, SelectedIndex);
+        selectedEvent = live[(index + direction + live.Count) % live.Count];
         RefreshBulletin();
+    }
+    public void NextEvent() { MoveSelected(1); } // 保留旧 API，但移除外层按钮绑定。
+    public bool TryGetDetail(out string title, out string body, out Sprite picture)
+    {
+        title = body = ""; picture = null;
+        if (selectedEvent?.node == null) return false;
+        var node = selectedEvent.node;
+        var extra = presentationCatalog ?
+            presentationCatalog.Find(selectedEvent.data.eventId, node.id) : null;
+        title = node.headline;
+        body = !string.IsNullOrWhiteSpace(extra?.detailBody) ? extra.detailBody : node.bulletinBody;
+        picture = extra?.image;
+        return true;
     }
     // 根据实际消耗的行动格数推进事件。
     private void Advance(int cost)
     {
         for (int tick = 0; tick < cost; tick++)
         {
+            // 保留原有邮件推进逻辑。
+            readers.AdvanceWaitingMail(1);
+
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 Live run = live[i];
 
-                if (--run.left > 0) continue;
+                if (run.left > 0)
+                    run.left--;
+
+                if (run.left > 0)
+                    continue;
+
+                // 检查当前节点是否存在后续节点。
+                bool hasNext = System.Array.Exists(
+                    run.data.nodes,
+                    n => n != null && n.parentId == run.node.id
+                );
+
+                // 没有后续节点，正常结束事件。
+                if (!hasNext)
+                {
+                    live.RemoveAt(i);
+                    continue;
+                }
+
+                // 达到每日上限，等待次日继续。
+                if (created >= maxNewPerDay)
+                    continue;
 
                 var next = PickChild(run.data, run.node.id);
 
-                if (next == null)
-                    live.RemoveAt(i);
-                else
-                    Enter(run, next);
+                created++;
+                Enter(run, next);
+
+                Debug.Log(
+                    $"[子事件触发] 第{day}天 " +
+                    $"事件={run.data.eventId} " +
+                    $"节点={next.id} " +
+                    $"今日新增={created}/{maxNewPerDay}"
+                );
             }
         }
 
-        // 所有事件推进完成后，统一刷新面板。
         RefreshBulletin();
     }
+
+    // 换日后优先恢复等待中的子节点。
+    private void ResumePendingNodes()
+    {
+        for (int i = live.Count - 1; i >= 0; i--)
+        {
+            if (created >= maxNewPerDay)
+                break;
+
+            Live run = live[i];
+
+            if (run.left > 0)
+                continue;
+
+            var next = PickChild(run.data, run.node.id);
+
+            if (next == null)
+            {
+                live.RemoveAt(i);
+                continue;
+            }
+
+            created++;
+            Enter(run, next);
+
+            Debug.Log(
+                $"[跨日子事件] 第{day}天 " +
+                $"事件={run.data.eventId} " +
+                $"节点={next.id} " +
+                $"今日新增={created}/{maxNewPerDay}"
+            );
+        }
+    }
+
     // 只叠加真实事件的修正，然后抽取涨跌方向和幅度。
     public float RollPercent()
     {
         float chance = baseUpChance, up = 0f, down = 0f;
         foreach (var run in live)
         {
+            // 等待后续节点期间，旧节点不再影响市场。
+            if (run.left <= 0) continue;
             if (!run.data.isTrueEvent) continue;
             chance += run.node.upChancePoints;
             up += run.node.upMagnitudePoints;
             down += run.node.downMagnitudePoints;
         }
-        bool rising = Chance(Mathf.Clamp(chance, 0, 100));
+        bool rising = Chance(Mathf.Clamp(chance, 20, 80));
         Vector2 range = rising ? upRange : downRange;
         float shift = rising ? up : down;
         float magnitude = Random.Range(Mathf.Min(range.x, range.y),

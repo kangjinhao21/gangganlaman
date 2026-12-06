@@ -35,10 +35,10 @@ namespace Kurumi.Integration.Tests
         [UnityTest] public IEnumerator T03_ActiveLimit() => Scenario("active-limit", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T03_NewEventLimit() => Scenario("new-limit", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T03_PersistentBulletinSelection() => Scenario("bulletins", "CardTest_Stage2Integration");
-        [UnityTest] public IEnumerator T04_CrossDayEventAndReadPurchaseState() => Scenario("cross-day", "CardTest_Stage2Integration");
+        [UnityTest] public IEnumerator T04_CrossDayEventAndReadState() => Scenario("cross-day", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T04_EndingsAndClockCounts() => Scenario("endings", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T05_TradingAndAssetUI() => Scenario("trading", "CardTest_Stage2Integration");
-        [UnityTest] public IEnumerator T05_ReadersPaymentsScrollAndMask() => Scenario("readers", "CardTest_Stage2Integration");
+        [UnityTest] public IEnumerator T05_ReadersScrollAndMask() => Scenario("readers", "CardTest_Stage2Integration");
         [UnityTest] public IEnumerator T05_OriginalCardTest() => Scenario("original-card", "CardTest");
         [UnityTest] public IEnumerator T05_OriginalAStage2() => Scenario("original-a2", "CardTest_AStage2");
         [UnityTest] public IEnumerator T05_OriginalPrice() => Scenario("original-price", "Price");

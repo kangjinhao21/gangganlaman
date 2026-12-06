@@ -1,0 +1,71 @@
+全局 UI 悬停特效修复报告
+日期：2026-12-05
+场景：Assets/Scenes/CardTest_A_Final.unity
+状态：已修改并实际进入 Unity Play Mode 验证；已退出 Play Mode；未提交、未推送。
+
+根因
+1. HoverOutlineInstaller 每 0.5 秒扫描所有 Button，并无差别添加 HoverOutline/UIPressEffect。TMP_Dropdown.CreateBlocker 在根 Canvas 下创建全屏透明 Image + Button，因此也被自动绑定。原 done 集合只按实例记录，既不能表达控件语义，也不能解决动态创建和销毁问题。
+2. HoverOutline 把 Outline.useGraphicAlpha 设为 false。透明 Image 的矩形网格参与 Outline 后忽略顶点透明度，四份偏移网格形成黄色实心覆盖。透明关闭点击区和全屏遮罩是同一机制问题在不同尺寸上的表现。
+3. 旧代码忽略圆环组件，只检查同物体 IgnoreUIEffects；目标查找可回退到任意子 Graphic，且复用并改写现有 Outline。旧 IgnoreUIEffects 只是在圆形关闭按钮局部绕过全局安装器。
+
+修改机制
+- 新增 UIEffectProfile：None / Rectangle / Circle 显式配置，默认 None；OnEnable 安装效果，预制体克隆继承配置。
+- HoverOutlineInstaller 保留空兼容组件以维持场景引用，彻底移除 Button 扫描和 done 缓存。
+- TMP/UGUI Dropdown 及其后代按组件结构排除；IgnoreUIEffects 对整棵子树生效。
+- TMP 生成的全屏拦截 Button 无显式配置，因此不会安装描边或按压。机制不依赖 Blocker 对象名称。
+- 矩形 Outline 始终 useGraphicAlpha=true；透明目标不生成描边；圆环控件排除矩形描边；不再任意选择子 Graphic；独立拥有 Outline，不修改美术装饰 Outline。
+- 修正停用时选中状态残留、目标变更时旧描边清理、不可交互时显示、鼠标移出后松开仍缩放的问题。
+- 圆形关闭按钮沿用原圆环尺寸、位置、颜色和透明度配置，移除旧的局部 IgnoreUIEffects，使用 Circle 配置并保留按压效果。
+- 遮罩颜色、raycastTarget、点击监听器均不修改。
+
+代码文件
+Assets/Scripts/UI/UIEffectProfile.cs（新增及 meta）
+Assets/Scripts/UI/HoverOutlineInstaller.cs
+Assets/Scripts/UI/HoverOutline.cs
+Assets/Scripts/UI/CloseButtonHoverRing.cs
+Assets/Scripts/UI/Motion/UIPressEffect.cs
+Assets/Editor/UIEffectMigration.cs（新增及 meta，一次性已有资产配置迁移工具）
+
+配置文件
+Assets/Prefabs/BackpackItem.prefab
+Assets/Prefabs/ShopItem.prefab
+Assets/Prefabs/CardButton(具体的卡片).prefab
+Assets/Prefabs/CardModule(具体UI汇总+脚本所在处).prefab
+Assets/Scenes/CardTest.unity
+Assets/Scenes/CardTest_A_Final.unity
+Assets/Scenes/CardTest_AStage2.unity
+Assets/Scenes/CardTest_Stage2Integration.unity
+Assets/Scenes/MainMenu.unity
+Assets/Scenes/Price.unity
+共新增 137 个显式配置（包含模板和场景控件）。未编辑恢复场景和空场景。未修改 UI 布局、美术素材、邮件或其他游戏逻辑代码。工作区原本已有大量修改，未撤销这些修改。
+
+动态 UI 排查
+CardBoardController：卡牌通过已配置的 CardButton 模板克隆；仍由 UICardDeal/CardFaceFlip 管理缩放，不叠加 UIPressEffect。
+BackpackPanel / ShopPanel：动态条目从已配置预制体克隆。
+InformationWindowController：文章模板中的已有按钮随场景配置继承。
+CloseButtonHoverRing：生成的圆环 Image.raycastTarget=false。
+UIFxBurst：生成粒子 Image，不是自动特效目标。
+TMP 下拉列表、选项、根 Canvas 拦截层：没有自动安装来源；列表内部显式悬停也被结构规则拒绝。
+未来动态创建的未标记控件默认无效果；需要视觉效果时必须显式配置 UIEffectProfile 或明确挂载单项效果。
+
+实际运行结果
+- Unity 编译：0 error、0 warning。
+- 普通按钮：黄色描边 RGB=(1,0.78,0.2)，useGraphicAlpha=true；按压约 0.955，松开移出恢复约 1.0。键盘选中描边按原设计保留。
+- 圆形关闭按钮：圆环可见，矩形 Outline 数量=0；点击区 Alpha=0，圆环不拦截射线；按压 0.955056667；移出后圆环关闭；点击后面板关闭。
+- 邮件按钮实际打开界面；PendingMailDropdown 展开并跨越旧扫描间隔；下拉子树 HoverOutline 数量=0。
+- 遮罩悬停：Alpha=0、raycastTarget=true、无 HoverOutline/Outline/UIPressEffect；截图无全屏黄色覆盖。
+- 通过 EventSystem pointerClick 点击实际 Toggle，值由 0 切换至 2；下一帧列表正常关闭。
+- 重新展开后对屏幕列表外位置 (10,10) RaycastAll，首命中透明遮罩，发送 pointerClick 后下拉关闭。
+- 任意名称的未标记动态 Button 跨扫描周期后仍无三类效果组件。
+- 最终代码回归脚本 12 项全部通过：透明显式 hover、矩形透明度、移出、停用清选中、不可交互、None、Dropdown 子树、Ignore 子树、三个动态预制体和卡牌缩放所有权。
+- 最后一次运行检查无新增 Console error。历史缓冲中有既有 AInteractionGate 销毁引用异常及开发途中已修正的编译错误，不计作当前运行结果。
+- 验证方式：真实 Play Mode 中通过 Unity CLI 和 EventSystem 注入指针事件、射线测试及 Game View 截图；不是手动操作鼠标。
+
+复测
+在 CardTest_A_Final 进入 Play Mode 后执行：
+unity command script eval --file UIEffectValidation/Regression.cs --json
+测试脚本只创建临时测试对象，finally 中销毁，不保存场景。
+截图：UIEffectValidation/ui-dropdown-outside.png、UIEffectValidation/ui-circle-hover.png。
+
+清理记录
+自动审批拒绝了从 HEAD 重建资产的清理提议（可能丢失未提交修改），提议未执行。随后仅针对已核实的两个预制体序列化噪声字段做定点修正，没有重置文件。Unity YAML 新组件的空 m_Name 字段会被 git diff --check 报为尾随空格；不影响编译或运行。

@@ -2,83 +2,55 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ËÄ¸ö¶ÀÁ¢´°¿Ú¹²ÓÃÒ»¸ö¿ØÖÆÆ÷£¬Ã¿´Î´ò¿ªÉú³ÉÁ¬ĞøÎÄÕÂÁĞ±í¡£
-public class InformationWindowController : MonoBehaviour
+// å››ä¸ªç‹¬ç«‹çª—å£å…±ç”¨ä¸€ä¸ªæ§åˆ¶å™¨ï¼Œæ¯æ¬¡æ‰“å¼€ç”Ÿæˆè¿ç»­æ–‡ç« åˆ—è¡¨ã€‚
+public partial class InformationWindowController : MonoBehaviour
 {
     [Header("Shared")]
     [SerializeField] private TimeController timeController;
     [SerializeField] private CardBoardController cardBoard;
     [SerializeField] private CanvasGroup desktopGroup;
-    [SerializeField] private InformationPaymentGateway paymentGateway;
     [Header("Channels")]
     [SerializeField] private InformationReaderView news, chat, mail, dm;
 
+    [SerializeField] private AInteractionGate interactionGate;
+    [SerializeField] private MarketEventController market;
     private InformationReaderView[] views;
     private InformationReaderView active;
     private int day = 1;
     private bool dayEnded, ready, bound;
 
-    // ±¾ÈÕÊ£ÓàÃâ·ÑÔÄ¶Á´ÎÊı¡£
+    // æœ¬æ—¥å‰©ä½™å…è´¹é˜…è¯»æ¬¡æ•°ã€‚
     private int freeReadsLeft;
 
-    // ±¾ÈÕÀÛ¼Æ¼õÃâ¸ñÊı¡£
+    // æœ¬æ—¥ç´¯è®¡å‡å…æ ¼æ•°ã€‚
     private int waivedToday;
 
-    // ½ñÈÕÊÇ·ñÒÑ¾­¼¤»î¸ßËÙÍøÂç¡£
+    // ä»Šæ—¥æ˜¯å¦å·²ç»æ¿€æ´»é«˜é€Ÿç½‘ç»œã€‚
     private bool networkUsedToday;
 
-    // ½ñÈÕÊÇ·ñÒÑ¾­¼¤»îÁÙÊ±¶©ÔÄ»áÔ±¡£
+    // ä»Šæ—¥æ˜¯å¦å·²ç»æ¿€æ´»ä¸´æ—¶è®¢é˜…ä¼šå‘˜ã€‚
     private bool membershipUsedToday;
 
-    // ¼ÇÂ¼½ñÌìÊÇ·ñÊ¹ÓÃ¹ıÒ¥ÑÔ¼ø±ğÆ÷¡£
+    // è®°å½•ä»Šå¤©æ˜¯å¦ä½¿ç”¨è¿‡è°£è¨€é‰´åˆ«å™¨ã€‚
     private bool rumorUsedToday;
 
-    // Ã¿Ò»ÌõÉú³ÉµÄÎÄÕÂ¶ÀÁ¢±£´æÊı¾İÒıÓÃºÍÖ§¸¶ÌáÊ¾¡£
+    // æ¯ä¸€æ¡ç”Ÿæˆçš„æ–‡ç« ç‹¬ç«‹ä¿å­˜æ•°æ®å¼•ç”¨ã€‚
     private class Row
     {
         public InformationPage data;
         public InformationArticleView ui;
-        public string paymentMessage = "";
     }
     private readonly List<Row> rows = new List<Row>();
-    // ½áËã½çÃæÍ¨¹ı´ËÊôĞÔÅĞ¶ÏÍæ¼ÒÊÇ·ñ»¹ÔÚÔÄ¶Á¡£
+    // ç»“ç®—ç•Œé¢é€šè¿‡æ­¤å±æ€§åˆ¤æ–­ç©å®¶æ˜¯å¦è¿˜åœ¨é˜…è¯»ã€‚
     public bool IsReading => active != null;
     public event System.Action ReadingClosed;
 
-    // ±£ÁôÊÂ¼ş·¢²¼½Ó¿Ú¡£ĞÂÎÄÕÂÔÚÏÂ´Î½øÈë´°¿ÚÊ±ÏÔÊ¾¡£
-    public void Publish(int date, string id, string headline,
-                    string[] messages, bool? sourceTruth = null)
-    {
-        if (!ready || messages == null || messages.Length != 4) return;
-        for (int i = 0; i < views.Length; i++)
-        {
-            string body = messages[i];
-            if (string.IsNullOrWhiteSpace(body) || body.Trim() == "0" ||
-                body.Trim() == "¡ª") continue;
-            var page = new InformationPage
-            {
-                eventId = id,
-                firstDay = date,
-                title = headline,
-                body = body,
-
-                // ±£´æ·¢²¼Ê±µÄÊÂ¼şÕæ¼Ù¡£
-                hasTruthSource = sourceTruth.HasValue,
-                sourceIsTrue = sourceTruth.GetValueOrDefault()
-            };
-            var view = views[i];
-            int count = view.pages.Length;
-            System.Array.Resize(ref view.pages, count + 1);
-            view.pages[count] = page;
-        }
-    }
-
-    // ¼ì²éËÄ¸öÇşµÀ¸÷×ÔµÄÒıÓÃ£¬ËæºóÒş²Ø´°¿ÚºÍÄ£°å¡£
+    // æ£€æŸ¥å››ä¸ªæ¸ é“å„è‡ªçš„å¼•ç”¨ï¼Œéšåéšè—çª—å£å’Œæ¨¡æ¿ã€‚
     private void Awake()
     {
         views = new[] { news, chat, mail, dm };
-        if (!timeController || !cardBoard || !desktopGroup ||
-            !paymentGateway || !news || !chat || !mail || !dm ||
+        if (!interactionGate || !market || !timeController || !cardBoard || !desktopGroup ||
+            !news || !chat || !mail || !dm ||
             news == chat || news == mail || news == dm ||
             chat == mail || chat == dm || mail == dm)
         {
@@ -99,14 +71,23 @@ public class InformationWindowController : MonoBehaviour
         }
         foreach (var v in views)
         {
-            foreach (var item in v.pages) item.ResetRuntime();
+            for (int i = 0; i < v.pages.Length; i++)
+            {
+                var item = v.pages[i];
+                // Older scene-authored articles predate stable keys required by save/selection.
+                if (string.IsNullOrEmpty(item.pageKey))
+                    item.pageKey = "initial/channel/" + System.Array.IndexOf(views, v) + "/" + i;
+                item.ResetRuntime();
+            }
             v.articleTemplate.gameObject.SetActive(false);
             v.gameObject.SetActive(false);
         }
         ready = true;
+        if (mail.pendingMailDropdown)
+            mail.pendingMailDropdown.onValueChanged.AddListener(SelectPendingMail);
     }
 
-    // ÆôÓÃÊ±°ó¶¨Èë¿Ú¡¢ÍË³öºÍÊ±¼äÊÂ¼ş¡£
+    // å¯ç”¨æ—¶ç»‘å®šå…¥å£ã€é€€å‡ºå’Œæ—¶é—´äº‹ä»¶ã€‚
     private void OnEnable()
     {
         if (!ready || bound) return;
@@ -117,36 +98,36 @@ public class InformationWindowController : MonoBehaviour
         foreach (var v in views)
             v.returnButton.onClick.AddListener(CloseWindow);
         timeController.TimeChanged += OnTimeChanged;
-        timeController.DayStarted += BeginDay;
         cardBoard.DayEndRequested += OnDayEnded;
+        interactionGate.StateChanged += RefreshEntries;
         bound = true;
     }
-    // Ê×Ö¡¸ù¾İÊ£ÓàÊ±¼ä¾ö¶¨¸÷Èë¿ÚÄÜ·ñµã»÷¡£
+    // é¦–å¸§æ ¹æ®å‰©ä½™æ—¶é—´å†³å®šå„å…¥å£èƒ½å¦ç‚¹å‡»ã€‚
     private void Start()
     {
         RefreshEntries();
     }
 
-    // ¼ì²éÊÇ·ñ¿ÉÒÔ¼¤»îĞÅÏ¢¼õÊ±µÀ¾ß¡£
+    // æ£€æŸ¥æ˜¯å¦å¯ä»¥æ¿€æ´»ä¿¡æ¯å‡æ—¶é“å…·ã€‚
     public bool CanActivateInfoDiscount(int itemId)
     {
         if (!isActiveAndEnabled || !ready || dayEnded ||
-            timeController.Remaining <= 0 ||
+            !interactionGate.CanAct || timeController.Remaining <= 0 ||
             freeReadsLeft > 0 || waivedToday >= 2)
             return false;
 
-        // ¸ßËÙÍøÂç£¬µÚ 1 Ìì½âËø¡£
+        // é«˜é€Ÿç½‘ç»œï¼Œç¬¬ 1 å¤©è§£é”ã€‚
         if (itemId == 2)
             return !networkUsedToday;
 
-        // ÁÙÊ±¶©ÔÄ»áÔ±£¬µÚ 2 Ìì½âËø¡£
+        // ä¸´æ—¶è®¢é˜…ä¼šå‘˜ï¼Œç¬¬ 2 å¤©è§£é”ã€‚
         if (itemId == 8)
             return day >= 2 && !membershipUsedToday;
 
         return false;
     }
 
-    // ¼¤»îĞÅÏ¢¼õÊ±µÀ¾ß¡£
+    // æ¿€æ´»ä¿¡æ¯å‡æ—¶é“å…·ã€‚
     public bool TryActivateInfoDiscount(int itemId)
     {
         if (!CanActivateInfoDiscount(itemId))
@@ -170,43 +151,17 @@ public class InformationWindowController : MonoBehaviour
         return true;
     }
 
-    // ÕıÊ½¼ø±ğÈë¿Ú£¬¹©µÀ¾ßÏµÍ³µ÷ÓÃ¡£
-    public bool TryIdentifyRumor(InformationPage item,
-                                 out bool judgedTrue)
-    {
-        return TryIdentifyRumor(item,
-            UnityEngine.Random.value, out judgedTrue);
-    }
-
-    // Ö´ĞĞ¼ø±ğ£¬²âÊÔÊ±¿ÉÒÔÖ¸¶¨Ëæ»úÖµ¡£
-    private bool TryIdentifyRumor(InformationPage item,
-                                  float sample,
-                                  out bool judgedTrue)
+    // å…¼å®¹åŸå…¥å£ï¼›B å¯ä½¿ç”¨ TryIdentifySelectedRumorï¼Œä¸éœ€è‡ªå·±ä¿å­˜æ–‡ç« å¼•ç”¨ã€‚
+    public bool TryIdentifyRumor(InformationPage item, out bool judgedTrue)
     {
         judgedTrue = false;
-
-        // ¼ì²éµ±ÈÕ×´Ì¬¡¢Ê¹ÓÃ´ÎÊı¼°ÏûÏ¢À´Ô´¡£
-        if (!isActiveAndEnabled || !ready ||
-            dayEnded || rumorUsedToday ||
-            item == null || !item.isRead ||
-            !item.hasTruthSource)
-            return false;
-
-        // ¼ì²éÏûÏ¢ÊÇ·ñÊôÓÚµ±Ç°ÔÄ¶Á´°¿Ú¡£
-        if (!active || !rows.Exists(row => row.data == item))
-            return false;
-
-        // 80%¸ÅÂÊÕıÈ·¼ø±ğ¡£
-        bool correct = sample < 0.8f;
-
-        // ÕıÈ·Ê±·µ»ØÊµ¼ÊÕæ¼Ù£¬´íÎóÊ±·µ»ØÏà·´½á¹û¡£
-        judgedTrue = correct
-            ? item.sourceIsTrue
-            : !item.sourceIsTrue;
-
-        // ¼ÇÂ¼½ñÌìÒÑ¾­Ê¹ÓÃ¹ı¼ø±ğÆ÷¡£
+        if (!CanIdentify(item)) return false;
+        bool correct = UnityEngine.Random.value < 0.8f;
+        judgedTrue = correct ? item.sourceIsTrue : !item.sourceIsTrue;
+        item.hasJudgment = true;
+        item.judgedTrue = judgedTrue;
         rumorUsedToday = true;
-
+        RefreshRows();
         return true;
     }
 
@@ -217,36 +172,36 @@ public class InformationWindowController : MonoBehaviour
 
     private void Open(InformationReaderView view)
     {
-        // ¼ì²éÊÇ·ñÔÊĞí½øÈëÔÄ¶Á´°¿Ú¡£
-        if (dayEnded || active || !desktopGroup.interactable ||
+        // æ£€æŸ¥æ˜¯å¦å…è®¸è¿›å…¥é˜…è¯»çª—å£ã€‚
+        if (dayEnded || active || !interactionGate.CanEnter || !desktopGroup.interactable ||
             timeController.Remaining <= 0)
             return;
 
-        // ÅĞ¶ÏÊÇ·ñÊ¹ÓÃÃâ·ÑÔÄ¶Á¶î¶È¡£
+        // åˆ¤æ–­æ˜¯å¦ä½¿ç”¨å…è´¹é˜…è¯»é¢åº¦ã€‚
         bool useFreeRead = freeReadsLeft > 0 && waivedToday < 2;
 
-        // Ã»ÓĞÃâ·Ñ¶î¶ÈÊ±Õı³£¿ÛÊ±¡£
+        if (!interactionGate.TryOpen(this)) return;
+        // æ²¡æœ‰å…è´¹é¢åº¦æ—¶æ­£å¸¸æ‰£æ—¶ï¼›æ‰“å¼€å¤±è´¥é‡Šæ”¾æœ¬æ¬¡é”ã€‚
         if (!useFreeRead && !timeController.TrySpend(1))
-            return;
+        { interactionGate.Close(this); return; }
         active = view;
-        desktopGroup.interactable = false;
-        desktopGroup.blocksRaycasts = false;
         view.gameObject.SetActive(true);
 
-        // ´°¿Ú´ò¿ªºóÏûºÄÃâ·ÑÔÄ¶Á¶î¶È¡£
+        // çª—å£æ‰“å¼€åæ¶ˆè€—å…è´¹é˜…è¯»é¢åº¦ã€‚
         if (useFreeRead)
         {
             freeReadsLeft--;
             waivedToday++;
 
-            Debug.Log($"ĞÅÏ¢¼õÊ±³É¹¦£¬½ñÈÕÀÛ¼Æ¼õÃâ£º{waivedToday}/2");
+
         }
 
-        // Ö»Éú³ÉÒÑ¾­µ½´ïÏÔÊ¾ÈÕÆÚµÄÎÄÕÂ¡£
+        // åªç”Ÿæˆå·²ç»åˆ°è¾¾æ˜¾ç¤ºæ—¥æœŸçš„æ–‡ç« ã€‚
         foreach (var item in view.pages)
             if (item.firstDay <= day) AddRow(item);
         if (rows.Count == 0) AddRow(null);
         RefreshRows(true);
+        RefreshMailSelector();
         view.returnButton.Select();
         MarkVisible();
         EndIfEmpty();
@@ -254,17 +209,17 @@ public class InformationWindowController : MonoBehaviour
 
     private void AddRow(InformationPage item)
     {
-        // ´ÓÒş²ØµÄÄ£°å¸´ÖÆÒ»Æª¶ÀÁ¢ÎÄÕÂ£¬ÒıÓÃËæ¸±±¾ÖØÓ³Éä¡£
+        // ä»éšè—çš„æ¨¡æ¿å¤åˆ¶ä¸€ç¯‡ç‹¬ç«‹æ–‡ç« ï¼Œå¼•ç”¨éšå‰¯æœ¬é‡æ˜ å°„ã€‚
         var ui = Instantiate(active.articleTemplate,
                              active.scrollRect.content, false);
         var row = new Row { data = item, ui = ui };
         rows.Add(row);
         ui.gameObject.SetActive(true);
-        ui.payButton.onClick.AddListener(() => Pay(row));
+        ui.Selected += () => SelectArticle(row);
         RenderRow(row);
     }
 
-    // °ÑÎÄÕÂÊı¾İÏÔÊ¾µ½µ±Ç°¸±±¾ÖĞ¡£
+    // æŠŠæ–‡ç« æ•°æ®æ˜¾ç¤ºåˆ°å½“å‰å‰¯æœ¬ä¸­ã€‚
     private void RenderRow(Row row)
     {
         var ui = row.ui;
@@ -272,34 +227,21 @@ public class InformationWindowController : MonoBehaviour
         if (item == null)
         {
             ui.titleText.text = active.channelTitle;
-            ui.bodyText.text = "ÔİÎŞÏûÏ¢";
-            ui.tradePanel.SetActive(false);
+            ui.bodyText.text = "æš‚æ— æ¶ˆæ¯";
             return;
         }
-        ui.titleText.text = active.channelTitle + "£ü" + item.title;
+        ui.titleText.text = (item.pageKey == selectedPageKey ? "ã€å·²é€‰æ‹©ã€‘" : "") +
+            active.channelTitle + "ï½œ" + item.title;
         ui.bodyText.text = item.body;
-        // Ö»ÓĞÒÑ¹ºÂòµÄÎÄÕÂ²ÅÔÚÕıÎÄºó×·¼Ó½âËøÄÚÈİ¡£
-        if (item.hasOffer && item.purchased)
-            ui.bodyText.text += "\n\nÒÑ½âËøÇé±¨£º\n" + item.unlockedText;
-        bool canAct = !dayEnded && timeController.Remaining > 0;
-        ui.tradePanel.SetActive(item.hasOffer);
-        if (item.hasOffer)
-        {
-            ui.tradeText.text = item.purchased ? "½»Ò×ÌáÊ¾£ºÒÑÖ§¸¶" :
-                $"½»Ò×ÌáÊ¾£º{item.offerText}\n¼Û¸ñ£º{item.price} Ôª";
-            if (!string.IsNullOrEmpty(row.paymentMessage))
-                ui.tradeText.text += "\n" + row.paymentMessage;
-            ui.payButton.gameObject.SetActive(!item.purchased);
-            ui.payButton.interactable = canAct && !item.purchased &&
-                                        item.price > 0;
-        }
+        if (item.hasJudgment)
+            ui.bodyText.text += "\n\né‰´åˆ«ç»“æœï¼š" + (item.judgedTrue ? "å€¾å‘ä¸ºçœŸ" : "å€¾å‘ä¸ºå‡") + "ï¼ˆå¯èƒ½åˆ¤æ–­é”™è¯¯ï¼‰";
     }
 
     private void RefreshRows(bool resetScroll = false)
     {
         if (!active) return;
         var scroll = active.scrollRect;
-        // ¸üĞÂÄÚÈİÊ±¾¡Á¿±£³ÖÔÄ¶ÁÎ»ÖÃ£¬Ö»ÓĞÖØĞÂ½øÈë²Å»Øµ½¶¥²¿¡£
+        // æ›´æ–°å†…å®¹æ—¶å°½é‡ä¿æŒé˜…è¯»ä½ç½®ï¼Œåªæœ‰é‡æ–°è¿›å…¥æ‰å›åˆ°é¡¶éƒ¨ã€‚
         float y = scroll.content.anchoredPosition.y;
         foreach (var row in rows) RenderRow(row);
         Canvas.ForceUpdateCanvases();
@@ -317,7 +259,7 @@ public class InformationWindowController : MonoBehaviour
         }
     }
 
-    // ÒÑ¶Á¶¨ÒåÎªÎÄÕÂÊ×´ÎÓĞÒ»²¿·Ö½øÈëÊÓ¿Ú£¬²»µÈÓÚÊµ¼Ê¶ÁÍê¡£
+    // å·²è¯»å®šä¹‰ä¸ºæ–‡ç« é¦–æ¬¡æœ‰ä¸€éƒ¨åˆ†è¿›å…¥è§†å£ï¼Œä¸ç­‰äºå®é™…è¯»å®Œã€‚
     private void LateUpdate() { MarkVisible(); }
     private void MarkVisible()
     {
@@ -334,62 +276,51 @@ public class InformationWindowController : MonoBehaviour
                 b.min.x < rect.xMax)
             {
                 row.data.isRead = true;
-                Debug.Log($"Read {active.channelTitle}/{row.data.title}");
+
             }
         }
     }
 
-    // ÏÈ¼ì²é¼Û¸ñºÍÒÑ¹º×´Ì¬£¬±ÜÃâÍ¬Ò»ÆªÎÄÕÂÖØ¸´¿Û¿î¡£
-    private void Pay(Row row)
-    {
-        if (!active || !rows.Contains(row) || row.data == null ||
-            dayEnded || timeController.Remaining <= 0) return;
-        var item = row.data;
-        if (!item.hasOffer || item.purchased || item.price <= 0) return;
-        if (paymentGateway.TryPay(item.price))
-        {
-            item.purchased = true;
-            row.paymentMessage = "";
-        }
-        else row.paymentMessage = "Ö§¸¶Ê§°Ü£ºÓà¶î²»×ã»ò½Ó¿ÚÎ´½ÓÈë";
-        RefreshRows();
-    }
-
-    // ½øÈëÇşµÀÇ¡ºÃÓÃÍêÊ±¼äÊ±£¬Í¨ÖªÅÆ×À½áÊøµ±Ìì¡£
+    // è¿›å…¥æ¸ é“æ°å¥½ç”¨å®Œæ—¶é—´æ—¶ï¼Œé€šçŸ¥ç‰Œæ¡Œç»“æŸå½“å¤©ã€‚
     private void EndIfEmpty()
     {
         if (timeController.Remaining == 0) cardBoard.RequestEndDay();
     }
-    // Ê±¼ä±ä»¯Ê±Ë¢ĞÂÈë¿ÚºÍÖ§¸¶°´Å¥µÄ¿ÉÓÃ×´Ì¬¡£
+    // æ—¶é—´å˜åŒ–æ—¶åˆ·æ–°å…¥å£çš„å¯ç”¨çŠ¶æ€ã€‚
     private void OnTimeChanged(int remaining)
     {
         RefreshEntries();
         RefreshRows();
     }
-    // ½øÈë´ÎÈÕºó¹Ø±Õ¾É´°¿Ú£¬ÖØĞÂ¿ª·Å¿ÉÓÃÈë¿Ú¡£
-    private void BeginDay()
+    // è¿›å…¥æ¬¡æ—¥åå…³é—­æ—§çª—å£ï¼Œé‡æ–°å¼€æ”¾å¯ç”¨å…¥å£ã€‚
+    public void BeginDayFromMarket(int date)
     {
-        day++;
+        // ç”±å¸‚åœºåœ¨æ™¨é—´å‘å¸ƒå‰ç»Ÿä¸€è°ƒç”¨ï¼Œé¿å…è®¢é˜…é¡ºåºæ¸…æ‰åˆšç”Ÿæˆçš„æ–°é‚®ä»¶ã€‚
+        if (date <= day) return;
+        day = date;
         dayEnded = false;
 
-        // ÖØÖÃÃ¿ÈÕ¼õÃâ¶î¶È¼°¼¤»î×Ê¸ñ¡£
+        // é‡ç½®æ¯æ—¥å‡å…é¢åº¦åŠæ¿€æ´»èµ„æ ¼ã€‚
         freeReadsLeft = 0;
         waivedToday = 0;
         networkUsedToday = false;
         membershipUsedToday = false;
 
-        // ½øÈë´ÎÈÕºó»Ö¸´Ò¥ÑÔ¼ø±ğÆ÷Ê¹ÓÃ×Ê¸ñ¡£
+        // è¿›å…¥æ¬¡æ—¥åæ¢å¤è°£è¨€é‰´åˆ«å™¨ä½¿ç”¨èµ„æ ¼ã€‚
         rumorUsedToday = false;
+        mailAdvanceUsedToday = reportUsedToday = false;
+        pendingMail.RemoveAll(x => !x.keepAcrossDays);
+        RefreshMailSelector();
 
         CloseWindow();
         RefreshEntries();
     }
-    // ÈÕÖÕÊ±Ëø¶¨²Ù×÷£¬µ±Ç°´°¿ÚÈÔ¿É¼ÌĞøÔÄ¶Á¡£
+    // æ—¥ç»ˆæ—¶é”å®šæ“ä½œï¼Œå½“å‰çª—å£ä»å¯ç»§ç»­é˜…è¯»ã€‚
     private void OnDayEnded()
     {
         dayEnded = true;
 
-        // Çå³ıµ±ÌìÎ´Ê¹ÓÃµÄÃâ·Ñ´ÎÊı¡£
+        // æ¸…é™¤å½“å¤©æœªä½¿ç”¨çš„å…è´¹æ¬¡æ•°ã€‚
         freeReadsLeft = 0;
 
         RefreshEntries();
@@ -397,14 +328,14 @@ public class InformationWindowController : MonoBehaviour
     }
     private void RefreshEntries()
     {
-        bool canEnter = !dayEnded && timeController.Remaining > 0;
+        bool canEnter = !dayEnded && interactionGate.CanAct && timeController.Remaining > 0;
         foreach (var v in views) v.entryButton.interactable = canEnter;
     }
     private void CloseWindow()
     {
         if (!active) return;
         Button opener = active.entryButton;
-        // ÏÈÒş²ØÔÙÏú»Ù¸±±¾£»Ô­Ä£°åºÍÔ­ÎÄÕÂÊı¾İ±£Áô¡£
+        // å…ˆéšè—å†é”€æ¯å‰¯æœ¬ï¼›åŸæ¨¡æ¿å’ŒåŸæ–‡ç« æ•°æ®ä¿ç•™ã€‚
         foreach (var row in rows)
         {
             row.ui.gameObject.SetActive(false);
@@ -413,13 +344,12 @@ public class InformationWindowController : MonoBehaviour
         rows.Clear();
         active.gameObject.SetActive(false);
         active = null;
-        desktopGroup.interactable = true;
-        desktopGroup.blocksRaycasts = true;
+        interactionGate.Close(this);
         RefreshEntries();
         if (opener.interactable) opener.Select();
-        ReadingClosed?.Invoke();
+        if (!interactionGate.IsRestoring) ReadingClosed?.Invoke();
     }
-    // Í£ÓÃÊ±½â³ı¼àÌı£¬±ÜÃâÔÙ´ÎÆôÓÃÊ±ÖØ¸´ÏìÓ¦µã»÷¡£
+    // åœç”¨æ—¶è§£é™¤ç›‘å¬ï¼Œé¿å…å†æ¬¡å¯ç”¨æ—¶é‡å¤å“åº”ç‚¹å‡»ã€‚
     private void OnDisable()
     {
         if (!bound) return;
@@ -430,76 +360,9 @@ public class InformationWindowController : MonoBehaviour
         foreach (var v in views)
             v.returnButton.onClick.RemoveListener(CloseWindow);
         timeController.TimeChanged -= OnTimeChanged;
-        timeController.DayStarted -= BeginDay;
         cardBoard.DayEndRequested -= OnDayEnded;
+        interactionGate.StateChanged -= RefreshEntries;
         bound = false;
         CloseWindow();
-    }
-    //ÕâÀïÊÇ²âÊÔÓÃ
-    [ContextMenu("²âÊÔ£º¼¤»î¸ßËÙÍøÂç")]
-    private void DebugActivateNetwork()
-    {
-        if (!Application.isPlaying) return;
-
-        bool success = TryActivateInfoDiscount(2);
-
-        Debug.Log(success
-            ? "¸ßËÙÍøÂç¼¤»î³É¹¦"
-            : "¸ßËÙÍøÂç¼¤»îÊ§°Ü");
-    }
-
-    [ContextMenu("²âÊÔ£º¼¤»îÁÙÊ±¶©ÔÄ»áÔ±")]
-    private void DebugActivateMembership()
-    {
-        if (!Application.isPlaying) return;
-
-        bool success = TryActivateInfoDiscount(8);
-
-        Debug.Log(success
-            ? "ÁÙÊ±¶©ÔÄ»áÔ±¼¤»î³É¹¦"
-            : "ÁÙÊ±¶©ÔÄ»áÔ±¼¤»îÊ§°Ü");
-    }
-
-    // ²âÊÔ¼ø±ğÆ÷¸ø³öÕıÈ·½á¹û¡£
-    [ContextMenu("²âÊÔ£ºÒ¥ÑÔ¼ø±ğÆ÷£¨ÕıÈ·½á¹û£©")]
-    private void DebugRumorCorrect()
-    {
-        DebugIdentifyRumor(0.1f);
-    }
-
-    // ²âÊÔ¼ø±ğÆ÷¸ø³ö´íÎó½á¹û¡£
-    [ContextMenu("²âÊÔ£ºÒ¥ÑÔ¼ø±ğÆ÷£¨´íÎó½á¹û£©")]
-    private void DebugRumorIncorrect()
-    {
-        DebugIdentifyRumor(0.9f);
-    }
-
-    // Ñ¡Ôñµ±Ç°´°¿ÚµÚÒ»Ìõ·ûºÏÌõ¼şµÄÏûÏ¢½øĞĞ²âÊÔ¡£
-    private void DebugIdentifyRumor(float sample)
-    {
-        if (!Application.isPlaying) return;
-
-        // Ñ°ÕÒÒÑ¶ÁÇÒ¾ßÓĞÕæ¼ÙÀ´Ô´µÄÏûÏ¢¡£
-        var row = rows.Find(r =>
-            r.data != null &&
-            r.data.isRead &&
-            r.data.hasTruthSource);
-
-        if (row == null)
-        {
-            Debug.Log("Ã»ÓĞ¿É¼ø±ğµÄÏûÏ¢");
-            return;
-        }
-
-        // Ö´ĞĞ¼ø±ğ²¢Êä³ö½á¹û¡£
-        if (TryIdentifyRumor(row.data, sample, out bool result))
-        {
-            Debug.Log($"ÏûÏ¢£º{row.data.title}");
-            Debug.Log($"¼ø±ğ½á¹û£º{(result ? "Õæ" : "¼Ù")}");
-        }
-        else
-        {
-            Debug.Log("¼ø±ğÊ§°Ü£º²»Âú×ãÊ¹ÓÃÌõ¼ş");
-        }
     }
 }

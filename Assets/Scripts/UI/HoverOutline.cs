@@ -36,6 +36,7 @@ public class HoverOutline : MonoBehaviour,
 
     private void OnDisable()
     {
+        selected = false;
         SetOutline(false);
     }
 
@@ -58,7 +59,7 @@ public class HoverOutline : MonoBehaviour,
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (!bouncePortraitOnClick) return;
+        if (!bouncePortraitOnClick || !UIEffectProfile.CanOutline(this, target)) return;
         CharacterExpression.BounceAll();
     }
 
@@ -70,26 +71,29 @@ public class HoverOutline : MonoBehaviour,
 
     private void EnsureOutline()
     {
+        if (UIEffectProfile.IsExcluded(this)) return;
         if (outline != null) return;
 
         var graphic = target;
+        if (graphic == null && TryGetComponent<Button>(out var button)) graphic = button.targetGraphic;
         if (graphic == null) graphic = GetComponent<Graphic>();
-        if (graphic == null) graphic = GetComponentInChildren<Graphic>(true);
         if (graphic == null) return;
-
         target = graphic;
-        outline = graphic.GetComponent<Outline>();
-        if (outline == null) outline = graphic.gameObject.AddComponent<Outline>();
+        if (!UIEffectProfile.CanOutline(this, graphic)) return;
+        // Own only this effect; never reconfigure an authored decorative Outline.
+        outline = graphic.gameObject.AddComponent<Outline>();
 
         outline.effectColor = color;
         outline.effectDistance = distance;
-        outline.useGraphicAlpha = false;
+        outline.useGraphicAlpha = true;
         outline.enabled = false;
     }
 
     private void SetOutline(bool on)
     {
-        if (outline == null) EnsureOutline();
+        if (on && (!UIEffectProfile.CanOutline(this, target) ||
+            (TryGetComponent<Selectable>(out var selectable) && !selectable.IsInteractable()))) on = false;
+        if (outline == null && on) EnsureOutline();
         if (outline == null) return;
 
         outline.effectColor = color;
@@ -97,10 +101,22 @@ public class HoverOutline : MonoBehaviour,
         outline.enabled = on;
     }
 
-    /// <summary>给某个控件挂上描边，已经挂过就跳过（供 HoverOutlineInstaller 调用）。</summary>
+    private void OnDestroy()
+    {
+        if (outline != null) { outline.enabled = false; Destroy(outline); }
+    }
+
+    private void LateUpdate()
+    {
+        if (outline != null && outline.enabled && (!UIEffectProfile.CanOutline(this, target) ||
+            (TryGetComponent<Selectable>(out var selectable) && !selectable.IsInteractable()))) SetOutline(false);
+    }
+
+    /// <summary>给某个控件挂上描边，已经挂过就跳过（显式配置入口）。</summary>
     public static void Attach(GameObject go)
     {
         if (go == null) return;
+        if (UIEffectProfile.IsExcluded(go.transform)) return;
         if (go.GetComponent<HoverOutline>() != null) return;
         go.AddComponent<HoverOutline>();
     }
@@ -109,6 +125,8 @@ public class HoverOutline : MonoBehaviour,
     public void SetTarget(Graphic graphic)
     {
         if (graphic == null) return;
+        if (target == graphic && outline != null) return;
+        if (outline != null) { outline.enabled = false; Destroy(outline); }
         target = graphic;
         outline = null;
         EnsureOutline();

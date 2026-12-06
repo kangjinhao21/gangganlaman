@@ -233,14 +233,14 @@ namespace Kurumi.Integration.Validation
         {
             var m = ConfigureMarket(new[] { Event("long", true, true, Node(1, 0, 3, 100, 2), Node(2, 1, 20)), Event("short", true, false, Node(1, 0, 99, 0, 4)) }, count: 2);
             m.enabled = true; yield return null; Check(m.RollPercent() == 14, "Both initial effects active.");
-            var news = View("NewsOverlay"); var paid = news.pages.Single(p => p.hasOffer); SetPriceAndCash(100, 1000); Open(news); yield return null;
-            Check(news.pages[0].isRead, "Visible article marked read."); Article(news, paid).payButton.onClick.Invoke(); Check(paid.purchased, "Article purchased."); Close(news);
+            var news = View("NewsOverlay"); SetPriceAndCash(100, 1000); Open(news); yield return null;
+            Check(news.pages[0].isRead, "Visible article marked read."); Close(news);
             var future = new InformationPage { firstDay = 2, title = "fixture-future", body = "future" }; news.pages = news.pages.Concat(new[] { future }).ToArray();
             var clock = One<TimeController>(); var bridge = One<GameBridge>(); int days = 0, spendCalls = 0;
             Action day = () => days++; Action<int> spend = _ => spendCalls++; clock.DayStarted += day; clock.TimeSpent += spend;
             bridge.RequestEndDay(); m.morningCount = 0; Check(bridge.TryStartNextDay() && !bridge.TryStartNextDay(), "Unique next day.");
             Check(days == 1 && spendCalls == 0 && clock.Remaining == clock.DailyMax, "One DayStarted, no TimeSpent while refilling.");
-            Check(m.RollPercent() == 10, "Short removed and long root retained across the day."); Check(paid.purchased && news.pages[0].isRead, "Purchase and read states retained.");
+            Check(m.RollPercent() == 10, "Short removed and long root retained across the day."); Check(news.pages[0].isRead, "Read state retained.");
             Open(news); Check(Rows(news).Any(a => a.titleText.text.Contains(future.title)), "Future article appears on day two."); Close(news);
             Check(m.RollPercent() == 10, "Long root still has one slot."); Open(View("MailOverlay")); Close(View("MailOverlay"));
             Check(m.RollPercent() == -8, "Second action enters the retained long event's child."); ChannelsHave("long/2");
@@ -263,8 +263,8 @@ namespace Kurumi.Integration.Validation
             Check(bridge.TryStartNextDay(), "Next day for reading case."); while (clock.Remaining > 1) { Open(View("ChatOverlay")); Close(View("ChatOverlay")); }
             var news = View("NewsOverlay"); Open(news); yield return null;
             Check(clock.Remaining == 0 && One<InformationWindowController>().IsReading && bridge.HasPendingSettlementPresentation, "Last-slot reading stays open with deferred presentation.");
-            Check(bridge.SettlementCount == 3, "Third day settled exactly once."); var paid = news.pages.Single(p => p.hasOffer); var pay = Article(news, paid).payButton; decimal after = s.Money;
-            pay.onClick.Invoke(); Check(s.Money == after && !paid.purchased && !pay.IsInteractable(), "Payment locked after day end."); int shownBefore = shown; Close(news);
+            Check(bridge.SettlementCount == 3, "Third day settled exactly once."); decimal after = s.Money;
+            int shownBefore = shown; Close(news);
             Check(s.Money == after && bridge.SettlementCount == 3 && shown == shownBefore + 1, "Exit only presents, never settles again.");
             Check(bridge.TryStartNextDay() && !bridge.TryStartNextDay(), "Third transition unique.");
             Check(started == 3 && bridge.DayAdvanceCount == 3 && calls == slots && slots == 2 * clock.DailyMax, "No duplicated clock notifications."); clock.DayStarted -= day; clock.TimeSpent -= spend; bridge.SettlementReadyForDisplay -= display;
@@ -282,13 +282,7 @@ namespace Kurumi.Integration.Validation
         }
         private static IEnumerator Readers()
         {
-            var s = One<StockController>(); var clock = One<TimeController>(); var news = View("NewsOverlay"); var paid = news.pages.Single(p => p.hasOffer); Open(news);
-            s.Money = 10; Article(news, paid).payButton.onClick.Invoke(); Check(s.Money == 10 && !paid.purchased, "Insufficient balance unchanged.");
-            s.Money = 20; var pay = Article(news, paid).payButton; pay.onClick.Invoke(); pay.onClick.Invoke(); Check(s.Money == 0 && paid.purchased && clock.Remaining == clock.DailyMax - 1, "Exact payment once, no time cost."); Close(news); Open(news);
-            Check(paid.purchased && !Article(news, paid).payButton.gameObject.activeSelf, "Reopen preserves purchase."); Close(news);
-            s.Money = 1000;
-            One<GameBridge>().RequestEndDay();
-            Check(One<GameBridge>().TryStartNextDay() && paid.purchased, "Purchase survives into a fresh day for all four reader tests.");
+            var clock = One<TimeController>();
             foreach (string prefix in new[] { "NewsOverlay", "ChatOverlay", "MailOverlay", "DMOverlay" })
             {
                 var v = View(prefix); v.pages[0].body = string.Join("\n", Enumerable.Repeat("fixture long article", 150)); int before = clock.Remaining; Open(v); yield return null;
@@ -312,9 +306,9 @@ namespace Kurumi.Integration.Validation
         }
         private static IEnumerator OriginalA2()
         {
-            Check(!Maybe<GameBridge>() && !Maybe<StockController>(), "Original A2 independent."); Check(View("NewsOverlay").pages.Any(p => !string.IsNullOrEmpty(p.eventId)), "Legacy A2 morning event dependency resolves and publishes."); ChannelsHave(View("NewsOverlay").pages.First(p => !string.IsNullOrEmpty(p.eventId)).eventId); var news = View("NewsOverlay"); var paid = news.pages.Single(p => p.hasOffer);
-            Open(news); Article(news, paid).payButton.onClick.Invoke(); Check(paid.purchased, "Original test wallet still pays."); Close(news); One<CardBoardController>().RequestEndDay(); NamedButton("TestNextDayButton").onClick.Invoke();
-            Check(One<TimeController>().Remaining == 6 && paid.purchased, "Original A2 next day and purchase state."); yield return null;
+            Check(!Maybe<GameBridge>() && !Maybe<StockController>(), "Original A2 independent."); Check(View("NewsOverlay").pages.Any(p => !string.IsNullOrEmpty(p.eventId)), "Legacy A2 morning event dependency resolves and publishes."); ChannelsHave(View("NewsOverlay").pages.First(p => !string.IsNullOrEmpty(p.eventId)).eventId); var news = View("NewsOverlay");
+            Open(news); Check(news.pages[0].isRead, "Original article readable."); Close(news); One<CardBoardController>().RequestEndDay(); NamedButton("TestNextDayButton").onClick.Invoke();
+            Check(One<TimeController>().Remaining == 6, "Original A2 next day."); yield return null;
         }
         private static IEnumerator OriginalPrice()
         {

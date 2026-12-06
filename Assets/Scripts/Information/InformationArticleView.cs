@@ -1,27 +1,25 @@
 using TMPro;
+using UnityEngine.EventSystems;
 using UnityEngine;
-using UnityEngine.UI;
 
-// µ¥ÆªÎÄÕÂÄ£°å£ºÃ¿¸ö¸±±¾ÓµÓĞ×Ô¼ºµÄ UI ÒıÓÃ¡£
-public class InformationArticleView : MonoBehaviour
+// å•ç¯‡æ–‡ç« æ¨¡æ¿ï¼šæ¯ä¸ªå‰¯æœ¬æ‹¥æœ‰è‡ªå·±çš„ UI å¼•ç”¨ã€‚
+public class InformationArticleView : MonoBehaviour, IPointerClickHandler
 {
-    // ´ÓÍ¬Ò»¸öÎÄÕÂÄ£°åÍÏÈë±êÌâºÍÕıÎÄ¡£
+    public event System.Action Selected;
+    // æ ‡é¢˜ã€æ­£æ–‡æˆ–èƒŒæ™¯è¢«ç‚¹å‡»æ—¶ï¼Œé€‰ä¸­è¿™æ¡æ¶ˆæ¯ã€‚
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (!eventData.dragging) Selected?.Invoke();
+    }
+
+    // ä»åŒä¸€ä¸ªæ–‡ç« æ¨¡æ¿æ‹–å…¥æ ‡é¢˜å’Œæ­£æ–‡ã€‚
     public TMP_Text titleText;
     public TMP_Text bodyText;
-    // ½»Ò×¿¨¡¢ËµÃ÷ºÍÖ§¸¶°´Å¥Ëæ¸÷×ÔµÄÎÄÕÂ¸±±¾Éú³É¡£
-    public GameObject tradePanel;
-    public TMP_Text tradeText;
-    public Button payButton;
-
-    // È·ÈÏÒıÓÃ¶¼ÊôÓÚ±¾Ä£°å£¬±ÜÃâĞŞ¸ÄÁíÒ»ÆªÎÄÕÂµÄÄÚÈİ¡£
+    // ç¡®è®¤å¼•ç”¨éƒ½å±äºæœ¬æ¨¡æ¿ï¼Œé¿å…ä¿®æ”¹å¦ä¸€ç¯‡æ–‡ç« çš„å†…å®¹ã€‚
     public bool IsConfigured()
     {
-        return titleText && bodyText && tradePanel && tradeText &&
-            payButton &&
+        return titleText && bodyText &&
             titleText.transform.IsChildOf(transform) &&
-            bodyText.transform.IsChildOf(transform) &&
-            tradePanel.transform.IsChildOf(transform) &&
-            tradeText.transform.IsChildOf(tradePanel.transform) &&
-            payButton.transform.IsChildOf(tradePanel.transform);
+            bodyText.transform.IsChildOf(transform);
     }
 }
