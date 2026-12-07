@@ -19621,8 +19621,8 @@ MonoBehaviour:
   smallLossSprite: {fileID: -3917192374168651032, guid: 40ff94907c1d4a6478d54ffc5ccbbc81, type: 3}
   crashSprite: {fileID: 3325900812080304146, guid: a635d3a42f30946418111e7e0fbe592d, type: 3}
   smugSprite: {fileID: 5933709567549758553, guid: b336fbe816a2fc04ab032d405e49eac9, type: 3}
-  bigMovePercent: 8
-  reactionSeconds: 1.8
+  bigMovePercent: 12
+  reactionSeconds: 30
   hoverArea: {fileID: 1762787094}
   uiCamera: {fileID: 0}
   jumpScale: 1.06
