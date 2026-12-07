@@ -54,6 +54,12 @@ namespace Kurumi.UI
             pressStartedAt = -1f;
         }
 
+        /// <summary>给场景里摆好的删除按钮用：点一下进入确认，再点一下才删。</summary>
+        public void OnButtonClicked()
+        {
+            TryDelete();
+        }
+
         private void TryDelete()
         {
             if (!Kurumi.Save.SaveSystem.Exists(slotIndex))
