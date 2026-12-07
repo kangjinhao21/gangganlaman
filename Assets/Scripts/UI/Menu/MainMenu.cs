@@ -33,6 +33,8 @@ public class MainMenu : MonoBehaviour
     [Header("视觉统一（留空自动读 Resources/UI 下的默认图）")]
     [SerializeField] private Sprite warmButtonSprite;
     [SerializeField] private Sprite warmPanelSprite;
+    [Tooltip("主菜单平时用的背景；留空则读 Resources/UI/bg_room（和游戏内同一个房间）")]
+    [SerializeField] private Sprite dayBackgroundSprite;
 
     private TMP_Text[] deleteLabels;
     private Button[] deleteButtons;
@@ -82,14 +84,28 @@ public class MainMenu : MonoBehaviour
         MenuReturn.FromPause = false;
     }
 
-    /// <summary>通关过一次之后，主菜单永久用胜利背景。</summary>
+    /// <summary>通关过一次之后，主菜单永久用胜利背景；平时用和游戏同一个房间背景。</summary>
     private void ApplyVictoryBackground()
     {
-        if (backgroundImage == null || victoryBackground == null) return;
-        if (PlayerPrefs.GetInt(GameResultPanel.MainMenuVictoryKey, 0) == 0) return;
+        if (backgroundImage == null) return;
 
-        backgroundImage.sprite = victoryBackground;
-        backgroundImage.color = Color.white;
+        if (PlayerPrefs.GetInt(GameResultPanel.MainMenuVictoryKey, 0) != 0 && victoryBackground != null)
+        {
+            backgroundImage.sprite = victoryBackground;
+            backgroundImage.color = Color.white;
+            return;
+        }
+
+        // 未通关：和游戏内保持同一种画风（像素房间）
+        Sprite day = dayBackgroundSprite != null
+            ? dayBackgroundSprite
+            : Resources.Load<Sprite>("UI/bg_room");
+
+        if (day != null)
+        {
+            backgroundImage.sprite = day;
+            backgroundImage.color = Color.white;
+        }
     }
 
     private void RefreshContinue()
