@@ -79,10 +79,10 @@ namespace Kurumi.UI
                 {
                     modeLabels[i].text = unlocked
                         ? GameMode.Label(days) + (days == GameMode.Selected ? "（上次选择）" : string.Empty)
-                        : GameMode.Label(days) + "  🔒";
+                        : GameMode.Label(days) + "  （未解锁）";
                     modeLabels[i].color = unlocked
                         ? new Color(0.98f, 0.94f, 0.86f, 1f)
-                        : new Color(0.78f, 0.74f, 0.70f, 1f);
+                        : new Color(0.40f, 0.36f, 0.33f, 1f);
                 }
 
                 if (modeButtons != null && i < modeButtons.Length && modeButtons[i] != null)
