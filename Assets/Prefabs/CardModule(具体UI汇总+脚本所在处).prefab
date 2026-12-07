@@ -1168,6 +1168,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimeController
   startingDayTime: 6
+  interactionGate: {fileID: 0}
 --- !u!114 &6712039772248542081
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1181,14 +1182,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardBoardController
   boardSize: 3
+  useConfiguredCellSize: 0
   gridParent: {fileID: 5569239628607245517}
   cardButtonPrefab: {fileID: 7584852017165590969, guid: 6fb3b3b8aa461b14d8cd49ce45246885, type: 3}
-  testPercents:
-  - 10
-  - -5
-  - 0
-  - 8
-  - -10
+  interactionGate: {fileID: 0}
   marketEvents: {fileID: 0}
 --- !u!114 &6848849404069532680
 MonoBehaviour:
@@ -1210,6 +1207,7 @@ MonoBehaviour:
   enterNextDay:
     m_PersistentCalls:
       m_Calls: []
+  interactionGate: {fileID: 0}
 --- !u!1 &8918887265779723084
 GameObject:
   m_ObjectHideFlags: 0
