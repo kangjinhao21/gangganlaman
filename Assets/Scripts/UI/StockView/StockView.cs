@@ -87,14 +87,14 @@ public class StockView : MonoBehaviour
     void OnBuyClick()
     {
         print(stockController);
-        decimal money = 0;
-        string s = buyStockInput.text;
-        for (int i=0;i< s.Length; i++)
+        string s = (buyStockInput.text ?? "").Trim().Replace("¥", "").Replace("，", "").Replace(",", "");
+        if (!decimal.TryParse(s, System.Globalization.NumberStyles.Number,
+                System.Globalization.CultureInfo.InvariantCulture, out decimal money))
         {
-            if (s[i] < '0' || s[i] > '9') return;
-            money *= 10;
-            money += s[i] - '0';
+            Debug.LogWarning("[StockView] 买入金额不是数字：" + s);
+            return;
         }
+        if (money <= 0m) return;
         if (stockController.Money < money) return;
         stockController.BuyStock(money);
         Debug.Log("执行买入");
@@ -152,14 +152,15 @@ public class StockView : MonoBehaviour
     // 确认卖出
     void OnSellClick()
     {
-        int n = 0;
-        string s = sellStockInput.text;
-        for (int i = 0; i < s.Length; i++)
+        string s = (sellStockInput.text ?? "").Trim().Replace("股", "").Replace("，", "").Replace(",", "");
+        if (!decimal.TryParse(s, System.Globalization.NumberStyles.Number,
+                System.Globalization.CultureInfo.InvariantCulture, out decimal raw))
         {
-            if (s[i] < '0' || s[i] > '9') return;
-            n *= 10;
-            n += s[i] - '0';
+            Debug.LogWarning("[StockView] 卖出股数不是数字：" + s);
+            return;
         }
+        int n = (int)decimal.Floor(raw);
+        if (n <= 0) return;
         if (stockController.Stock.has < n) return;
         stockController.SellStock(n);
         

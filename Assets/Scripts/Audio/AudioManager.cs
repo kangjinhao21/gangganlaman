@@ -82,6 +82,7 @@ public class AudioManager : MonoBehaviour
         sfxSource.volume = sfxVolume;
 
         LoadClips();
+        EnsureListener();
 
         musicVolume = PlayerPrefs.GetFloat(PrefMusic, musicVolume);
         sfxVolume = PlayerPrefs.GetFloat(PrefSfx, sfxVolume);
@@ -107,8 +108,17 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    /// <summary>场景里没有 AudioListener 时补一个，否则主菜单这种没有相机的场景会完全没声音。</summary>
+    private void EnsureListener()
+    {
+        if (Object.FindAnyObjectByType<AudioListener>() != null) return;
+        gameObject.AddComponent<AudioListener>();
+        Debug.Log("[AudioManager] 场景缺少 AudioListener，已自动补上");
+    }
+
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        EnsureListener();
         if (!autoBindSceneBgm) return;
         if (scene.name == "MainMenu") PlayMenuBgm();
         else PlayDayBgm(true);

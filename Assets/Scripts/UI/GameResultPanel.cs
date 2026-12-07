@@ -163,16 +163,23 @@ public class GameResultPanel : MonoBehaviour
     {
         if (backgroundImage == null)
         {
-            backgroundImage = GetComponent<Image>();
+            // 面板根节点通常才是那张全屏遮罩，脚本本身可能挂在一个空物体上
+            if (root != null) backgroundImage = root.GetComponent<Image>();
+            if (backgroundImage == null) backgroundImage = GetComponent<Image>();
             if (backgroundImage == null)
             {
-                foreach (var img in GetComponentsInChildren<Image>(true))
+                var searchRoot = root != null ? root.transform : transform;
+                foreach (var img in searchRoot.GetComponentsInChildren<Image>(true))
                 {
                     if (img.gameObject.name.Contains("背景")) { backgroundImage = img; break; }
                 }
             }
         }
-        if (backgroundImage == null) return;
+        if (backgroundImage == null)
+        {
+            Debug.LogWarning("[GameResultPanel] 找不到可以铺 CG 的 Image");
+            return;
+        }
 
         string path = kind == EndingKind.Bankruptcy ? FailureCgPath
                     : kind == EndingKind.RichVictory ? RichCgPath
