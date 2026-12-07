@@ -39,6 +39,7 @@ public class AudioManager : MonoBehaviour
         if (Instance != null) return;
         var go = new GameObject("AudioManager");
         go.AddComponent<AudioManager>();
+        go.AddComponent<AudioHooks>();
     }
 
     private void Awake()
