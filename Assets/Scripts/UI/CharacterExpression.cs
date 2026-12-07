@@ -103,8 +103,8 @@ public class CharacterExpression : MonoBehaviour
     private void HandleCardRevealed(float percent)
     {
         Sprite pick;
-        if (percent >= bigMovePercent) pick = smugSprite;
-        else if (percent > 0f) pick = gainSprite;
+        if (percent >= bigMovePercent) pick = gainSprite;
+        else if (percent > 0f) pick = smugSprite;
         else if (percent <= -bigMovePercent) pick = crashSprite;
         else if (percent < 0f) pick = smallLossSprite;
         else pick = null;
