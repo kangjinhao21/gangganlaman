@@ -24,6 +24,22 @@ namespace Kurumi.UI
             hintText = hint;
         }
 
+        private void Awake()
+        {
+            if (hintText != null) return;
+
+            // 场景里没拖引用时按名字兜底找一次
+            var all = GetComponentsInParent<TMP_Text>(true);
+            foreach (var t in all)
+            {
+                if (t.gameObject.name == "提示")
+                {
+                    hintText = t;
+                    return;
+                }
+            }
+        }
+
         private void Update()
         {
             if (armed && Time.unscaledTime > armedUntil)
@@ -35,7 +51,8 @@ namespace Kurumi.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (eventData.button == PointerEventData.InputButton.Right)
+            if (eventData.button == PointerEventData.InputButton.Left ||
+                eventData.button == PointerEventData.InputButton.Right)
             {
                 TryDelete();
             }
@@ -88,7 +105,7 @@ namespace Kurumi.UI
 
             armed = true;
             armedUntil = Time.unscaledTime + 3f;
-            if (hintText != null) hintText.text = "再右键一次确认删除槽位 " + slotIndex;
+            if (hintText != null) hintText.text = "再点一次确认删除槽位 " + slotIndex;
         }
     }
 }
