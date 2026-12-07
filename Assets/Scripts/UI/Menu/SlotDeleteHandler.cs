@@ -92,7 +92,9 @@ namespace Kurumi.UI
                 if (Kurumi.Save.SaveSystem.Delete(slotIndex))
                 {
                     if (hintText != null) hintText.text = "已删除槽位 " + slotIndex;
+
                     var menu = GetComponentInParent<MainMenu>();
+                    if (menu == null) menu = Object.FindAnyObjectByType<MainMenu>(FindObjectsInactive.Include);
                     if (menu != null) menu.RefreshSlots();
                 }
                 else if (hintText != null)
