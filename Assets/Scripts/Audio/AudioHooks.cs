@@ -61,7 +61,11 @@ public class AudioHooks : MonoBehaviour
         if (board != null) board.CardRevealed += HandleCardRevealed;
 
         market = FindAnyObjectByType<MarketEventController>();
-        if (market != null) market.DisplayChanged += HandleEventDisplay;
+        if (market != null)
+        {
+            market.DisplayChanged += HandleEventDisplay;
+            lastEventCount = market.EventCount;
+        }
 
         stock = FindAnyObjectByType<StockController>();
         if (stock != null) stock.OnStockChanged += HandleStockChanged;
@@ -92,14 +96,18 @@ public class AudioHooks : MonoBehaviour
         else if (percent < 0f) audio.PlayLoss();
     }
 
-    // ---------- 事件面板刷新 ----------
-    private float lastEventSoundTime = -10f;
+    // ---------- 事件面板：只有真的多了一条事件才响 ----------
+    private int lastEventCount = -1;
 
     private void HandleEventDisplay()
     {
-        // DisplayChanged 会随面板多次刷新，节流一下，避免连响
-        if (Time.unscaledTime - lastEventSoundTime < 0.6f) return;
-        lastEventSoundTime = Time.unscaledTime;
+        if (market == null) return;
+
+        int count = market.EventCount;
+        bool isNew = lastEventCount >= 0 && count > lastEventCount;
+        lastEventCount = count;
+
+        if (!isNew) return;
 
         var audio = AudioManager.Instance;
         if (audio != null) audio.PlayEvent();
