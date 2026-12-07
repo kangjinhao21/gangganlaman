@@ -35,9 +35,7 @@ public class DayNightTheme : MonoBehaviour
     [SerializeField] private float nightThreshold = 0.5f;
 
     private bool isNight;
-    private readonly List<Graphic> tinted = new List<Graphic>();
-    private readonly List<Color> originalColors = new List<Color>();
-    private bool collected;
+    private readonly Dictionary<Graphic, Color> originals = new Dictionary<Graphic, Color>();
 
     private void Start()
     {
@@ -80,36 +78,37 @@ public class DayNightTheme : MonoBehaviour
         Transform root = tintRoot != null ? tintRoot : ResolveRoot();
         if (root == null) return;
 
-        if (!collected)
+        // 每次都按当前节点重新遍历：卡牌是每天重新实例化的，
+        // 只缓存一次的话新卡拿不到颜色。
+        var alive = new List<Graphic>();
+        foreach (var g in root.GetComponentsInChildren<Graphic>(true))
         {
-            tinted.Clear();
-            originalColors.Clear();
-            foreach (var g in root.GetComponentsInChildren<Graphic>(true))
-            {
-                if (g == null || g == portraitBackground) continue;
-                tinted.Add(g);
-                originalColors.Add(g.color);
-            }
-            collected = true;
-        }
+            if (g == null || g == portraitBackground) continue;
+            alive.Add(g);
 
-        for (int i = 0; i < tinted.Count; i++)
-        {
-            var g = tinted[i];
-            if (g == null) continue;
-            Color baseColor = originalColors[i];
-            if (night)
+            if (!originals.ContainsKey(g))
             {
-                g.color = new Color(
+                // 第一次见到它：此刻是白天色（新卡在白天生成），当成原色存起来
+                originals[g] = g.color;
+            }
+
+            Color baseColor = originals[g];
+            g.color = night
+                ? new Color(
                     baseColor.r * nightUiTint.r,
                     baseColor.g * nightUiTint.g,
                     baseColor.b * nightUiTint.b,
-                    baseColor.a);
-            }
-            else
-            {
-                g.color = baseColor;
-            }
+                    baseColor.a)
+                : baseColor;
+        }
+
+        // 清掉已销毁的键，避免字典越攒越大
+        if (originals.Count > alive.Count * 2)
+        {
+            var stale = new List<Graphic>();
+            foreach (var kv in originals)
+                if (kv.Key == null) stale.Add(kv.Key);
+            foreach (var k in stale) originals.Remove(k);
         }
     }
 
@@ -123,7 +122,6 @@ public class DayNightTheme : MonoBehaviour
     /// <summary>读档 / 重开时强制按当前时间重新判定一次。</summary>
     public void ForceRefresh()
     {
-        collected = false;
         Refresh(true);
     }
 }
