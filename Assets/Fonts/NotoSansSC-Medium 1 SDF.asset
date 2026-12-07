@@ -213,6 +213,64 @@ MonoBehaviour:
       m_LigatureGlyphID: 2075
     - m_ComponentGlyphIDs: 4d00000059000000u
       m_LigatureGlyphID: 2077
+    - m_ComponentGlyphIDs: 1200000011000000bd390000u
+      m_LigatureGlyphID: 2099
+    - m_ComponentGlyphIDs: 1200000011000000de3a0000u
+      m_LigatureGlyphID: 1812
+    - m_ComponentGlyphIDs: 120000001100000083440000u
+      m_LigatureGlyphID: 1964
+    - m_ComponentGlyphIDs: 1200000012000000bd390000u
+      m_LigatureGlyphID: 2100
+    - m_ComponentGlyphIDs: 1200000012000000de3a0000u
+      m_LigatureGlyphID: 1813
+    - m_ComponentGlyphIDs: 120000001200000083440000u
+      m_LigatureGlyphID: 1965
+    - m_ComponentGlyphIDs: 1200000013000000bd390000u
+      m_LigatureGlyphID: 2101
+    - m_ComponentGlyphIDs: 1200000013000000de3a0000u
+      m_LigatureGlyphID: 1814
+    - m_ComponentGlyphIDs: 120000001300000083440000u
+      m_LigatureGlyphID: 1966
+    - m_ComponentGlyphIDs: 1200000014000000bd390000u
+      m_LigatureGlyphID: 2102
+    - m_ComponentGlyphIDs: 120000001400000083440000u
+      m_LigatureGlyphID: 1967
+    - m_ComponentGlyphIDs: 1200000015000000bd390000u
+      m_LigatureGlyphID: 2103
+    - m_ComponentGlyphIDs: 120000001500000083440000u
+      m_LigatureGlyphID: 1968
+    - m_ComponentGlyphIDs: 1200000016000000bd390000u
+      m_LigatureGlyphID: 2104
+    - m_ComponentGlyphIDs: 120000001600000083440000u
+      m_LigatureGlyphID: 1969
+    - m_ComponentGlyphIDs: 1200000017000000bd390000u
+      m_LigatureGlyphID: 2105
+    - m_ComponentGlyphIDs: 120000001700000083440000u
+      m_LigatureGlyphID: 1970
+    - m_ComponentGlyphIDs: 1200000018000000bd390000u
+      m_LigatureGlyphID: 2106
+    - m_ComponentGlyphIDs: 120000001800000083440000u
+      m_LigatureGlyphID: 1971
+    - m_ComponentGlyphIDs: 1200000019000000bd390000u
+      m_LigatureGlyphID: 2107
+    - m_ComponentGlyphIDs: 120000001900000083440000u
+      m_LigatureGlyphID: 1972
+    - m_ComponentGlyphIDs: 120000001a000000bd390000u
+      m_LigatureGlyphID: 2108
+    - m_ComponentGlyphIDs: 120000001a00000083440000u
+      m_LigatureGlyphID: 1973
+    - m_ComponentGlyphIDs: 12000000bd390000u
+      m_LigatureGlyphID: 2090
+    - m_ComponentGlyphIDs: 12000000de3a0000u
+      m_LigatureGlyphID: 1803
+    - m_ComponentGlyphIDs: 1200000083440000u
+      m_LigatureGlyphID: 1955
+    - m_ComponentGlyphIDs: 19000000bd390000u
+      m_LigatureGlyphID: 2097
+    - m_ComponentGlyphIDs: 19000000de3a0000u
+      m_LigatureGlyphID: 1810
+    - m_ComponentGlyphIDs: 1900000083440000u
+      m_LigatureGlyphID: 1962
     m_GlyphPairAdjustmentRecords:
     - m_FirstAdjustmentRecord:
         m_GlyphIndex: 16
