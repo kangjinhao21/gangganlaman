@@ -155,6 +155,7 @@ public class AudioManager : MonoBehaviour
 
         if (!TryGetClip(clipName, out var clip))
         {
+            Debug.LogWarning($"[AudioManager] 找不到音频 {clipName}，已加载 {clips.Count} 个");
             currentBgm = "";
             return;
         }
@@ -163,6 +164,7 @@ public class AudioManager : MonoBehaviour
         bgmSource.clip = clip;
         bgmSource.loop = true;
         bgmSource.Play();
+        Debug.Log($"[AudioManager] BGM 播放 {clipName} len={clip.length:0.0}s vol={bgmSource.volume:0.00} muted={bgmSource.mute}");
     }
 
     public void StopBgm()
