@@ -130,6 +130,13 @@ public class GameResultPanel : MonoBehaviour
 
     public void Show(string title, string body, Color titleColor)
     {
+        // 通关时先解锁下一档天数模式（7 → 21 → 60 → 365 → 无限），文案要用到返回值
+        int unlockedDays = 0;
+        if (LastEnding != EndingKind.Bankruptcy)
+        {
+            unlockedDays = Kurumi.Core.GameMode.MarkCleared(Kurumi.Core.GameMode.Selected);
+        }
+
         ApplyEndingCg(LastEnding);
 
         if (titleText != null)
@@ -155,8 +162,6 @@ public class GameResultPanel : MonoBehaviour
         // 通关过一次，主菜单就永久换成胜利背景
         if (LastEnding != EndingKind.Bankruptcy)
         {
-            // 通关解锁下一档天数模式（7 → 21 → 60 → 365 → 无限）
-            int unlockedDays = Kurumi.Core.GameMode.MarkCleared(Kurumi.Core.GameMode.Selected);
             PlayerPrefs.SetInt(MainMenuVictoryKey, 1);
             PlayerPrefs.Save();
         }
