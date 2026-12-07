@@ -102,32 +102,48 @@ public class StockView : MonoBehaviour
         // 在这里写你的买入逻辑，读取 buyStockInput.text
     }
 
+    // 按比例填买入金额：向下取整到「买得起整股」的金额，避免 71.99 被写成 72 之后买不了
+    void FillBuyByRatio(decimal ratio)
+    {
+        if (stockController == null) return;
+
+        decimal money = stockController.Money;
+        decimal price = stockController.Stock != null ? stockController.Stock.price : 0m;
+        if (price <= 0m || money <= 0m) { buyStockInput.text = "0"; return; }
+
+        decimal amount = decimal.Floor(money * ratio);
+        int shares = (int)(amount / price);
+        if (shares <= 0) { buyStockInput.text = "0"; return; }
+
+        amount = shares * price;
+        buyStockInput.text = amount.ToString("0.##");
+    }
+
     // 买入25%
     void OnBuy25Percent()
     {
-        buyStockInput.text=(stockController.Money / 4).ToString("F0");
+        FillBuyByRatio(0.25m);
         Debug.Log("选择买入25%");
-        // 这里计算25%可买数量，赋值给 buyStockInput.text
     }
 
     // 买入50%
     void OnBuy50Percent()
     {
-        buyStockInput.text = (stockController.Money /2).ToString("F0");
+        FillBuyByRatio(0.5m);
         Debug.Log("选择买入50%");
     }
 
     // 买入75%
     void OnBuy75Percent()
     {
-        buyStockInput.text = (3*stockController.Money / 4).ToString("F0");
+        FillBuyByRatio(0.75m);
         Debug.Log("选择买入75%");
     }
 
     // 买入100%（满仓可买）
     void OnBuy100Percent()
     {
-        buyStockInput.text = ( stockController.Money ).ToString("F0");
+        FillBuyByRatio(1m);
         Debug.Log("选择买入100%");
     }
     #endregion

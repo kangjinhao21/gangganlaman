@@ -49,6 +49,13 @@ public class GameResultPanel : MonoBehaviour
     [SerializeField] private string bankruptTitle = "破产了……";
     [SerializeField] private string bankruptBodyFormat = "第 {0} 天债务到期，你还有 ¥{1:0.00} 没还上。";
 
+    [Header("结局 CG（从 Resources/EndingCG 按名字加载）")]
+    [System.NonSerialized] private Image backgroundImage;
+    private static readonly Color cgTint = new Color(0.78f, 0.78f, 0.82f, 1f);
+    private const string FailureCgPath = "EndingCG/end_failure";
+    private const string NormalCgPath = "EndingCG/end_normal";
+    private const string RichCgPath = "EndingCG/end_rich";
+
     [Header("颜色")]
     [SerializeField] private Color victoryColor = new Color(0.55f, 0.9f, 0.55f);
     [SerializeField] private Color richColor = new Color(1f, 0.85f, 0.35f);
@@ -123,6 +130,8 @@ public class GameResultPanel : MonoBehaviour
 
     public void Show(string title, string body, Color titleColor)
     {
+        ApplyEndingCg(LastEnding);
+
         if (titleText != null)
         {
             titleText.text = title;
@@ -147,6 +156,38 @@ public class GameResultPanel : MonoBehaviour
         GameSession.SetOver(LastEnding.ToString());
         SetGateGameOver(true);
         root.SetActive(true);
+    }
+
+    /// <summary>按结局换背景 CG：失败/普通胜利/暴富各一张。</summary>
+    private void ApplyEndingCg(EndingKind kind)
+    {
+        if (backgroundImage == null)
+        {
+            backgroundImage = GetComponent<Image>();
+            if (backgroundImage == null)
+            {
+                foreach (var img in GetComponentsInChildren<Image>(true))
+                {
+                    if (img.gameObject.name.Contains("背景")) { backgroundImage = img; break; }
+                }
+            }
+        }
+        if (backgroundImage == null) return;
+
+        string path = kind == EndingKind.Bankruptcy ? FailureCgPath
+                    : kind == EndingKind.RichVictory ? RichCgPath
+                    : NormalCgPath;
+        Sprite cg = Resources.Load<Sprite>(path);
+        if (cg == null) return;
+
+        backgroundImage.sprite = cg;
+        backgroundImage.type = Image.Type.Simple;
+        backgroundImage.preserveAspect = false;
+        Color tint = cgTint;
+        tint.a = 1f;
+        backgroundImage.color = tint;
+
+        if (bodyText != null) bodyText.color = new Color(1f, 0.97f, 0.93f, 1f);
     }
 
     public void Hide()
