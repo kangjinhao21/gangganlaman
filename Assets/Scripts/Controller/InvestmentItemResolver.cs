@@ -143,6 +143,25 @@ public class InvestmentItemResolver : MonoBehaviour
                 break;
         }
 
+        // 记入道具台账（供「小久的状态」面板查看）
+        string effectDetail;
+        if (item.effect == ItemEffect.Insurance)
+            effectDetail = cashDelta > 0m
+                ? "\u6295\u8d44\u4fdd\u9669\uff1a\u672c\u6b21\u4e8f\u635f\u83b7\u5f97\u8865\u507f \u00a5" + cashDelta.ToString("0.00")
+                : "\u6295\u8d44\u4fdd\u9669\uff1a\u672c\u6b21\u6ca1\u6709\u4e8f\u635f\uff0c\u672a\u4ea7\u751f\u8865\u507f";
+        else if (item.effect == ItemEffect.Leverage)
+            effectDetail = "\u6760\u6746\u534f\u8bae\uff1a\u672c\u6b21\u6da8\u8dcc\u5e45\u6309\u8986\u76d6\u7387\u653e\u5927 1.5 \u500d";
+        else
+            effectDetail = "\u6b62\u635f\u534f\u8bae\uff1a\u672c\u6b21\u8dcc\u5e45\u88ab\u622a\u65ad\u5728\u8986\u76d6\u672c\u91d1 8% \u4ee5\u5185";
+
+        Kurumi.Core.ItemUsageLog.Add(
+            item.itemName,
+            cashDelta > 0m
+                ? item.itemName + " \u5df2\u751f\u6548\uff0c\u8865\u507f \u00a5" + cashDelta.ToString("0.00")
+                : item.itemName + " \u5df2\u7ed3\u7b97",
+            effectDetail,
+            cashDelta);
+
         return percent;
     }
 }

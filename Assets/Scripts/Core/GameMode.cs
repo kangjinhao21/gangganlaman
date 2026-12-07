@@ -57,17 +57,32 @@ namespace Kurumi.Core
         }
 
         /// <summary>通关某一模式后调用：解锁它的下一档。</summary>
-        public static void MarkCleared(int days)
+        /// <summary>通关某一模式后调用：解锁它的下一档，返回新解锁的天数（0 表示没有新解锁）。</summary>
+        public static int MarkCleared(int days)
         {
             int index = IndexOf(days);
-            if (index < 0 || index + 1 >= Order.Length) return;
+            if (index < 0 || index + 1 >= Order.Length) return 0;
 
             int next = Order[index + 1];
-            if (IsUnlocked(next)) return;
+            if (IsUnlocked(next)) return 0;
 
             PlayerPrefs.SetInt(UnlockPrefix + next, 1);
             PlayerPrefs.Save();
             Debug.Log("[GameMode] 通关 " + Label(days) + "，解锁 " + Label(next));
+            return next;
+        }
+
+        /// <summary>是否解锁了 7 天以外的模式（决定开始菜单要不要弹选择面板）。</summary>
+        public static bool HasUnlockedBeyondDefault
+        {
+            get
+            {
+                for (int i = 1; i < Order.Length; i++)
+                {
+                    if (IsUnlocked(Order[i])) return true;
+                }
+                return false;
+            }
         }
 
         /// <summary>调试用：清空所有解锁。</summary>

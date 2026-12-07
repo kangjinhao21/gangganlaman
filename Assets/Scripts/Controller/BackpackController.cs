@@ -58,6 +58,9 @@ public class BackpackController : MonoBehaviour
         if (TryUseThroughAStage(data, out string stageReason, out bool handled))
             {
                 if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
+                Kurumi.Core.ItemUsageLog.Add(data.itemName,
+                    data.itemName + " 已使用",
+                    "走 A 侧正式接口生效（咖啡 / 网络 / 会员）");
                 return true;
             }
 
@@ -79,6 +82,22 @@ public class BackpackController : MonoBehaviour
 
         ApplyItemEffect(data);
         if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
+
+        bool investment = data.effect == ItemEffect.Insurance
+                       || data.effect == ItemEffect.Leverage
+                       || data.effect == ItemEffect.StopLoss;
+
+        Kurumi.Core.ItemUsageLog.Add(
+            data.itemName,
+            investment
+                ? data.itemName + " 已使用，等待下一次翻牌生效"
+                : data.itemName + " 已使用",
+            investment
+                ? "单次翻牌只允许一件投资道具生效，下次翻牌时结算"
+                : "效果已生效",
+            0m,
+            investment);
+
         return true;
     }
 

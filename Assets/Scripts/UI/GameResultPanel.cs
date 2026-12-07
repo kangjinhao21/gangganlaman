@@ -137,7 +137,14 @@ public class GameResultPanel : MonoBehaviour
             titleText.text = title;
             titleText.color = titleColor;
         }
-        if (bodyText != null) bodyText.text = body;
+        if (bodyText != null)
+        {
+            string suffix = unlockedDays > 0
+                ? "\n\n\u5df2\u89e3\u9501\u300c" + Kurumi.Core.GameMode.Label(unlockedDays)
+                  + "\u300d\u6a21\u5f0f\uff1a\u56de\u5230\u4e3b\u83dc\u5355\u70b9\u300c\u65b0\u6e38\u620f\u300d\u53ef\u9009\u62e9\u5929\u6570"
+                : "";
+            bodyText.text = body + suffix;
+        }
         if (restartButton != null) restartButton.gameObject.SetActive(true);
         if (AudioManager.Instance != null)
         {
@@ -149,7 +156,7 @@ public class GameResultPanel : MonoBehaviour
         if (LastEnding != EndingKind.Bankruptcy)
         {
             // 通关解锁下一档天数模式（7 → 21 → 60 → 365 → 无限）
-            Kurumi.Core.GameMode.MarkCleared(Kurumi.Core.GameMode.Selected);
+            int unlockedDays = Kurumi.Core.GameMode.MarkCleared(Kurumi.Core.GameMode.Selected);
             PlayerPrefs.SetInt(MainMenuVictoryKey, 1);
             PlayerPrefs.Save();
         }

@@ -88,8 +88,23 @@ namespace Kurumi.UI
                 continueLabel.text = hasSave ? "继续游戏（槽位 " + latest + "）" : "继续游戏";
         }
 
+        private bool skipModePanel;
+
+        /// <summary>给模式选择面板用的入口：选完模式后直接开局，不再弹面板。</summary>
+        public void StartNewGameWithChosenMode()
+        {
+            skipModePanel = true;
+            StartNewGame();
+        }
+
         private void StartNewGame()
         {
+            if (!skipModePanel && Kurumi.Core.GameMode.HasUnlockedBeyondDefault)
+            {
+                Kurumi.UI.ModeSelectPanel.Show(StartNewGameWithChosenMode);
+                return;
+            }
+            skipModePanel = false;
             MenuReturn.LoadGame();
         }
 
