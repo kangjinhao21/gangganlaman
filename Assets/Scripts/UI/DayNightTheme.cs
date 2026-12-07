@@ -69,6 +69,9 @@ public class DayNightTheme : MonoBehaviour
         }
 
         ApplyUiTint(night);
+
+        // 背景音乐跟着昼夜走
+        if (AudioManager.Instance != null) AudioManager.Instance.SetNight(night);
     }
 
     private void ApplyUiTint(bool night)

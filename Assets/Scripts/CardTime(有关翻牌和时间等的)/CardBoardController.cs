@@ -192,6 +192,7 @@ public partial class CardBoardController : MonoBehaviour
         if (label != null) label.text = FormatPercent(percent);
         // 只有业务翻牌成功才播放翻面，失败不能只翻外观。
         b.GetComponent<GH.Game.UI.CardFaceFlip>()?.RevealAfterCommit();
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlip();
 
         // 通知其他系统本次翻牌的涨跌结果
         CardRevealed?.Invoke(percent);
