@@ -22,7 +22,7 @@ namespace Kurumi.UI
         {
             if (instance == null)
             {
-                var go = new GameObject("CharacterStatsPanel");
+                var go = new GameObject("CharacterStatsPanel", typeof(RectTransform));
                 instance = go.AddComponent<CharacterStatsPanel>();
             }
             instance.gameObject.SetActive(true);

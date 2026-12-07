@@ -38,30 +38,32 @@ namespace Kurumi.UI
             }
 
             if (target == null) return;
-            if (target.GetComponent<Button>() != null) return;
 
-            // 立绘面板本身是空 RectTransform，子物体的 Image 还要挡点击，
-            // 所以给它补一层透明 Image 当射线接收面，再把子物体的 raycast 关掉。
-            var hit = target.GetComponent<Image>();
+            // 按钮挂在立绘面板的第一个子节点上（面板根是空 RectTransform，挂根部点不到）。
+            Transform host = target.childCount > 0 ? target.GetChild(0) : target;
+            if (host.GetComponent<Button>() != null) return;
+
+            // 子节点里立绘 Image 会吃掉点击：给它自己补透明射线层，别的子 Image 关掉 raycast。
+            var hit = host.GetComponent<Image>();
             if (hit == null)
             {
-                hit = target.gameObject.AddComponent<Image>();
+                hit = host.gameObject.AddComponent<Image>();
                 hit.color = new Color(0f, 0f, 0f, 0f);
-                hit.raycastTarget = true;
             }
+            hit.raycastTarget = true;
 
-            foreach (var img in target.GetComponentsInChildren<Image>(true))
+            foreach (var img in host.GetComponentsInChildren<Image>(true))
             {
-                if (img.gameObject == target.gameObject) continue;
+                if (img == hit) continue;
                 img.raycastTarget = false;
             }
 
-            var button = target.gameObject.AddComponent<Button>();
+            var button = host.gameObject.AddComponent<Button>();
             button.targetGraphic = hit;
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(CharacterStatsPanel.Show);
 
-            Debug.Log("[CharacterStats] 立绘面板已可点击：点它查看小久的状态");
+            Debug.Log("[CharacterStats] 立绘可点击（挂在 " + host.name + "）：点它查看小久的状态");
         }
     }
 }

@@ -16,12 +16,14 @@ namespace Kurumi.UI
         {
             if (instance == null)
             {
-                var go = new GameObject("ModeSelectPanel");
+                var go = new GameObject("ModeSelectPanel", typeof(RectTransform));
                 instance = go.AddComponent<ModeSelectPanel>();
             }
             instance.onPicked = picked;
             instance.Build();
             instance.gameObject.SetActive(true);
+            Debug.Log("[ModeSelect] 天数模式面板已打开，已解锁：" +
+                      string.Join("/", System.Array.FindAll(GameMode.Order, GameMode.IsUnlocked)));
         }
 
         private void Build()
@@ -32,6 +34,11 @@ namespace Kurumi.UI
             }
 
             var canvas = FindCanvas();
+            if (canvas == null)
+            {
+                Debug.LogError("[ModeSelect] 找不到 Canvas，面板无法显示");
+                return;
+            }
             transform.SetParent(canvas, false);
             var root = (RectTransform)transform;
             root.anchorMin = Vector2.zero;
