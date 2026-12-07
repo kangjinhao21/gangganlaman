@@ -24,6 +24,12 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private TMP_Text[] slotLabels = new TMP_Text[SaveSystem.SlotCount];
     [SerializeField] private Button closeSlotButton;
 
+    [Header("通关后换用的背景")]
+    [Tooltip("主菜单背景图（平时用白天房间图）")]
+    [SerializeField] private Image backgroundImage;
+    [Tooltip("通关一次后换成的图；留空则保持原背景")]
+    [SerializeField] private Sprite victoryBackground;
+
     private void Awake()
     {
         Time.timeScale = 1f;
@@ -48,10 +54,21 @@ public class MainMenu : MonoBehaviour
     private void Start()
     {
         RefreshContinue();
+        ApplyVictoryBackground();
 
         if (MenuReturn.FromPause && hintText != null)
             hintText.text = "已返回主菜单";
         MenuReturn.FromPause = false;
+    }
+
+    /// <summary>通关过一次之后，主菜单永久用胜利背景。</summary>
+    private void ApplyVictoryBackground()
+    {
+        if (backgroundImage == null || victoryBackground == null) return;
+        if (PlayerPrefs.GetInt(GameResultPanel.MainMenuVictoryKey, 0) == 0) return;
+
+        backgroundImage.sprite = victoryBackground;
+        backgroundImage.color = Color.white;
     }
 
     private void RefreshContinue()
