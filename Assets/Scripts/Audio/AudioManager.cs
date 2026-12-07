@@ -9,7 +9,24 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public class AudioManager : MonoBehaviour
 {
-    public static AudioManager Instance { get; private set; }
+    private static AudioManager instance;
+
+    /// <summary>单例；第一次用的时候自动建，任何脚本都能直接取。</summary>
+    public static AudioManager Instance
+    {
+        get
+        {
+            if (instance != null) return instance;
+            instance = FindAnyObjectByType<AudioManager>();
+            if (instance == null)
+            {
+                var go = new GameObject("AudioManager");
+                instance = go.AddComponent<AudioManager>();
+            }
+            return instance;
+        }
+        private set => instance = value;
+    }
 
     private const string PrefMusic = "audio_music_volume";
     private const string PrefSfx = "audio_sfx_volume";
@@ -51,6 +68,8 @@ public class AudioManager : MonoBehaviour
         }
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        if (GetComponent<AudioHooks>() == null) gameObject.AddComponent<AudioHooks>();
 
         bgmSource = gameObject.AddComponent<AudioSource>();
         bgmSource.loop = true;
