@@ -1,0 +1,102 @@
+using UnityEngine;
+
+namespace Kurumi.Core
+{
+    /// <summary>
+    /// 通关解锁的天数模式。7 天是默认；通关 7 天解锁 21 天，依次往后，365 天通关解锁无限期。
+    /// 解锁进度存 PlayerPrefs，跨存档、跨启动保留。
+    /// </summary>
+    public static class GameMode
+    {
+        public const int Infinite = 0;
+
+        private const string SelectedKey = "mode_selected_days";
+        private const string UnlockPrefix = "mode_unlocked_days_";
+
+        /// <summary>按解锁顺序排列，Infinite 放最后。</summary>
+        public static readonly int[] Order = { 7, 21, 60, 365, Infinite };
+
+        private static int selected = -1;
+
+        public static int Selected
+        {
+            get
+            {
+                if (selected < 0) selected = Load();
+                return selected;
+            }
+        }
+
+        public static string Label(int days) => days == Infinite ? "无限期" : days + " 天";
+
+        public static bool IsUnlocked(int days)
+        {
+            if (days == 7) return true;
+            return PlayerPrefs.GetInt(UnlockPrefix + days, 0) == 1;
+        }
+
+        public static void Select(int days)
+        {
+            selected = IsUnlocked(days) ? days : 7;
+            PlayerPrefs.SetInt(SelectedKey, selected);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>切到下一个已解锁的模式；没有别的解锁项时停在当前。</summary>
+        public static int CycleNext()
+        {
+            int start = IndexOf(Selected);
+            for (int step = 1; step <= Order.Length; step++)
+            {
+                int candidate = Order[(start + step) % Order.Length];
+                if (!IsUnlocked(candidate)) continue;
+                Select(candidate);
+                return Selected;
+            }
+            return Selected;
+        }
+
+        /// <summary>通关某一模式后调用：解锁它的下一档。</summary>
+        public static void MarkCleared(int days)
+        {
+            int index = IndexOf(days);
+            if (index < 0 || index + 1 >= Order.Length) return;
+
+            int next = Order[index + 1];
+            if (IsUnlocked(next)) return;
+
+            PlayerPrefs.SetInt(UnlockPrefix + next, 1);
+            PlayerPrefs.Save();
+            Debug.Log("[GameMode] 通关 " + Label(days) + "，解锁 " + Label(next));
+        }
+
+        /// <summary>调试用：清空所有解锁。</summary>
+        public static void ResetUnlocks()
+        {
+            foreach (int days in Order)
+            {
+                PlayerPrefs.DeleteKey(UnlockPrefix + days);
+            }
+            PlayerPrefs.DeleteKey(SelectedKey);
+            selected = -1;
+            PlayerPrefs.Save();
+        }
+
+        public static int ToDueDay(int days) => days == Infinite ? int.MaxValue : days;
+
+        private static int Load()
+        {
+            int days = PlayerPrefs.GetInt(SelectedKey, 7);
+            return IsUnlocked(days) ? days : 7;
+        }
+
+        private static int IndexOf(int days)
+        {
+            for (int i = 0; i < Order.Length; i++)
+            {
+                if (Order[i] == days) return i;
+            }
+            return -1;
+        }
+    }
+}

@@ -27,6 +27,9 @@ public class DebtController : MonoBehaviour
 
     private void Start()
     {
+        // 天数模式：默认 7 天，通关后会解锁 21/60/365/无限
+        dueDay = Kurumi.Core.GameMode.ToDueDay(Kurumi.Core.GameMode.Selected);
+
         Debt = initialDebt;
         OnDebtChanged?.Invoke(Debt);
     }

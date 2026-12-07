@@ -32,6 +32,9 @@ namespace Kurumi.UI
         [Tooltip("通关一次后换成的图；留空则保持原背景")]
         [SerializeField] private Sprite victoryBackground;
 
+        [Header("Mode")]
+        [SerializeField] private TMP_Text modeLabel;
+
         private void Awake()
         {
             Time.timeScale = 1f;
@@ -42,6 +45,8 @@ namespace Kurumi.UI
             if (continueButton != null) continueButton.onClick.AddListener(ContinueGame);
             if (loadButton != null) loadButton.onClick.AddListener(OpenSlots);
             if (quitButton != null) quitButton.onClick.AddListener(QuitGame);
+
+            RefreshModeLabel();
             if (closeSlotButton != null) closeSlotButton.onClick.AddListener(() => slotPanel.SetActive(false));
 
             for (int i = 0; i < slotButtons.Length; i++)
@@ -153,6 +158,33 @@ namespace Kurumi.UI
 
             SaveSystem.LoadDeferred(pendingSlot);
             pendingSlot = 0;
+        }
+
+        private void Update()
+        {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null && keyboard.mKey.wasPressedThisFrame)
+            {
+                Kurumi.Core.GameMode.CycleNext();
+                RefreshModeLabel();
+            }
+        }
+
+        private void RefreshModeLabel()
+        {
+            var unlocked = new System.Text.StringBuilder();
+            foreach (int days in Kurumi.Core.GameMode.Order)
+            {
+                if (!Kurumi.Core.GameMode.IsUnlocked(days)) continue;
+                if (unlocked.Length > 0) unlocked.Append("/");
+                unlocked.Append(Kurumi.Core.GameMode.Label(days));
+            }
+
+            string text = "\u6a21\u5f0f\uff1a" + Kurumi.Core.GameMode.Label(Kurumi.Core.GameMode.Selected)
+                        + "\uff08\u6309 M \u5207\u6362\uff09 | \u5df2\u89e3\u9501 " + unlocked;
+
+            if (modeLabel != null) modeLabel.text = text;
+            else if (hintText != null) hintText.text = text;
         }
 
         private void QuitGame()
