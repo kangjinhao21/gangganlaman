@@ -56,7 +56,10 @@ public class BackpackController : MonoBehaviour
         // ① 有 A 侧正式接口的道具（速溶咖啡 / 高速网络 / 临时订阅会员）先走 A：
         //    只有 A 执行成功才扣物，避免"效果没生效但道具被吞"。
         if (TryUseThroughAStage(data, out string stageReason, out bool handled))
-            return true;
+            {
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
+                return true;
+            }
 
         if (handled)
         {
@@ -75,6 +78,7 @@ public class BackpackController : MonoBehaviour
         if (!playerModel.ItemSubtract(data.itemName)) return false;
 
         ApplyItemEffect(data);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
         return true;
     }
 

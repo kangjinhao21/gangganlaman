@@ -127,6 +127,11 @@ public class GameResultPanel : MonoBehaviour
         }
         if (bodyText != null) bodyText.text = body;
         if (restartButton != null) restartButton.gameObject.SetActive(true);
+        if (AudioManager.Instance != null)
+        {
+            if (LastEnding == EndingKind.Bankruptcy) AudioManager.Instance.PlayFailure();
+            else AudioManager.Instance.PlayVictory();
+        }
         AnyShown = true;
         // 业务级终局位：A 的 AInteractionGate 接进来后直接读这个，不用猜面板显不显示
         GameSession.SetOver(LastEnding.ToString());
