@@ -38,7 +38,28 @@ public class DebtHud : MonoBehaviour
 
         debt.OnDebtChanged += Refresh;
         debt.OnBankrupt += HandleBankrupt;
+        debt.OnVictory += HandleVictory;
+
+        // 现金一变，还款按钮的可用状态就要重算，否则钱够了按钮还是灰的
+        if (economy != null) economy.OnMoneyChanged += HandleMoneyChanged;
+        if (TimeController.Instance != null) TimeController.Instance.DayStarted += HandleNewDay;
+
         Refresh(debt.Debt);
+    }
+
+    private void HandleNewDay()
+    {
+        Refresh(debt != null ? debt.Debt : 0m);
+    }
+
+    private void HandleMoneyChanged(decimal _)
+    {
+        Refresh(debt != null ? debt.Debt : 0m);
+    }
+
+    private void HandleVictory()
+    {
+        Refresh(0m);
     }
 
     private void OnDestroy()
@@ -46,6 +67,9 @@ public class DebtHud : MonoBehaviour
         if (debt == null) return;
         debt.OnDebtChanged -= Refresh;
         debt.OnBankrupt -= HandleBankrupt;
+        debt.OnVictory -= HandleVictory;
+        if (economy != null) economy.OnMoneyChanged -= HandleMoneyChanged;
+        if (TimeController.Instance != null) TimeController.Instance.DayStarted -= HandleNewDay;
     }
 
     /// <summary>供外部（如还款按钮的回调）主动刷新。</summary>

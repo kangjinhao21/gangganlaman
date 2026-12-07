@@ -54,6 +54,9 @@ namespace GH.Game.UI
                 label.alignment = TMPro.TextAlignmentOptions.Center;
             }
 
+            // 预制体上 Image 直接换的图优先当牌背，避免“改了预制体但运行时被字段覆盖”
+            if (faceImage != null && faceImage.sprite != null) backSprite = faceImage.sprite;
+
             ApplyFace(false);
         }
 

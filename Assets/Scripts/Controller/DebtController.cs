@@ -52,6 +52,9 @@ public class DebtController : MonoBehaviour
         Day++;
         AccrueInterest();
         CheckDue();
+
+        // 天数变了但欠款没变时，UI 也要刷新（否则“距到期 X 天”不会动）
+        OnDebtChanged?.Invoke(Debt);
     }
 
     private void AccrueInterest()
