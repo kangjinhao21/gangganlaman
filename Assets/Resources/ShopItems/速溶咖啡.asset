@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
-  m_Name: 速溶咖啡
+  m_Name: "\u901F\u6EB6\u5496\u5561"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: 速溶咖啡
+  itemName: "\u901F\u6EB6\u5496\u5561"
   ItemType: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c1549d27c7b82df48a1cc8f718e2af18, type: 3}
   timely: 1
   canUse: 1
   size: 1
@@ -22,4 +22,4 @@ MonoBehaviour:
   unlockDay: 1
   shopWeight: 100
   effect: 1
-  text: 喝一杯，立刻多 1 格行动时间。
+  text: "\u559D\u4E00\u676F\uFF0C\u7ACB\u523B\u591A 1 \u683C\u884C\u52A8\u65F6\u95F4\u3002"

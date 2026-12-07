@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
-  m_Name: 止损协议
+  m_Name: "\u6B62\u635F\u534F\u8BAE"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: 止损协议
+  itemName: "\u6B62\u635F\u534F\u8BAE"
   ItemType: 2
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e312775ceaf5c3e479b1bb633ebaf692, type: 3}
   timely: 1
   canUse: 1
   size: 1
@@ -22,4 +22,4 @@ MonoBehaviour:
   unlockDay: 1
   shopWeight: 100
   effect: 8
-  text: 本次翻牌最大亏损锁定在 8%，超出部分不算。
+  text: "\u672C\u6B21\u7FFB\u724C\u6700\u5927\u4E8F\u635F\u9501\u5B9A\u5728 8%\uFF0C\u8D85\u51FA\u90E8\u5206\u4E0D\u7B97\u3002"
