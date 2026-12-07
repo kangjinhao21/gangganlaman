@@ -32,6 +32,15 @@ public class AudioManager : MonoBehaviour
     public float MusicVolume => musicVolume;
     public float SfxVolume => sfxVolume;
 
+    /// <summary>任何场景启动都会自动建一个，主菜单里不需要手动放物体。</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Bootstrap()
+    {
+        if (Instance != null) return;
+        var go = new GameObject("AudioManager");
+        go.AddComponent<AudioManager>();
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
