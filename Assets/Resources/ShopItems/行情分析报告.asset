@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
-  m_Name: 行情分析报告
+  m_Name: "\u884C\u60C5\u5206\u6790\u62A5\u544A"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: 行情分析报告
+  itemName: "\u884C\u60C5\u5206\u6790\u62A5\u544A"
   ItemType: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 41277cae47ebad041b365081ef27f382, type: 3}
   timely: 1
   canUse: 1
   size: 1
@@ -22,4 +22,4 @@ MonoBehaviour:
   unlockDay: 2
   shopWeight: 100
   effect: 0
-  text: 第 2 天解锁的付费情报，对你的判断更有参考价值。
+  text: "\u7B2C 2 \u5929\u89E3\u9501\u7684\u4ED8\u8D39\u60C5\u62A5\uFF0C\u5BF9\u4F60\u7684\u5224\u65AD\u66F4\u6709\u53C2\u8003\u4EF7\u503C\u3002"

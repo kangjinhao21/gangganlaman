@@ -30,6 +30,10 @@ public class DayNightTheme : MonoBehaviour
     [Tooltip("乘算系数：越小越暗，偏蓝就把 B 留高")]
     [SerializeField] private Color nightUiTint = new Color(0.58f, 0.62f, 0.86f, 1f);
 
+    [Header("道具按钮（商店 / 背包）的夜间色调")]
+    [Tooltip("道具条目是打开面板时才实例化的，所以要单独给更强一点的蓝色")]
+    [SerializeField] private Color nightItemTint = new Color(0.40f, 0.55f, 0.98f, 1f);
+
     [Header("作用范围")]
     [Tooltip("留空则用本物体所在的 Canvas；只处理这个根节点下的 Graphic")]
     [SerializeField] private Transform tintRoot;
@@ -39,6 +43,7 @@ public class DayNightTheme : MonoBehaviour
     [SerializeField] private float nightThreshold = 0.5f;
 
     private bool isNight;
+    private float lastApplyTime = -10f;
     private readonly Dictionary<Graphic, Color> originals = new Dictionary<Graphic, Color>();
 
     private void Start()
@@ -49,6 +54,10 @@ public class DayNightTheme : MonoBehaviour
     private void Update()
     {
         Refresh(false);
+
+        // 商店 / 背包的道具是打开面板时才实例化的，夜里新生成的要补上色
+        if (isNight && Time.unscaledTime - lastApplyTime > 0.5f)
+            ApplyUiTint(true);
     }
 
     private void Refresh(bool force)
@@ -76,6 +85,7 @@ public class DayNightTheme : MonoBehaviour
 
     private void ApplyUiTint(bool night)
     {
+        lastApplyTime = Time.unscaledTime;
         if (!tintUI) return;
 
         // 角色窗口：优先换夜景图；换图之后仍然叠夜色，
@@ -111,11 +121,12 @@ public class DayNightTheme : MonoBehaviour
             }
 
             Color baseColor = originals[g];
+            Color tint = IsItemButton(g) ? nightItemTint : nightUiTint;
             g.color = night
                 ? new Color(
-                    baseColor.r * nightUiTint.r,
-                    baseColor.g * nightUiTint.g,
-                    baseColor.b * nightUiTint.b,
+                    baseColor.r * tint.r,
+                    baseColor.g * tint.g,
+                    baseColor.b * tint.b,
                     baseColor.a)
                 : baseColor;
         }
@@ -128,6 +139,14 @@ public class DayNightTheme : MonoBehaviour
                 if (kv.Key == null) stale.Add(kv.Key);
             foreach (var k in stale) originals.Remove(k);
         }
+    }
+
+    /// <summary>判断这个 Graphic 是不是商店 / 背包里的道具按钮。</summary>
+    private bool IsItemButton(Graphic graphic)
+    {
+        if (graphic.GetComponentInParent<ShopItems>(true) != null) return true;
+        if (graphic.GetComponentInParent<BackpackItems>(true) != null) return true;
+        return false;
     }
 
     private Transform ResolveRoot()

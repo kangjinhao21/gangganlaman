@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
-  m_Name: 临时订阅会员
+  m_Name: "\u4E34\u65F6\u8BA2\u9605\u4F1A\u5458"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: 临时订阅会员
+  itemName: "\u4E34\u65F6\u8BA2\u9605\u4F1A\u5458"
   ItemType: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f5302446d6d7706459adc610482aeee5, type: 3}
   timely: 1
   canUse: 1
   size: 1
@@ -22,4 +22,4 @@ MonoBehaviour:
   unlockDay: 1
   shopWeight: 100
   effect: 5
-  text: 开通期间每次阅读信息少花 1 格，最多生效 2 次。
+  text: "\u5F00\u901A\u671F\u95F4\u6BCF\u6B21\u9605\u8BFB\u4FE1\u606F\u5C11\u82B1 1 \u683C\uFF0C\u6700\u591A\u751F\u6548 2 \u6B21\u3002"

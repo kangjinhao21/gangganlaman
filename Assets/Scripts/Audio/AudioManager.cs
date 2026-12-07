@@ -44,7 +44,7 @@ public class AudioManager : MonoBehaviour
     private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
     private string currentBgm = "";
     private bool isNightBgm;
-    private float sfxCooldown;
+    private readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
 
     public float MusicVolume => musicVolume;
     public float SfxVolume => sfxVolume;
@@ -165,9 +165,10 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySfx(string clipName, float volumeScale = 1f)
     {
-        // 防止同一帧里翻牌/结算叠成噪音
-        if (Time.unscaledTime - sfxCooldown < 0.02f) return;
-        sfxCooldown = Time.unscaledTime;
+        // 同一个音效短时间内只放一次（翻牌和结算会连着触发），
+        // 但不同音效不再互相压制——否则翻牌音会把随后的涨跌音吃掉。
+        if (lastPlayed.TryGetValue(clipName, out float last) && Time.unscaledTime - last < 0.02f) return;
+        lastPlayed[clipName] = Time.unscaledTime;
 
         if (!TryGetClip(clipName, out var clip)) return;
         sfxSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
@@ -181,8 +182,17 @@ public class AudioManager : MonoBehaviour
     public void PlayEvent() => PlaySfx("06_event");
     public void PlaySoldOut() => PlaySfx("07_sold_out");
     public void PlayUiClick() => PlaySfx("08_ui_click", 0.7f);
-    public void PlayVictory() => PlaySfx("09_final_victory");
-    public void PlayFailure() => PlaySfx("10_final_failure");
+    public void PlayVictory()
+    {
+        PlaySfx("09_final_victory");
+        DuckBgm(3.5f);
+    }
+
+    public void PlayFailure()
+    {
+        PlaySfx("10_final_failure");
+        DuckBgm(3.5f);
+    }
     public void PlayItemUse() => PlaySfx("14_item_use", 0.85f);
 
     /// <summary>按金额正负播盈亏音，超过阈值用“大赚/大亏”。</summary>
@@ -215,8 +225,34 @@ public class AudioManager : MonoBehaviour
 
     private void ApplyVolumes()
     {
-        if (bgmSource != null) bgmSource.volume = musicVolume;
+        if (bgmSource != null) bgmSource.volume = musicVolume * (ducking ? DuckFactor : 1f);
         if (sfxSource != null) sfxSource.volume = sfxVolume;
+    }
+
+    // ---------------- 结局音效时压低 BGM ----------------
+
+    private const float DuckFactor = 0.25f;
+    private float duckUntil = -1f;
+    private bool ducking;
+
+    /// <summary>播结局音效时把 BGM 压到 25%，过一会儿淡回来。</summary>
+    public void DuckBgm(float seconds = 3.5f)
+    {
+        duckUntil = Time.unscaledTime + Mathf.Max(0.2f, seconds);
+        ducking = true;
+        ApplyVolumes();
+    }
+
+    private void Update()
+    {
+        if (!ducking) return;
+
+        if (Time.unscaledTime >= duckUntil)
+        {
+            ducking = false;
+            duckUntil = -1f;
+            ApplyVolumes();
+        }
     }
 
     private bool TryGetClip(string name, out AudioClip clip)

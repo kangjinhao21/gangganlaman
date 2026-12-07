@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
-  m_Name: 杠杆协议
+  m_Name: "\u6760\u6746\u534F\u8BAE"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: 杠杆协议
+  itemName: "\u6760\u6746\u534F\u8BAE"
   ItemType: 3
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f437e9d0bb2dbc44c990370f012927f3, type: 3}
   timely: 1
   canUse: 1
   size: 1
@@ -22,4 +22,4 @@ MonoBehaviour:
   unlockDay: 1
   shopWeight: 100
   effect: 7
-  text: 本次翻牌盈亏放大到 1.5 倍，赚得多亏得也多。
+  text: "\u672C\u6B21\u7FFB\u724C\u76C8\u4E8F\u653E\u5927\u5230 1.5 \u500D\uFF0C\u8D5A\u5F97\u591A\u4E8F\u5F97\u4E5F\u591A\u3002"

@@ -13,6 +13,9 @@ using Kurumi.Save;
 /// </summary>
 public class GameResultPanel : MonoBehaviour
 {
+    /// <summary>通关标记：主菜单读这个决定用不用胜利背景。</summary>
+    public const string MainMenuVictoryKey = "menu_victory_unlocked";
+
     public enum EndingKind
     {
         NormalVictory,
@@ -131,6 +134,13 @@ public class GameResultPanel : MonoBehaviour
         {
             if (LastEnding == EndingKind.Bankruptcy) AudioManager.Instance.PlayFailure();
             else AudioManager.Instance.PlayVictory();
+        }
+
+        // 通关过一次，主菜单就永久换成胜利背景
+        if (LastEnding != EndingKind.Bankruptcy)
+        {
+            PlayerPrefs.SetInt(MainMenuVictoryKey, 1);
+            PlayerPrefs.Save();
         }
         AnyShown = true;
         // 业务级终局位：A 的 AInteractionGate 接进来后直接读这个，不用猜面板显不显示

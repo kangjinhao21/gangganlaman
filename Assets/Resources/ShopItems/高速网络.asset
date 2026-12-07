@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
-  m_Name: 高速网络
+  m_Name: "\u9AD8\u901F\u7F51\u7EDC"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: 高速网络
+  itemName: "\u9AD8\u901F\u7F51\u7EDC"
   ItemType: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5ee3763fde7ac7d4bb2a111cabe7ff99, type: 3}
   timely: 1
   canUse: 1
   size: 1
@@ -22,4 +22,4 @@ MonoBehaviour:
   unlockDay: 1
   shopWeight: 100
   effect: 2
-  text: 当天下一次阅读信息类内容时，少花 1 格时间。
+  text: "\u5F53\u5929\u4E0B\u4E00\u6B21\u9605\u8BFB\u4FE1\u606F\u7C7B\u5185\u5BB9\u65F6\uFF0C\u5C11\u82B1 1 \u683C\u65F6\u95F4\u3002"
