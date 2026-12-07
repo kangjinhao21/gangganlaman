@@ -23,6 +23,24 @@ namespace Kurumi.Save
 
         public static bool Exists(int slot) => File.Exists(PathFor(slot));
 
+        /// <summary>删除某个槽位的存档文件。返回是否真的删掉了。</summary>
+        public static bool Delete(int slot)
+        {
+            LastError = null;
+            try
+            {
+                string path = PathFor(slot);
+                if (!File.Exists(path)) return false;
+                File.Delete(path);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Fail("删除存档 " + slot + " 失败：" + e.Message);
+                return false;
+            }
+        }
+
         /// <summary>读取存档内容，不存在或损坏返回 null。</summary>
         public static GameSaveData Peek(int slot)
         {
