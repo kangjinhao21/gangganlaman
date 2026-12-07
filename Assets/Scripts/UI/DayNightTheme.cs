@@ -21,6 +21,10 @@ public class DayNightTheme : MonoBehaviour
     [SerializeField] private Color dayTint = Color.white;
     [SerializeField] private Color nightTint = new Color(0.52f, 0.58f, 0.82f, 1f);
 
+    [Header("角色窗口的昼 / 夜底图（有夜景图就直接换图，不再叠色）")]
+    [SerializeField] private Sprite portraitDaySprite;
+    [SerializeField] private Sprite portraitNightSprite;
+
     [Header("夜间整体色调（乘在处理范围内的所有 UI 上）")]
     [SerializeField] private bool tintUI = true;
     [Tooltip("乘算系数：越小越暗，偏蓝就把 B 留高")]
@@ -71,9 +75,20 @@ public class DayNightTheme : MonoBehaviour
     {
         if (!tintUI) return;
 
-        // 角色窗口单独叠色（不参与整体乘算，避免叠两次）
+        // 角色窗口：优先换夜景图；换图之后仍然叠夜色，
+        // 这样夜景图里自带的边框也跟整套 UI 一样偏蓝偏深，不会突兀。
         if (portraitBackground != null)
-            portraitBackground.color = night ? nightTint : dayTint;
+        {
+            if (portraitNightSprite != null && portraitDaySprite != null)
+            {
+                portraitBackground.sprite = night ? portraitNightSprite : portraitDaySprite;
+                portraitBackground.color = night ? nightTint : Color.white;
+            }
+            else
+            {
+                portraitBackground.color = night ? nightTint : dayTint;
+            }
+        }
 
         Transform root = tintRoot != null ? tintRoot : ResolveRoot();
         if (root == null) return;
