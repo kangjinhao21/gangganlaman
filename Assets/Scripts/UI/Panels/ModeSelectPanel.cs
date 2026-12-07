@@ -6,91 +6,98 @@ using UnityEngine.UI;
 
 namespace Kurumi.UI
 {
-    /// <summary>开始菜单的“选择天数模式”面板。只在解锁了 7 天以外的模式时弹出。</summary>
+    /// <summary>
+    /// 开始菜单的「选择天数模式」面板。
+    /// 结构在场景里（Canvas/主菜单面板/模式选择），本脚本只负责填文字和响应点击。
+    /// </summary>
     public class ModeSelectPanel : MonoBehaviour
     {
         private static ModeSelectPanel instance;
+
+        [SerializeField] private GameObject visibleRoot;
+        [SerializeField] private TMP_Text titleText;
+        [SerializeField] private TMP_Text tipText;
+        [SerializeField] private Button[] modeButtons;
+        [SerializeField] private TMP_Text[] modeLabels;
+        [SerializeField] private Button cancelButton;
+
         private Action onPicked;
+
+        public static ModeSelectPanel Instance => instance;
+
+        private void Awake()
+        {
+            instance = this;
+            if (visibleRoot == null) visibleRoot = gameObject;
+            visibleRoot.SetActive(false);
+
+            if (cancelButton != null)
+            {
+                cancelButton.onClick.RemoveAllListeners();
+                cancelButton.onClick.AddListener(Close);
+            }
+
+            if (modeButtons != null)
+            {
+                for (int i = 0; i < modeButtons.Length; i++)
+                {
+                    int index = i;
+                    if (modeButtons[i] == null) continue;
+                    modeButtons[i].onClick.RemoveAllListeners();
+                    modeButtons[i].onClick.AddListener(() => PickIndex(index));
+                }
+            }
+        }
 
         public static void Show(Action picked)
         {
             if (instance == null)
             {
-                var go = new GameObject("ModeSelectPanel", typeof(RectTransform));
-                instance = go.AddComponent<ModeSelectPanel>();
-            }
-            instance.onPicked = picked;
-            instance.Build();
-            instance.gameObject.SetActive(true);
-            Debug.Log("[ModeSelect] 天数模式面板已打开，已解锁：" +
-                      string.Join("/", System.Array.FindAll(GameMode.Order, GameMode.IsUnlocked)));
-        }
-
-        private void Build()
-        {
-            for (int i = transform.childCount - 1; i >= 0; i--)
-            {
-                Destroy(transform.GetChild(i).gameObject);
-            }
-
-            var canvas = FindCanvas();
-            if (canvas == null)
-            {
-                Debug.LogError("[ModeSelect] 找不到 Canvas，面板无法显示");
+                Debug.LogWarning("[ModeSelect] 场景里没有 ModeSelectPanel，跳过模式选择直接开局");
+                picked?.Invoke();
                 return;
             }
-            transform.SetParent(canvas, false);
-            var root = (RectTransform)transform;
-            root.anchorMin = Vector2.zero;
-            root.anchorMax = Vector2.one;
-            root.offsetMin = Vector2.zero;
-            root.offsetMax = Vector2.zero;
-            root.SetAsLastSibling();
 
-            var block = UiKit.Node("遮罩", transform);
-            block.anchorMin = Vector2.zero;
-            block.anchorMax = Vector2.one;
-            block.offsetMin = Vector2.zero;
-            block.offsetMax = Vector2.zero;
-            var blockImage = block.gameObject.AddComponent<Image>();
-            blockImage.color = new Color(0f, 0f, 0f, 0.55f);
-
-            var window = UiKit.PanelImage(transform, "窗口", new Vector2(660f, 470f), Color.white);
-            window.rectTransform.anchoredPosition = Vector2.zero;
-
-            var title = UiKit.Text(window.transform, "标题", "选择天数模式", 40f, new Color(0.35f, 0.20f, 0.14f, 1f));
-            title.rectTransform.sizeDelta = new Vector2(600f, 60f);
-            title.rectTransform.anchoredPosition = new Vector2(0f, 175f);
-
-            var tip = UiKit.Text(window.transform, "提示", "通关一档会解锁下一档", 20f, new Color(0.45f, 0.30f, 0.24f, 1f));
-            tip.rectTransform.sizeDelta = new Vector2(600f, 30f);
-            tip.rectTransform.anchoredPosition = new Vector2(0f, 138f);
-
-            int index = 0;
-            foreach (int days in GameMode.Order)
-            {
-                int captured = days;
-                bool unlocked = GameMode.IsUnlocked(days);
-                string label = unlocked
-                    ? GameMode.Label(days) + (days == GameMode.Selected ? "  （上次选择）" : "")
-                    : GameMode.Label(days) + "   🔒";
-
-                var btn = UiKit.Plate(window.transform, "模式" + days, label, new Vector2(420f, 54f),
-                                      unlocked ? new Color(0.32f, 0.18f, 0.12f, 1f) : new Color(0.62f, 0.58f, 0.55f, 1f), 26f);
-                var rt = (RectTransform)btn.transform;
-                rt.anchoredPosition = new Vector2(0f, 80f - index * 62f);
-                btn.interactable = unlocked;
-                if (unlocked) btn.onClick.AddListener(() => Pick(captured));
-                index++;
-            }
-
-            var cancel = UiKit.Plate(window.transform, "取消", "取消", new Vector2(200f, 48f), new Color(0.32f, 0.18f, 0.12f, 1f), 24f);
-            ((RectTransform)cancel.transform).anchoredPosition = new Vector2(0f, -185f);
-            cancel.onClick.AddListener(Close);
+            instance.onPicked = picked;
+            instance.Refresh();
+            instance.visibleRoot.SetActive(true);
+            Debug.Log("[ModeSelect] 天数模式面板已打开，已解锁：" +
+                      string.Join("/", Array.FindAll(GameMode.Order, GameMode.IsUnlocked)));
         }
 
-        private void Pick(int days)
+        private void Refresh()
         {
+            if (titleText != null) titleText.text = "选择天数模式";
+            if (tipText != null) tipText.text = "通关一档会解锁下一档，挑战更久的天数";
+
+            for (int i = 0; i < GameMode.Order.Length; i++)
+            {
+                int days = GameMode.Order[i];
+                bool unlocked = GameMode.IsUnlocked(days);
+
+                if (modeLabels != null && i < modeLabels.Length && modeLabels[i] != null)
+                {
+                    modeLabels[i].text = unlocked
+                        ? GameMode.Label(days) + (days == GameMode.Selected ? "（上次选择）" : string.Empty)
+                        : GameMode.Label(days) + "  🔒";
+                    modeLabels[i].color = unlocked
+                        ? new Color(0.98f, 0.94f, 0.86f, 1f)
+                        : new Color(0.78f, 0.74f, 0.70f, 1f);
+                }
+
+                if (modeButtons != null && i < modeButtons.Length && modeButtons[i] != null)
+                {
+                    modeButtons[i].interactable = unlocked;
+                }
+            }
+        }
+
+        private void PickIndex(int index)
+        {
+            if (index < 0 || index >= GameMode.Order.Length) return;
+            int days = GameMode.Order[index];
+            if (!GameMode.IsUnlocked(days)) return;
+
             GameMode.Select(days);
             Close();
             onPicked?.Invoke();
@@ -98,13 +105,7 @@ namespace Kurumi.UI
 
         private void Close()
         {
-            gameObject.SetActive(false);
-        }
-
-        private static Transform FindCanvas()
-        {
-            var canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
-            return canvas != null ? canvas.transform : null;
+            if (visibleRoot != null) visibleRoot.SetActive(false);
         }
     }
 }
