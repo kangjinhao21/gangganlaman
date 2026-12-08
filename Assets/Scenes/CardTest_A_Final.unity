@@ -2201,6 +2201,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
   panel: {fileID: 1954068799}
   hintText: {fileID: 1015937877}
+  slotHintText: {fileID: 0}
   resumeButton: {fileID: 1740317421}
   saveButton: {fileID: 359225161}
   loadButton: {fileID: 372110372}
@@ -9522,8 +9523,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -245, y: -25}
-  m_SizeDelta: {x: 450, y: 400}
+  m_AnchoredPosition: {x: -240, y: -8}
+  m_SizeDelta: {x: 460, y: 470}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &675861359
 MonoBehaviour:

@@ -1,4 +1,4 @@
-using Kurumi.Core;
+﻿using Kurumi.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -74,6 +74,18 @@ namespace Kurumi.UI
             Debug.Log("[CharacterStats] 打开状态面板，历史记录 " + ItemUsageLog.Entries.Count + " 条");
         }
 
+        // 面板开着的时候持续刷新，让概率跟着事件和剩余时间变化。
+        private float nextRefreshAt;
+
+        private void Update()
+        {
+            if (visibleRoot == null || !visibleRoot.activeInHierarchy) return;
+            if (Time.unscaledTime < nextRefreshAt) return;
+
+            nextRefreshAt = Time.unscaledTime + 0.5f;
+            RefreshStatus();
+        }
+
         public void Close()
         {
             if (visibleRoot == null) visibleRoot = gameObject;
@@ -89,12 +101,30 @@ namespace Kurumi.UI
             var market = Object.FindAnyObjectByType<MarketEventController>();
             if (market != null)
             {
+                float upChance = market.EffectiveUpChance;
+                float delta = market.UpChanceDelta;
+                float upLow = market.upRange.x + market.UpMagnitudeShift;
+                float upHigh = market.upRange.y + market.UpMagnitudeShift;
+                float downLow = market.downRange.x + market.DownMagnitudeShift;
+                float downHigh = market.downRange.y + market.DownMagnitudeShift;
+
                 sb.AppendLine("<b>股票翻牌</b>");
-                sb.AppendLine("  上涨概率 " + market.baseUpChance.ToString("0") + "%，涨幅 "
-                              + market.upRange.x.ToString("0") + "–" + market.upRange.y.ToString("0") + "%");
-                sb.AppendLine("  下跌概率 " + (100f - market.baseUpChance).ToString("0") + "%，跌幅 "
-                              + market.downRange.x.ToString("0") + "–" + market.downRange.y.ToString("0") + "%");
-                sb.AppendLine("  翻牌时插入事件 " + market.insertChance.ToString("0") + "%");
+                sb.AppendLine("  上涨概率 " + upChance.ToString("0") + "%"
+                              + (Mathf.Abs(delta) >= 0.01f
+                                  ? "（基础 " + market.baseUpChance.ToString("0") + "%，事件 "
+                                    + (delta > 0 ? "+" : "") + delta.ToString("0") + " 点）"
+                                  : "（当前没有事件加成）"));
+                sb.AppendLine("  涨幅 " + upLow.ToString("0") + "–" + upHigh.ToString("0") + "%"
+                              + "，跌幅 " + downLow.ToString("0") + "–" + downHigh.ToString("0") + "%");
+                sb.AppendLine("  下跌概率 " + (100f - upChance).ToString("0") + "%，翻牌时插入事件 "
+                              + market.insertChance.ToString("0") + "%");
+                sb.AppendLine();
+
+                sb.AppendLine("<b>进行中的事件</b>");
+                if (market.ActiveEventCount > 0)
+                    sb.Append(market.DescribeActiveEvents());
+                else
+                    sb.AppendLine("  没有进行中的事件");
                 sb.AppendLine();
             }
 
