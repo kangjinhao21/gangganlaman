@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// äº‹ä»¶è¯¦æƒ…çª—å£åªè¯»æ•°æ®ï¼Œä¸æ‰£æ—¶ã€ä¸æŠ½åˆ†æ”¯ã€ä¸å‘è‚¡ç¥¨æ¶¨è·Œäº‹ä»¶ã€‚
+// ÊÂ¼şÏêÇé´°¿ÚÖ»¶ÁÊı¾İ£¬²»¿ÛÊ±¡¢²»³é·ÖÖ§¡¢²»·¢¹ÉÆ±ÕÇµøÊÂ¼ş¡£
 public sealed class EventDetailWindow : MonoBehaviour
 {
     [SerializeField] private MarketEventController market;
@@ -22,7 +22,7 @@ public sealed class EventDetailWindow : MonoBehaviour
             eventImage && imageLayout && scroll && scroll.content && scroll.viewport;
         if (!ready)
         {
-            Debug.LogError("äº‹ä»¶è¯¦æƒ…å¼•ç”¨æœªç»‘å®šå®Œæ•´ã€‚", this);
+            Debug.LogError("ÊÂ¼şÏêÇéÒıÓÃÎ´°ó¶¨ÍêÕû¡£", this);
             enabled = false; return;
         }
         overlay.SetActive(false);
@@ -55,7 +55,7 @@ public sealed class EventDetailWindow : MonoBehaviour
         if (!ready || IsOpen || market.EventCount == 0 || !gate.TryOpen(this)) return;
         overlay.SetActive(true);
         Refresh();
-        closeButton.Select();
+        UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
     }
     public void Close()
     {

@@ -1457,7 +1457,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.011875209, y: 0.11088882}
   m_AnchorMax: {x: 0.080749765, y: 0.20244475}
-  m_AnchoredPosition: {x: 136.9, y: -20.4548}
+  m_AnchoredPosition: {x: 136.90002, y: -20.454834}
   m_SizeDelta: {x: -1.2595, y: -42.7067}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &84272242
@@ -7411,8 +7411,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u4E70\u5165"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d73ed629ebc9aec4e8d104940fe9ca81, type: 2}
-  m_sharedMaterial: {fileID: 6269211308660910115, guid: d73ed629ebc9aec4e8d104940fe9ca81, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 2a527f53dd063144bada99268aec71de, type: 2}
+  m_sharedMaterial: {fileID: -19263203612967849, guid: 2a527f53dd063144bada99268aec71de, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -9355,7 +9355,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 10.65
+  m_fontSize: 13.8
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -9885,7 +9885,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 29.2
+  m_fontSize: 29.3
   m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -21824,7 +21824,6 @@ GameObject:
   - component: {fileID: 1349455609}
   - component: {fileID: 1349455608}
   - component: {fileID: 1349455607}
-  - component: {fileID: 1349455611}
   - component: {fileID: 1349455612}
   m_Layer: 5
   m_Name: "CloseButton(\u4E8B\u4EF6\u5173\u95ED\u6309\u94AE)"
@@ -21935,25 +21934,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1349455605}
   m_CullTransparentMesh: 1
---- !u!114 &1349455611
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1349455605}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42a351953b113c143b376e978d78e0c5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CloseButtonHoverRing
-  positionOffset: {x: 0, y: 0}
-  width: 95
-  height: 75
-  thickness: 100
-  color: {r: 1, g: 0.78, b: 0.2, a: 1}
-  opacity: 0.1
-  previewInEditMode: 0
 --- !u!114 &1349455612
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21966,7 +21946,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7429ae4934f9f11458525b1c1930e1ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIEffectProfile
-  shape: 2
+  shape: 1
   press: 1
 --- !u!1 &1353526691
 GameObject:
@@ -22401,7 +22381,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.52757174}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -1, y: 10.000015}
+  m_AnchoredPosition: {x: -1, y: 10.0000305}
   m_SizeDelta: {x: -2, y: -20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1364780353
@@ -24362,8 +24342,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5356\u51FA"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d73ed629ebc9aec4e8d104940fe9ca81, type: 2}
-  m_sharedMaterial: {fileID: 6269211308660910115, guid: d73ed629ebc9aec4e8d104940fe9ca81, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 2a527f53dd063144bada99268aec71de, type: 2}
+  m_sharedMaterial: {fileID: -19263203612967849, guid: 2a527f53dd063144bada99268aec71de, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -32722,7 +32702,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36.4
+  m_fontSize: 39.8
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
