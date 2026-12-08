@@ -91,7 +91,7 @@ namespace Kurumi.UI
             if (prevButton != null) prevButton.onClick.AddListener(() => Show(index - 1));
             if (nextButton != null) nextButton.onClick.AddListener(() => Show(index + 1));
             if (closeButton != null) closeButton.onClick.AddListener(Close);
-            gameObject.SetActive(false);
+            SetChildrenActive(false);
         }
 
         private void Start()
@@ -99,17 +99,26 @@ namespace Kurumi.UI
             RefreshFirstRunHint();
         }
 
+        /// <summary>整块显隐都靠子物体，根节点始终 active，避免被引用时调用不到。</summary>
+        private void SetChildrenActive(bool active)
+        {
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                transform.GetChild(i).gameObject.SetActive(active);
+            }
+        }
+
         public void Open()
         {
             index = 0;
-            gameObject.SetActive(true);
+            SetChildrenActive(true);
             transform.SetAsLastSibling();
             Show(0);
         }
 
         public void Close()
         {
-            gameObject.SetActive(false);
+            SetChildrenActive(false);
             PlayerPrefs.SetInt(SeenKey, 1);
             PlayerPrefs.Save();
             RefreshFirstRunHint();
