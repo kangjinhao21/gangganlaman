@@ -4465,7 +4465,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 291150804}
-  - component: {fileID: 291150803}
   m_Layer: 0
   m_Name: Controllers
   m_TagString: Untagged
@@ -4473,31 +4472,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &291150803
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 291150802}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 831faf95c1487d446980a4d5f335b1ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Kurumi.Economy.MarginAccount
-  normalLoan:
-    name: "\u666E\u901A\u8D37\u6B3E"
-    dailyRate: 0.05
-    description: "\u989D\u5EA6 3000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 5% \u5229\u606F\u3002\u8FD8\u4E0D\u4E0A\u65F6\u4F1A\u88AB\u5F3A\u5236\u6536\u8D70\u5168\u90E8\u8D44\u4EA7\u3002"
-  usuryLoan:
-    name: "\u9AD8\u5229\u8D37"
-    dailyRate: 0.2
-    description: "\u989D\u5EA6 2000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 20% \u5229\u606F\u3002\u6765\u5F97\u5FEB\uFF0C\u6B7B\u5F97\u4E5F\u5FEB\u3002"
-  minMultiplier: 1
-  maxMultiplier: 100
-  liquidationRatio: 1.1
-  callRatio: 1.3
-  warnRatio: 1.5
 --- !u!4 &291150804
 Transform:
   m_ObjectHideFlags: 0
@@ -6069,7 +6043,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 375072394}
-  - component: {fileID: 375072393}
   m_Layer: 0
   m_Name: Controllers
   m_TagString: Untagged
@@ -6077,31 +6050,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &375072393
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 375072392}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 831faf95c1487d446980a4d5f335b1ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Kurumi.Economy.MarginAccount
-  normalLoan:
-    name: "\u666E\u901A\u8D37\u6B3E"
-    dailyRate: 0.05
-    description: "\u989D\u5EA6 3000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 5% \u5229\u606F\u3002\u8FD8\u4E0D\u4E0A\u65F6\u4F1A\u88AB\u5F3A\u5236\u6536\u8D70\u5168\u90E8\u8D44\u4EA7\u3002"
-  usuryLoan:
-    name: "\u9AD8\u5229\u8D37"
-    dailyRate: 0.2
-    description: "\u989D\u5EA6 2000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 20% \u5229\u606F\u3002\u6765\u5F97\u5FEB\uFF0C\u6B7B\u5F97\u4E5F\u5FEB\u3002"
-  minMultiplier: 1
-  maxMultiplier: 100
-  liquidationRatio: 1.1
-  callRatio: 1.3
-  warnRatio: 1.5
 --- !u!4 &375072394
 Transform:
   m_ObjectHideFlags: 0
@@ -7274,8 +7222,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u4E70\u5165"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
-  m_sharedMaterial: {fileID: -7083922635606383072, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -7299,7 +7247,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 19.8
+  m_fontSize: 25.7
   m_fontSizeBase: 26.9
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -9193,8 +9141,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5F53\u524D\u80A1\u7968\u603B\u4EF7\u503C"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
-  m_sharedMaterial: {fileID: -7083922635606383072, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -9218,7 +9166,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 10.65
+  m_fontSize: 13.8
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -9371,7 +9319,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 556594296}
-  - component: {fileID: 556594295}
   m_Layer: 0
   m_Name: Controllers
   m_TagString: Untagged
@@ -9379,31 +9326,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &556594295
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556594294}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 831faf95c1487d446980a4d5f335b1ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Kurumi.Economy.MarginAccount
-  normalLoan:
-    name: "\u666E\u901A\u8D37\u6B3E"
-    dailyRate: 0.05
-    description: "\u989D\u5EA6 3000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 5% \u5229\u606F\u3002\u8FD8\u4E0D\u4E0A\u65F6\u4F1A\u88AB\u5F3A\u5236\u6536\u8D70\u5168\u90E8\u8D44\u4EA7\u3002"
-  usuryLoan:
-    name: "\u9AD8\u5229\u8D37"
-    dailyRate: 0.2
-    description: "\u989D\u5EA6 2000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 20% \u5229\u606F\u3002\u6765\u5F97\u5FEB\uFF0C\u6B7B\u5F97\u4E5F\u5FEB\u3002"
-  minMultiplier: 1
-  maxMultiplier: 100
-  liquidationRatio: 1.1
-  callRatio: 1.3
-  warnRatio: 1.5
 --- !u!4 &556594296
 Transform:
   m_ObjectHideFlags: 0
@@ -9855,7 +9777,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 584867092}
-  - component: {fileID: 584867091}
   m_Layer: 0
   m_Name: Controllers
   m_TagString: Untagged
@@ -9863,31 +9784,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &584867091
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 584867090}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 831faf95c1487d446980a4d5f335b1ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Kurumi.Economy.MarginAccount
-  normalLoan:
-    name: "\u666E\u901A\u8D37\u6B3E"
-    dailyRate: 0.05
-    description: "\u989D\u5EA6 3000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 5% \u5229\u606F\u3002\u8FD8\u4E0D\u4E0A\u65F6\u4F1A\u88AB\u5F3A\u5236\u6536\u8D70\u5168\u90E8\u8D44\u4EA7\u3002"
-  usuryLoan:
-    name: "\u9AD8\u5229\u8D37"
-    dailyRate: 0.2
-    description: "\u989D\u5EA6 2000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 20% \u5229\u606F\u3002\u6765\u5F97\u5FEB\uFF0C\u6B7B\u5F97\u4E5F\u5FEB\u3002"
-  minMultiplier: 1
-  maxMultiplier: 100
-  liquidationRatio: 0.3
-  callRatio: 0.5
-  warnRatio: 0.7
 --- !u!4 &584867092
 Transform:
   m_ObjectHideFlags: 0
@@ -17380,7 +17276,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1109813785}
-  - component: {fileID: 1109813784}
   m_Layer: 0
   m_Name: Controllers
   m_TagString: Untagged
@@ -17388,31 +17283,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1109813784
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1109813783}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 831faf95c1487d446980a4d5f335b1ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Kurumi.Economy.MarginAccount
-  normalLoan:
-    name: "\u666E\u901A\u8D37\u6B3E"
-    dailyRate: 0.05
-    description: "\u989D\u5EA6 3000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 5% \u5229\u606F\u3002\u8FD8\u4E0D\u4E0A\u65F6\u4F1A\u88AB\u5F3A\u5236\u6536\u8D70\u5168\u90E8\u8D44\u4EA7\u3002"
-  usuryLoan:
-    name: "\u9AD8\u5229\u8D37"
-    dailyRate: 0.2
-    description: "\u989D\u5EA6 2000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 20% \u5229\u606F\u3002\u6765\u5F97\u5FEB\uFF0C\u6B7B\u5F97\u4E5F\u5FEB\u3002"
-  minMultiplier: 1
-  maxMultiplier: 100
-  liquidationRatio: 1.1
-  callRatio: 1.3
-  warnRatio: 1.5
 --- !u!4 &1109813785
 Transform:
   m_ObjectHideFlags: 0
@@ -18813,7 +18683,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1179067873}
-  - component: {fileID: 1179067872}
   m_Layer: 0
   m_Name: Controllers
   m_TagString: Untagged
@@ -18821,31 +18690,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1179067872
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1179067871}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 831faf95c1487d446980a4d5f335b1ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Kurumi.Economy.MarginAccount
-  normalLoan:
-    name: "\u666E\u901A\u8D37\u6B3E"
-    dailyRate: 0.05
-    description: "\u989D\u5EA6 3000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 5% \u5229\u606F\u3002\u8FD8\u4E0D\u4E0A\u65F6\u4F1A\u88AB\u5F3A\u5236\u6536\u8D70\u5168\u90E8\u8D44\u4EA7\u3002"
-  usuryLoan:
-    name: "\u9AD8\u5229\u8D37"
-    dailyRate: 0.2
-    description: "\u989D\u5EA6 2000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 20% \u5229\u606F\u3002\u6765\u5F97\u5FEB\uFF0C\u6B7B\u5F97\u4E5F\u5FEB\u3002"
-  minMultiplier: 1
-  maxMultiplier: 100
-  liquidationRatio: 1.1
-  callRatio: 1.3
-  warnRatio: 1.5
 --- !u!4 &1179067873
 Transform:
   m_ObjectHideFlags: 0
@@ -23820,8 +23664,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5356\u51FA"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
-  m_sharedMaterial: {fileID: -7083922635606383072, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -23845,7 +23689,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 19.8
+  m_fontSize: 25.7
   m_fontSizeBase: 26.9
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -31703,8 +31547,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\xA5 1145141919810"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
-  m_sharedMaterial: {fileID: -7083922635606383072, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -31728,7 +31572,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36.4
+  m_fontSize: 39.85
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -32338,7 +32182,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1994787425}
-  - component: {fileID: 1994787424}
   m_Layer: 0
   m_Name: Controllers
   m_TagString: Untagged
@@ -32346,31 +32189,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1994787424
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1994787423}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 831faf95c1487d446980a4d5f335b1ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Kurumi.Economy.MarginAccount
-  normalLoan:
-    name: "\u666E\u901A\u8D37\u6B3E"
-    dailyRate: 0.05
-    description: "\u989D\u5EA6 3000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 5% \u5229\u606F\u3002\u8FD8\u4E0D\u4E0A\u65F6\u4F1A\u88AB\u5F3A\u5236\u6536\u8D70\u5168\u90E8\u8D44\u4EA7\u3002"
-  usuryLoan:
-    name: "\u9AD8\u5229\u8D37"
-    dailyRate: 0.2
-    description: "\u989D\u5EA6 2000\uFF0C\u6BCF\u5929\u7ED3\u7B97\u6536 20% \u5229\u606F\u3002\u6765\u5F97\u5FEB\uFF0C\u6B7B\u5F97\u4E5F\u5FEB\u3002"
-  minMultiplier: 1
-  maxMultiplier: 100
-  liquidationRatio: 1.1
-  callRatio: 1.3
-  warnRatio: 1.5
 --- !u!4 &1994787425
 Transform:
   m_ObjectHideFlags: 0
