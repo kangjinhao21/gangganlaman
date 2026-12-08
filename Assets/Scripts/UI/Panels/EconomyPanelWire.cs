@@ -17,6 +17,12 @@ namespace Kurumi.UI
             if (loanButton == null) loanButton = FindButton("贷款按钮");
             if (leverageButton == null) leverageButton = FindButton("杠杆按钮");
 
+            // 贷款 / 杠杆只属于 ALL IN 模式，其他模式直接把入口藏掉
+            bool allIn = Kurumi.Core.GameMode.IsAllIn;
+            if (loanButton != null) loanButton.gameObject.SetActive(allIn);
+            if (leverageButton != null) leverageButton.gameObject.SetActive(allIn);
+            if (!allIn) return;
+
             Bind(loanButton, LoanPanel.ShowPanel);
             Bind(leverageButton, LeveragePanel.ShowPanel);
         }
