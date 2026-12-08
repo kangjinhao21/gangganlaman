@@ -168,11 +168,11 @@ namespace Kurumi.Economy
             }
         }
 
-        /// <summary>普通贷款可借本金的 1000%，高利贷 10000%。</summary>
+        /// <summary>普通贷款最多借到本金的 100%（1 倍），高利贷 1000%（10 倍）。</summary>
         public decimal LoanLimit(LoanKind kind)
         {
             decimal basis = LoanBase;
-            return kind == LoanKind.Normal ? basis * 10m : basis * 100m;
+            return kind == LoanKind.Normal ? basis * 1m : basis * 10m;
         }
 
         public decimal LoanDebt(LoanKind kind) => kind == LoanKind.Normal ? normalDebt : usuryDebt;

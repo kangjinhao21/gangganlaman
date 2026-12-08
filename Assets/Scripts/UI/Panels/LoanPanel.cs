@@ -144,7 +144,8 @@ namespace Kurumi.UI
                                  "　当前欠 " + MoneyText.WithSymbol(acc.UsuryDebt);
 
             if (tipText != null)
-                tipText.text = "借款上限 " + MoneyText.WithSymbol(acc.LoanLimit(MarginAccount.LoanKind.Normal) + acc.LoanLimit(MarginAccount.LoanKind.Usury)) +
+                tipText.text = "额度按贷前本金算：普通 ×100%，高利贷 ×1000%。" +
+                               "合计可借 " + MoneyText.WithSymbol(acc.LoanLimit(MarginAccount.LoanKind.Normal) + acc.LoanLimit(MarginAccount.LoanKind.Usury)) +
                                "。每天结算会收利息；当负债超过你全部资产时，视为失败。";
         }
     }
