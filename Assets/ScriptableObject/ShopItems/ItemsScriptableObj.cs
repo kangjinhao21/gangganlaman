@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 public enum ItemType 
 {
@@ -20,7 +20,20 @@ public enum ItemEffect
     InfoDiscount,       // 临时订阅会员：每次信息阅读少 1 格，共 2 次
     Insurance,          // 投资保险：亏损补偿 50%，单次最多 60 元
     Leverage,           // 杠杆协议：本次翻牌盈亏 ×1.5
-    StopLoss            // 止损协议：本次翻牌跌幅最多 8%
+    StopLoss,           // 止损协议：本次翻牌跌幅最多 8%
+
+    // ===== 以下仅 ALL IN 模式使用，交给 Kurumi.Core.AllModeEffects 执行 =====
+    AllVolatility,       // 加注！今天涨跌幅 x3
+    AllWorkAsset,        // 能工智人：打工收入 = 总资产 1%，最少 200
+    AllGamble,           // 孤注一掷：50% 得 4 倍总资产 / 50% 只剩 25%
+    AllLiquidationFloor, // 屹立不倒：亏损或爆仓时资产保底回到警戒线
+    AllBagSlot,          // 背包扩容：背包 +1 格
+    AllShopSlot,         // 商店扩容：当天货架 +1 件（最多 6）
+    AllFreezeTimer,      // 砸瓦鲁多：暂停 ALL 倒计时 10 秒
+    AllGrudge,           // 强者思维：长期，上次跌多少，下次涨幅加成 5%
+    AllDeadWood,         // 棍木：没有效果
+    AllWeakMind,         // 弱者思维：今天不能翻牌买卖，但打工 0.5% 资产，最少 100
+    AllRevive            // 遍历死地而后生：破产保本金清债，至少 5000
 }
 
 
@@ -40,6 +53,8 @@ public class ItemData : ScriptableObject
     public int unlockDay = 1;
     [Tooltip("上架权重，越大越容易刷出来")]
     public int shopWeight = 100;
+    [Tooltip("只在 ALL IN 模式的商店里出现")]
+    public bool allModeOnly;
     [Tooltip("具体效果；Auto = 按 ItemType 走旧逻辑")]
     public ItemEffect effect = ItemEffect.Auto;
     [TextArea(10, 50)]

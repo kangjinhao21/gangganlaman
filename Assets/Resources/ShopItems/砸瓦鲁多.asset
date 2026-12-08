@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
+  m_Name: "\u7838\u74E6\u9C81\u591A"
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: "\u7838\u74E6\u9C81\u591A"
+  ItemType: 0
+  icon: {fileID: 0}
+  timely: 0
+  canUse: 1
+  size: 1
+  price: 40
+  unlockDay: 1
+  shopWeight: 100
+  allModeOnly: 1
+  effect: 15
+  text: "ALL IN \u5012\u8BA1\u65F6\u76F4\u63A5\u6682\u505C 10 \u79D2\u3002"

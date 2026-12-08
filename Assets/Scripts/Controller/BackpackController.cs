@@ -70,6 +70,27 @@ public class BackpackController : MonoBehaviour
             return false;
         }
 
+        // ①.5 ALL IN 专属道具：统一交给 AllModeEffects 执行
+        if (IsAllModeItem(data))
+        {
+            if (!Kurumi.Core.GameMode.IsAllIn)
+            {
+                Debug.LogWarning($"[Item] “{data.itemName}” 只在 ALL IN 模式可用");
+                return false;
+            }
+
+            if (!playerModel.ItemSubtract(data.itemName)) return false;
+
+            ApplyAllModeItem(data);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
+            Kurumi.Core.ItemUsageLog.Add(
+                data.itemName,
+                data.itemName + " 已使用",
+                "ALL IN 专属效果：" + Kurumi.Core.AllModeEffects.Describe());
+            Raise(data.itemName + " 已使用");
+            return true;
+        }
+
         // ② 其余道具走 B 自己的实现
         // 先判断"能不能用"，通过了才扣物品：避免效果失败还把道具吞掉
         if (!CanApplyEffect(data, out string reason))
@@ -483,6 +504,70 @@ public class BackpackController : MonoBehaviour
         if (subscribedDayStart || TimeController.Instance == null) return;
         subscribedDayStart = true;
         TimeController.Instance.DayStarted += HandleNewDay;
+    }
+
+    /// <summary>是不是 ALL IN 模式专属的那批道具。</summary>
+    private static bool IsAllModeItem(ItemData data)
+    {
+        switch (data.effect)
+        {
+            case ItemEffect.AllVolatility:
+            case ItemEffect.AllWorkAsset:
+            case ItemEffect.AllGamble:
+            case ItemEffect.AllLiquidationFloor:
+            case ItemEffect.AllBagSlot:
+            case ItemEffect.AllShopSlot:
+            case ItemEffect.AllFreezeTimer:
+            case ItemEffect.AllGrudge:
+            case ItemEffect.AllDeadWood:
+            case ItemEffect.AllWeakMind:
+            case ItemEffect.AllRevive:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void ApplyAllModeItem(ItemData data)
+    {
+        switch (data.effect)
+        {
+            case ItemEffect.AllVolatility:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.VolatilityMultiplier, 3f, data.itemName);
+                break;
+            case ItemEffect.AllWorkAsset:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.WorkAssetPercent, 0.01f, data.itemName);
+                break;
+            case ItemEffect.AllGamble:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.GambleAssets, 0f, data.itemName);
+                break;
+            case ItemEffect.AllLiquidationFloor:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.LiquidationFloor, 0f, data.itemName);
+                break;
+            case ItemEffect.AllBagSlot:
+                BackpackCapacity += 1;
+                Raise("背包容量 +1");
+                break;
+            case ItemEffect.AllShopSlot:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.ShopSlot, 1f, data.itemName);
+                break;
+            case ItemEffect.AllFreezeTimer:
+                Kurumi.Core.AllInClock.Freeze(10f);
+                Raise("ALL IN 倒计时暂停 10 秒");
+                break;
+            case ItemEffect.AllGrudge:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.GrudgeMagnitude, 0.05f, data.itemName);
+                break;
+            case ItemEffect.AllDeadWood:
+                Raise("……什么也没发生");
+                break;
+            case ItemEffect.AllWeakMind:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.WeakMind, 0.005f, data.itemName);
+                break;
+            case ItemEffect.AllRevive:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.BankruptcyClear, 0f, data.itemName);
+                break;
+        }
     }
 
     private void OnDestroy()

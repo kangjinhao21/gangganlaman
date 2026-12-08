@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -102,6 +102,8 @@ public class ShopController : MonoBehaviour
             if (item == null) continue;
             // shopWeight <= 0 的道具不上架（测试道具 Test/Timely 用它排除，别让策划表里的权重被测试数据稀释）
             if (item.shopWeight <= 0) continue;
+            // ALL IN 专属道具只在 ALL IN 模式上架
+            if (item.allModeOnly && !Kurumi.Core.GameMode.IsAllIn) continue;
             if (enforceUnlockDay && !item.IsUnlocked(day)) continue;
             pool.Add(item);
         }
