@@ -1,10 +1,10 @@
-ï»¿using UnityEngine;
+using UnityEngine;
 
 namespace Kurumi.Core
 {
     /// <summary>
-    /// é€šå…³è§£é”çš„å¤©æ•°æ¨¡å¼ã€‚7 å¤©æ˜¯é»˜è®¤ï¼›é€šå…³ 7 å¤©è§£é” 21 å¤©ï¼Œä¾æ¬¡å¾€åï¼Œ365 å¤©é€šå…³è§£é”æ— é™æœŸã€‚
-    /// è§£é”è¿›åº¦å­˜ PlayerPrefsï¼Œè·¨å­˜æ¡£ã€è·¨å¯åŠ¨ä¿ç•™ã€‚
+    /// Í¨¹Ø½âËøµÄÌìÊıÄ£Ê½¡£7 ÌìÊÇÄ¬ÈÏ£»Í¨¹Ø 7 Ìì½âËø 21 Ìì£¬ÒÀ´ÎÍùºó£¬365 ÌìÍ¨¹Ø½âËøÎŞÏŞÆÚ¡£
+    /// ½âËø½ø¶È´æ PlayerPrefs£¬¿ç´æµµ¡¢¿çÆô¶¯±£Áô¡£
     /// </summary>
     public static class GameMode
     {
@@ -15,7 +15,7 @@ namespace Kurumi.Core
         private const string SelectedKey = "mode_selected_days";
         private const string UnlockPrefix = "mode_unlocked_days_";
 
-        /// <summary>æŒ‰è§£é”é¡ºåºæ’åˆ—ï¼ŒInfinite æ”¾æœ€åã€‚</summary>
+        /// <summary>°´½âËøË³ĞòÅÅÁĞ£¬Infinite ·Å×îºó¡£</summary>
         public static readonly int[] Order = { 7, 21, 60, 365, Infinite };
 
         private static int selected = -1;
@@ -29,7 +29,7 @@ namespace Kurumi.Core
             }
         }
 
-        public static string Label(int days) => days == Infinite ? "æ— é™æœŸ" : days + " å¤©";
+        public static string Label(int days) => days == Infinite ? "ÎŞÏŞÆÚ" : days + " Ìì";
 
         public static bool IsUnlocked(int days)
         {
@@ -44,7 +44,7 @@ namespace Kurumi.Core
             PlayerPrefs.Save();
         }
 
-        /// <summary>åˆ‡åˆ°ä¸‹ä¸€ä¸ªå·²è§£é”çš„æ¨¡å¼ï¼›æ²¡æœ‰åˆ«çš„è§£é”é¡¹æ—¶åœåœ¨å½“å‰ã€‚</summary>
+        /// <summary>ÇĞµ½ÏÂÒ»¸öÒÑ½âËøµÄÄ£Ê½£»Ã»ÓĞ±ğµÄ½âËøÏîÊ±Í£ÔÚµ±Ç°¡£</summary>
         public static int CycleNext()
         {
             int start = IndexOf(Selected);
@@ -58,8 +58,8 @@ namespace Kurumi.Core
             return Selected;
         }
 
-        /// <summary>é€šå…³æŸä¸€æ¨¡å¼åè°ƒç”¨ï¼šè§£é”å®ƒçš„ä¸‹ä¸€æ¡£ã€‚</summary>
-        /// <summary>é€šå…³æŸä¸€æ¨¡å¼åè°ƒç”¨ï¼šè§£é”å®ƒçš„ä¸‹ä¸€æ¡£ï¼Œè¿”å›æ–°è§£é”çš„å¤©æ•°ï¼ˆ0 è¡¨ç¤ºæ²¡æœ‰æ–°è§£é”ï¼‰ã€‚</summary>
+        /// <summary>Í¨¹ØÄ³Ò»Ä£Ê½ºóµ÷ÓÃ£º½âËøËüµÄÏÂÒ»µµ¡£</summary>
+        /// <summary>Í¨¹ØÄ³Ò»Ä£Ê½ºóµ÷ÓÃ£º½âËøËüµÄÏÂÒ»µµ£¬·µ»ØĞÂ½âËøµÄÌìÊı£¨0 ±íÊ¾Ã»ÓĞĞÂ½âËø£©¡£</summary>
         public static int MarkCleared(int days)
         {
             int index = IndexOf(days);
@@ -70,11 +70,11 @@ namespace Kurumi.Core
 
             PlayerPrefs.SetInt(UnlockPrefix + next, 1);
             PlayerPrefs.Save();
-            Debug.Log("[GameMode] é€šå…³ " + Label(days) + "ï¼Œè§£é” " + Label(next));
+            Debug.Log("[GameMode] Í¨¹Ø " + Label(days) + "£¬½âËø " + Label(next));
             return next;
         }
 
-        /// <summary>æ˜¯å¦è§£é”äº† 7 å¤©ä»¥å¤–çš„æ¨¡å¼ï¼ˆå†³å®šå¼€å§‹èœå•è¦ä¸è¦å¼¹é€‰æ‹©é¢æ¿ï¼‰ã€‚</summary>
+        /// <summary>ÊÇ·ñ½âËøÁË 7 ÌìÒÔÍâµÄÄ£Ê½£¨¾ö¶¨¿ªÊ¼²Ëµ¥Òª²»Òªµ¯Ñ¡ÔñÃæ°å£©¡£</summary>
         public static bool HasUnlockedBeyondDefault
         {
             get
@@ -87,7 +87,7 @@ namespace Kurumi.Core
             }
         }
 
-        /// <summary>è°ƒè¯•ç”¨ï¼šæ¸…ç©ºæ‰€æœ‰è§£é”ã€‚</summary>
+        /// <summary>µ÷ÊÔÓÃ£ºÇå¿ÕËùÓĞ½âËø¡£</summary>
         public static void ResetUnlocks()
         {
             foreach (int days in Order)
@@ -100,10 +100,10 @@ namespace Kurumi.Core
         }
 
 
-        /// <summary>ç©å®¶æ˜¯å¦å·²ç»å®Œæ•´ç©è¿‡è‡³å°‘ä¸€å±€ï¼ˆå®å®æ¨¡å¼çš„è§£é”æ¡ä»¶ï¼‰ã€‚</summary>
+        /// <summary>Íæ¼ÒÊÇ·ñÒÑ¾­ÍêÕûÍæ¹ıÖÁÉÙÒ»¾Ö£¨±¦±¦Ä£Ê½µÄ½âËøÌõ¼ş£©¡£</summary>
         public static bool PlayedOnce => PlayerPrefs.GetInt(PlayedKey, 0) == 1;
 
-        /// <summary>å¼€å±€æ—¶è°ƒç”¨ï¼Œè®°ä¸‹"ç©è¿‡ä¸€æ¬¡"ã€‚</summary>
+        /// <summary>¿ª¾ÖÊ±µ÷ÓÃ£¬¼ÇÏÂ"Íæ¹ıÒ»´Î"¡£</summary>
         public static void MarkPlayed()
         {
             if (PlayerPrefs.GetInt(PlayedKey, 0) == 1) return;
@@ -111,8 +111,9 @@ namespace Kurumi.Core
             PlayerPrefs.Save();
         }
 
-        /// <summary>å®å®æ¨¡å¼ï¼šæ–‡æ¡ˆç›´æ¥ç»™å‡ºäº‹ä»¶çš„æ¶¨è·Œå½±å“ä¸çœŸå‡ï¼ŒçŠ¶æ€é¢æ¿ä¹Ÿæ˜¾ç¤ºçœŸå®æ¦‚ç‡ã€‚</summary>
-        public static bool BabyUnlocked => PlayedOnce;
+        /// <summary>±¦±¦Ä£Ê½£ºÎÄ°¸Ö±½Ó¸ø³öÊÂ¼şµÄÕÇµøÓ°ÏìÓëÕæ¼Ù£¬×´Ì¬Ãæ°åÒ²ÏÔÊ¾ÕæÊµ¸ÅÂÊ¡£</summary>
+        public static bool BabyUnlocked =>
+    PlayedOnce || HasUnlockedBeyondDefault;
 
         public static bool IsBaby => PlayerPrefs.GetInt(BabyStyleKey, 0) == 1;
 
@@ -122,23 +123,23 @@ namespace Kurumi.Core
             PlayerPrefs.Save();
         }
 
-        public static string StyleLabel => IsBaby ? "å®å®æ¨¡å¼" : "æ™®é€šæ¨¡å¼";
+        public static string StyleLabel => IsBaby ? "±¦±¦Ä£Ê½" : "ÆÕÍ¨Ä£Ê½";
 
         public static int ToDueDay(int days) => days == Infinite ? int.MaxValue : days;
 
         /// <summary>
-        /// å„æ¨¡å¼åˆå§‹æ¬ æ¬¾ã€‚å¤©æ•°è¶Šé•¿ï¼Œæ€»æ¬ æ¬¾è¶Šé«˜ï¼Œä½†æ‘Šåˆ°æ¯ä¸€å¤©åè€Œæ›´å®½æ¾ï¼Œ
-        /// è®©é•¿æ¡£ä¸å†åªæ˜¯"åŒä¸€ç¬”å€ºæ‹–æ›´ä¹…"ã€‚
+        /// ¸÷Ä£Ê½³õÊ¼Ç·¿î¡£ÌìÊıÔ½³¤£¬×ÜÇ·¿îÔ½¸ß£¬µ«Ì¯µ½Ã¿Ò»Ìì·´¶ø¸ü¿íËÉ£¬
+        /// ÈÃ³¤µµ²»ÔÙÖ»ÊÇ"Í¬Ò»±ÊÕ®ÍÏ¸ü¾Ã"¡£
         /// </summary>
         public static int DebtFor(int days)
         {
             switch (days)
             {
-                case 21: return 6000;      // çº¦ 286 / å¤©
-                case 60: return 16000;     // çº¦ 267 / å¤©
-                case 365: return 52000;    // çº¦ 142 / å¤©ï¼Œé•¿æ¡£é å¤åˆ©å’Œäº‹ä»¶å †éš¾åº¦
+                case 21: return 6000;      // Ô¼ 286 / Ìì
+                case 60: return 16000;     // Ô¼ 267 / Ìì
+                case 365: return 52000;    // Ô¼ 142 / Ìì£¬³¤µµ¿¿¸´ÀûºÍÊÂ¼ş¶ÑÄÑ¶È
                 case Infinite: return 150000;
-                default: return 1900;      // 7 å¤©
+                default: return 1900;      // 7 Ìì
             }
         }
 

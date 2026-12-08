@@ -1,4 +1,4 @@
-ï»¿using System;
+using System;
 using Kurumi.Core;
 using TMPro;
 using UnityEngine;
@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace Kurumi.UI
 {
     /// <summary>
-    /// é€‰å®Œå¤©æ•°ä¹‹åå¼¹å‡ºçš„ã€Œæ¨¡å¼é€‰æ‹©ã€ï¼šæ™®é€šæ¨¡å¼ / å®å®æ¨¡å¼ã€‚
-    /// ç»“æ„æ”¾åœ¨åœºæ™¯é‡Œï¼ˆCanvas/ä¸»èœå•é¢æ¿/æ¨¡å¼é£æ ¼é€‰æ‹©ï¼‰ï¼Œè¿™é‡Œåªè´Ÿè´£æ˜¾éšå’Œå›è°ƒã€‚
+    /// Ñ¡ÍêÌìÊıÖ®ºóµ¯³öµÄ¡¸Ä£Ê½Ñ¡Ôñ¡¹£ºÆÕÍ¨Ä£Ê½ / ±¦±¦Ä£Ê½¡£
+    /// ½á¹¹·ÅÔÚ³¡¾°Àï(Canvas/Ö÷²Ëµ¥Ãæ°å/Ä£Ê½·ç¸ñÑ¡Ôñ£©£¬ÕâÀïÖ»¸ºÔğÏÔÒşºÍ»Øµ÷¡£
     /// </summary>
     public class StyleSelectPanel : MonoBehaviour
     {
@@ -52,12 +52,12 @@ namespace Kurumi.UI
             }
         }
 
-        /// <summary>å›è°ƒå‚æ•° true è¡¨ç¤ºå®å®æ¨¡å¼ã€‚</summary>
+        /// <summary>»Øµ÷²ÎÊı true ±íÊ¾±¦±¦Ä£Ê½¡£</summary>
         public static void Show(Action<bool> picked)
         {
             if (instance == null)
             {
-                Debug.LogWarning("[StyleSelect] åœºæ™¯é‡Œæ²¡æœ‰ StyleSelectPanelï¼ŒæŒ‰æ™®é€šæ¨¡å¼å¼€å±€");
+                Debug.LogWarning("[StyleSelect] ³¡¾°ÀïÃ»ÓĞ StyleSelectPanel£¬°´ÆÕÍ¨Ä£Ê½¿ª¾Ö");
                 picked?.Invoke(false);
                 return;
             }
@@ -71,17 +71,17 @@ namespace Kurumi.UI
         {
             bool babyUnlocked = GameMode.BabyUnlocked;
 
-            if (titleText != null) titleText.text = "é€‰æ‹©æ¨¡å¼";
-            if (tipText != null) tipText.text = "å®å®æ¨¡å¼ä¼šç›´æ¥å‘Šè¯‰ä½ äº‹ä»¶çš„å½±å“å’ŒçœŸå‡";
+            if (titleText != null) titleText.text = "Ñ¡ÔñÄ£Ê½";
+            if (tipText != null) tipText.text = "±¦±¦Ä£Ê½»áÖ±½Ó¸æËßÄãÊÂ¼şµÄÓ°ÏìºÍÕæ¼ÙÅ¶";
 
             if (normalLabel != null)
-                normalLabel.text = "æ™®é€šæ¨¡å¼" + (GameMode.IsBaby ? string.Empty : "ï¼ˆä¸Šæ¬¡é€‰æ‹©ï¼‰");
+                normalLabel.text = "ÆÕÍ¨Ä£Ê½" + (GameMode.IsBaby ? string.Empty : "(ÉÏ´ÎÑ¡Ôñ)");
 
             if (babyLabel != null)
             {
                 babyLabel.text = babyUnlocked
-                    ? "å®å®æ¨¡å¼" + (GameMode.IsBaby ? "ï¼ˆä¸Šæ¬¡é€‰æ‹©ï¼‰" : string.Empty)
-                    : "å®å®æ¨¡å¼ï¼ˆç©è¿‡ä¸€å±€åè§£é”ï¼‰";
+                    ? "±¦±¦Ä£Ê½" + (GameMode.IsBaby ? "(ÉÏ´ÎÑ¡Ôñ)" : string.Empty)
+                    : "±¦±¦Ä£Ê½(Íæ¹ıÒ»¾Öºó½âËø)";
                 babyLabel.color = babyUnlocked
                     ? new Color(0.98f, 0.94f, 0.86f, 1f)
                     : new Color(0.40f, 0.36f, 0.33f, 1f);

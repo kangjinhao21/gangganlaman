@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace Kurumi.UI
 {
     /// <summary>
-    /// å¼€å§‹èœå•çš„ã€Œé€‰æ‹©å¤©æ•°æ¨¡å¼ã€é¢æ¿ã€‚
-    /// ç»“æ„åœ¨åœºæ™¯é‡Œï¼ˆCanvas/ä¸»èœå•é¢æ¿/æ¨¡å¼é€‰æ‹©ï¼‰ï¼Œæœ¬è„šæœ¬åªè´Ÿè´£å¡«æ–‡å­—å’Œå“åº”ç‚¹å‡»ã€‚
+    /// ¿ªÊ¼²Ëµ¥µÄ¡¸Ñ¡ÔñÌìÊıÄ£Ê½¡¹Ãæ°å¡£
+    /// ½á¹¹ÔÚ³¡¾°Àï£¨Canvas/Ö÷²Ëµ¥Ãæ°å/Ä£Ê½Ñ¡Ôñ£©£¬±¾½Å±¾Ö»¸ºÔğÌîÎÄ×ÖºÍÏìÓ¦µã»÷¡£
     /// </summary>
     public class ModeSelectPanel : MonoBehaviour
     {
@@ -53,7 +53,7 @@ namespace Kurumi.UI
         {
             if (instance == null)
             {
-                Debug.LogWarning("[ModeSelect] åœºæ™¯é‡Œæ²¡æœ‰ ModeSelectPanelï¼Œè·³è¿‡æ¨¡å¼é€‰æ‹©ç›´æ¥å¼€å±€");
+                Debug.LogWarning("[ModeSelect] ³¡¾°ÀïÃ»ÓĞ ModeSelectPanel£¬Ìø¹ıÄ£Ê½Ñ¡ÔñÖ±½Ó¿ª¾Ö");
                 picked?.Invoke(GameMode.Selected);
                 return;
             }
@@ -61,14 +61,14 @@ namespace Kurumi.UI
             instance.onPicked = picked;
             instance.Refresh();
             instance.visibleRoot.SetActive(true);
-            Debug.Log("[ModeSelect] å¤©æ•°æ¨¡å¼é¢æ¿å·²æ‰“å¼€ï¼Œå·²è§£é”ï¼š" +
+            Debug.Log("[ModeSelect] ÌìÊıÄ£Ê½Ãæ°åÒÑ´ò¿ª£¬ÒÑ½âËø£º" +
                       string.Join("/", Array.FindAll(GameMode.Order, GameMode.IsUnlocked)));
         }
 
         private void Refresh()
         {
-            if (titleText != null) titleText.text = "é€‰æ‹©å¤©æ•°æ¨¡å¼";
-            if (tipText != null) tipText.text = "é€šå…³ä¸€æ¡£ä¼šè§£é”ä¸‹ä¸€æ¡£ï¼ŒæŒ‘æˆ˜æ›´ä¹…çš„å¤©æ•°";
+            if (titleText != null) titleText.text = "Ñ¡ÔñÌìÊıÄ£Ê½";
+            if (tipText != null) tipText.text = "Í¨¹ØÒ»µµ»á½âËøÏÂÒ»µµ£¬ÌôÕ½¸ü¾ÃµÄÌìÊı";
 
             for (int i = 0; i < GameMode.Order.Length; i++)
             {
@@ -78,8 +78,8 @@ namespace Kurumi.UI
                 if (modeLabels != null && i < modeLabels.Length && modeLabels[i] != null)
                 {
                     modeLabels[i].text = unlocked
-                        ? GameMode.Label(days) + (days == GameMode.Selected ? "ï¼ˆä¸Šæ¬¡é€‰æ‹©ï¼‰" : string.Empty)
-                        : GameMode.Label(days) + "  ï¼ˆæœªè§£é”ï¼‰";
+                        ? GameMode.Label(days) + (days == GameMode.Selected ? "(ÉÏ´ÎÑ¡Ôñ)" : string.Empty)
+                        : GameMode.Label(days) + "  (Î´½âËø)";
                     modeLabels[i].color = unlocked
                         ? new Color(0.98f, 0.94f, 0.86f, 1f)
                         : new Color(0.40f, 0.36f, 0.33f, 1f);
