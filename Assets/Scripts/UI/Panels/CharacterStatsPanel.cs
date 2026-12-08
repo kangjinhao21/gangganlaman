@@ -1,4 +1,4 @@
-using Kurumi.Core;
+﻿using Kurumi.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -120,7 +120,7 @@ namespace Kurumi.UI
                 float downLow = market.downRange.x + market.DownMagnitudeShift;
                 float downHigh = market.downRange.y + market.DownMagnitudeShift;
 
-                bool baby = GameMode.IsBaby;
+                bool baby = GameMode.ShowsTrueOdds;
 
                 sb.AppendLine("<b>股票翻牌</b>");
 

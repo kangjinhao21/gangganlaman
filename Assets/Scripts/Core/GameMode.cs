@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace Kurumi.Core
 {
@@ -10,8 +10,17 @@ namespace Kurumi.Core
     {
         public const int Infinite = 0;
 
+        /// <summary>玩法风格：普通 / 宝宝（直给概率）/ ALL IN（随时在涨跌）。</summary>
+        public enum Style
+        {
+            Normal = 0,
+            Baby = 1,
+            AllIn = 2,
+        }
+
         private const string PlayedKey = "mode_played_once";
         private const string BabyStyleKey = "mode_style_baby";
+        private const string StyleKey = "mode_style";
         private const string SelectedKey = "mode_selected_days";
         private const string UnlockPrefix = "mode_unlocked_days_";
 
@@ -114,15 +123,46 @@ namespace Kurumi.Core
         /// <summary>宝宝模式：文案直接给出事件的涨跌影响与真假，状态面板也显示真实概率。</summary>
         public static bool BabyUnlocked => PlayedOnce;
 
-        public static bool IsBaby => PlayerPrefs.GetInt(BabyStyleKey, 0) == 1;
+        public static bool IsBaby => CurrentStyle == Style.Baby;
 
-        public static void SetBaby(bool on)
+        /// <summary>ALL IN：股票每 0.5 秒自己涨跌，结算不自动清仓。</summary>
+        public static bool IsAllIn => CurrentStyle == Style.AllIn;
+
+        /// <summary>是否直接把真实概率告诉玩家（宝宝模式与 ALL IN 都是）。</summary>
+        public static bool ShowsTrueOdds => IsBaby || IsAllIn;
+
+        public static Style CurrentStyle
         {
-            PlayerPrefs.SetInt(BabyStyleKey, on ? 1 : 0);
+            get
+            {
+                // 新键没有时回退到旧的宝宝开关，老存档不至于丢设置
+                if (PlayerPrefs.HasKey(StyleKey))
+                    return (Style)PlayerPrefs.GetInt(StyleKey, 0);
+                return PlayerPrefs.GetInt(BabyStyleKey, 0) == 1 ? Style.Baby : Style.Normal;
+            }
+        }
+
+        public static void SetStyle(Style style)
+        {
+            PlayerPrefs.SetInt(StyleKey, (int)style);
+            PlayerPrefs.SetInt(BabyStyleKey, style == Style.Baby ? 1 : 0);
             PlayerPrefs.Save();
         }
 
-        public static string StyleLabel => IsBaby ? "宝宝模式" : "普通模式";
+        public static void SetBaby(bool on) => SetStyle(on ? Style.Baby : Style.Normal);
+
+        public static string StyleLabel
+        {
+            get
+            {
+                switch (CurrentStyle)
+                {
+                    case Style.Baby: return "宝宝模式";
+                    case Style.AllIn: return "ALL IN";
+                    default: return "普通模式";
+                }
+            }
+        }
 
         public static int ToDueDay(int days) => days == Infinite ? int.MaxValue : days;
 

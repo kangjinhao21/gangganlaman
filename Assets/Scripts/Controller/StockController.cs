@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
@@ -165,7 +165,8 @@ public class StockController : MonoBehaviour
         settledToday = true;
 
         var stock = playerModel.Stock;
-        if (stock != null && stock.has > 0) SellStock(stock.has);
+        // ALL IN：结算不自动清仓，股票留到第二天，只清走势
+        if (stock != null && stock.has > 0 && !Kurumi.Core.GameMode.IsAllIn) SellStock(stock.has);
         if (expense > 0m) playerModel.Money -= expense;
 
         // 投资类道具当日内未用掉就失效（"已激活效果在日终清空"）
@@ -190,7 +191,9 @@ public class StockController : MonoBehaviour
         if (InvestmentItemResolver.Instance != null) InvestmentItemResolver.Instance.ClearPending();
 
         var stock = playerModel.Stock ?? new Stock(newBasePrice);
-        stock.StartNewDay(newBasePrice);
+        // ALL IN：保留持仓与投入本金，只刷新价格、清空走势
+        if (Kurumi.Core.GameMode.IsAllIn) stock.StartNewDayKeepHoldings(newBasePrice);
+        else stock.StartNewDay(newBasePrice);
         playerModel.Stock = stock;
         playerModel.WorkCount = PlayerModel.maxWorkCount;
         settledToday = false;

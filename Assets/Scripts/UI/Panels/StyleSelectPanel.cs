@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Kurumi.Core;
 using TMPro;
 using UnityEngine;
@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Kurumi.UI
 {
     /// <summary>
-    /// 选完天数之后弹出的「模式选择」：普通模式 / 宝宝模式。
+    /// 选完天数之后弹出的「模式选择」：普通模式 / 宝宝模式 / ALL IN。
     /// 结构放在场景里（Canvas/主菜单面板/模式风格选择），这里只负责显隐和回调。
     /// </summary>
     public class StyleSelectPanel : MonoBehaviour
@@ -21,9 +21,11 @@ namespace Kurumi.UI
         [SerializeField] private TMP_Text normalLabel;
         [SerializeField] private Button babyButton;
         [SerializeField] private TMP_Text babyLabel;
+        [SerializeField] private Button allInButton;
+        [SerializeField] private TMP_Text allInLabel;
         [SerializeField] private Button cancelButton;
 
-        private Action<bool> onPicked;
+        private Action<GameMode.Style> onPicked;
 
         public static StyleSelectPanel Instance => instance;
 
@@ -42,23 +44,29 @@ namespace Kurumi.UI
             if (normalButton != null)
             {
                 normalButton.onClick.RemoveAllListeners();
-                normalButton.onClick.AddListener(() => Pick(false));
+                normalButton.onClick.AddListener(() => Pick(GameMode.Style.Normal));
             }
 
             if (babyButton != null)
             {
                 babyButton.onClick.RemoveAllListeners();
-                babyButton.onClick.AddListener(() => Pick(true));
+                babyButton.onClick.AddListener(() => Pick(GameMode.Style.Baby));
+            }
+
+            if (allInButton != null)
+            {
+                allInButton.onClick.RemoveAllListeners();
+                allInButton.onClick.AddListener(() => Pick(GameMode.Style.AllIn));
             }
         }
 
-        /// <summary>回调参数 true 表示宝宝模式。</summary>
-        public static void Show(Action<bool> picked)
+        /// <summary>回调参数是玩家最终选择的风格。</summary>
+        public static void Show(Action<GameMode.Style> picked)
         {
             if (instance == null)
             {
                 Debug.LogWarning("[StyleSelect] 场景里没有 StyleSelectPanel，按普通模式开局");
-                picked?.Invoke(false);
+                picked?.Invoke(GameMode.Style.Normal);
                 return;
             }
 
@@ -69,34 +77,46 @@ namespace Kurumi.UI
 
         private void Refresh()
         {
-            bool babyUnlocked = GameMode.BabyUnlocked;
+            bool unlocked = GameMode.BabyUnlocked;
+            var current = GameMode.CurrentStyle;
 
             if (titleText != null) titleText.text = "选择模式";
-            if (tipText != null) tipText.text = "宝宝模式会直接告诉你事件的影响和真假";
+            if (tipText != null) tipText.text = "宝宝模式直接告诉你事件影响；ALL IN 没有结算清仓，股票一直在动";
 
             if (normalLabel != null)
-                normalLabel.text = "普通模式" + (GameMode.IsBaby ? string.Empty : "（上次选择）");
+                normalLabel.text = "普通模式" + (current == GameMode.Style.Normal ? "（上次选择）" : string.Empty);
 
             if (babyLabel != null)
             {
-                babyLabel.text = babyUnlocked
-                    ? "宝宝模式" + (GameMode.IsBaby ? "（上次选择）" : string.Empty)
+                babyLabel.text = unlocked
+                    ? "宝宝模式" + (current == GameMode.Style.Baby ? "（上次选择）" : string.Empty)
                     : "宝宝模式（玩过一局后解锁）";
-                babyLabel.color = babyUnlocked
+                babyLabel.color = unlocked
                     ? new Color(0.98f, 0.94f, 0.86f, 1f)
                     : new Color(0.40f, 0.36f, 0.33f, 1f);
             }
 
-            if (babyButton != null) babyButton.interactable = babyUnlocked;
+            if (allInLabel != null)
+            {
+                allInLabel.text = unlocked
+                    ? "ALL IN" + (current == GameMode.Style.AllIn ? "（上次选择）" : string.Empty)
+                    : "ALL IN（玩过一局后解锁）";
+                allInLabel.color = unlocked
+                    ? new Color(0.98f, 0.94f, 0.86f, 1f)
+                    : new Color(0.40f, 0.36f, 0.33f, 1f);
+            }
+
+            if (babyButton != null) babyButton.interactable = unlocked;
+            if (allInButton != null) allInButton.interactable = unlocked;
         }
 
-        private void Pick(bool baby)
+        private void Pick(GameMode.Style style)
         {
-            if (baby && !GameMode.BabyUnlocked) return;
+            if (style != GameMode.Style.Normal && !GameMode.BabyUnlocked) return;
 
-            GameMode.SetBaby(baby);
+            GameMode.SetStyle(style);
             Close();
-            onPicked?.Invoke(baby);
+            onPicked?.Invoke(style);
         }
 
         private void Cancel()

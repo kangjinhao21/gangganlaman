@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 /// <summary>单只股票的价格与持仓状态（纯数据，不依赖 MonoBehaviour）。</summary>
 public class Stock
@@ -43,6 +43,13 @@ public class Stock
     public void StartNewDay() => StartNewDay(DefaultBasePrice);
 
     /// <summary>进入次日：价格回到基准价，清空持仓与历史。</summary>
+    /// <summary>ALL IN：进入次日只换价、清走势，持仓原样带过去。</summary>
+    public void StartNewDayKeepHoldings(decimal basePrice)
+    {
+        price = basePrice > 0m ? basePrice : DefaultBasePrice;
+        history.Clear();
+    }
+
     public void StartNewDay(decimal basePrice)
     {
         price = basePrice > 0m ? basePrice : DefaultBasePrice;
