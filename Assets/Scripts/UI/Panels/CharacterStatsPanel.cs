@@ -1,4 +1,4 @@
-﻿using Kurumi.Core;
+using Kurumi.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -95,7 +95,19 @@ namespace Kurumi.UI
         private void RefreshStatus()
         {
             if (statusText == null) return;
+            try { RefreshStatusCore(); }
+            catch (System.Exception e)
+            {
+                if (warnedOnce) return;
+                warnedOnce = true;
+                Debug.LogWarning("[CharacterStats] 状态面板读取数据失败：" + e.Message);
+            }
+        }
 
+        private bool warnedOnce;
+
+        private void RefreshStatusCore()
+        {
             var sb = new System.Text.StringBuilder();
 
             var market = Object.FindAnyObjectByType<MarketEventController>();
