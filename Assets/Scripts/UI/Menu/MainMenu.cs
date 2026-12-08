@@ -7,29 +7,29 @@ using UnityEngine.UI;
 
 namespace Kurumi.UI
 {
-    /// <summary>¿ªÊ¼²Ëµ¥£ºĞÂÓÎÏ· / ¼ÌĞø / ¶Áµµ / ÍË³ö£¬ÒÔ¼°¶Áµµ²ÛÎ»µÄÕ¹Ê¾ÓëÉ¾³ıÈë¿Ú¡£</summary>
+    /// <summary>å¼€å§‹èœå•ï¼šæ–°æ¸¸æˆ / ç»§ç»­ / è¯»æ¡£ / é€€å‡ºï¼Œä»¥åŠè¯»æ¡£æ§½ä½çš„å±•ç¤ºä¸åˆ é™¤å…¥å£ã€‚</summary>
     public class MainMenu : MonoBehaviour
     {
-        [Header("°´Å¥")]
+        [Header("æŒ‰é’®")]
         [SerializeField] private Button newGameButton;
         [SerializeField] private Button continueButton;
         [SerializeField] private Button loadButton;
         [SerializeField] private Button quitButton;
 
-        [Header("ÎÄ±¾")]
+        [Header("æ–‡æœ¬")]
         [SerializeField] private TMP_Text continueLabel;
         [SerializeField] private TMP_Text hintText;
 
-        [Header("¶Áµµ²ÛÎ»")]
+        [Header("è¯»æ¡£æ§½ä½")]
         [SerializeField] private GameObject slotPanel;
         [SerializeField] private Button[] slotButtons = new Button[SaveSystem.SlotCount];
         [SerializeField] private TMP_Text[] slotLabels = new TMP_Text[SaveSystem.SlotCount];
         [SerializeField] private Button closeSlotButton;
 
-        [Header("Í¨¹Øºó»»ÓÃµÄ±³¾°")]
-        [Tooltip("Ö÷²Ëµ¥±³¾°Í¼£¨Æ½Ê±ÓÃ³¡¾°Àï°ÚºÃµÄÄÇÕÅ£©")]
+        [Header("é€šå…³åæ¢ç”¨çš„èƒŒæ™¯")]
+        [Tooltip("ä¸»èœå•èƒŒæ™¯å›¾(å¹³æ—¶ç”¨åœºæ™¯é‡Œæ‘†å¥½çš„é‚£å¼ )")]
         [SerializeField] private Image backgroundImage;
-        [Tooltip("Í¨¹ØÒ»´Îºó»»³ÉµÄÍ¼£»Áô¿ÕÔò±£³ÖÔ­±³¾°")]
+        [Tooltip("é€šå…³ä¸€æ¬¡åæ¢æˆçš„å›¾ï¼›ç•™ç©ºåˆ™ä¿æŒåŸèƒŒæ™¯")]
         [SerializeField] private Sprite victoryBackground;
 
         [Header("Mode")]
@@ -64,11 +64,11 @@ namespace Kurumi.UI
             ApplyVictoryBackground();
 
             if (MenuReturn.FromPause && hintText != null)
-                hintText.text = "ÒÑ·µ»ØÖ÷²Ëµ¥";
+                hintText.text = "å·²è¿”å›ä¸»èœå•";
             MenuReturn.FromPause = false;
         }
 
-        /// <summary>Í¨¹Ø¹ıÒ»´ÎÖ®ºó£¬Ö÷²Ëµ¥ÓÀ¾ÃÓÃÊ¤Àû±³¾°¡£</summary>
+        /// <summary>é€šå…³è¿‡ä¸€æ¬¡ä¹‹åï¼Œä¸»èœå•æ°¸ä¹…ç”¨èƒœåˆ©èƒŒæ™¯ã€‚</summary>
         private void ApplyVictoryBackground()
         {
             if (backgroundImage == null || victoryBackground == null) return;
@@ -85,12 +85,12 @@ namespace Kurumi.UI
 
             if (continueButton != null) continueButton.interactable = hasSave;
             if (continueLabel != null)
-                continueLabel.text = hasSave ? "¼ÌĞøÓÎÏ·(²ÛÎ» " + latest + ")" : "¼ÌĞøÓÎÏ·";
+                continueLabel.text = hasSave ? "ç»§ç»­æ¸¸æˆ (æ§½ä½ " + latest + ")" : "ç»§ç»­æ¸¸æˆ";
         }
 
         private bool skipModePanel;
 
-        /// <summary>¸øÄ£Ê½Ñ¡ÔñÃæ°åÓÃµÄÈë¿Ú£ºÑ¡ÍêÄ£Ê½ºóÖ±½Ó¿ª¾Ö£¬²»ÔÙµ¯Ãæ°å¡£</summary>
+        /// <summary>ç»™æ¨¡å¼é€‰æ‹©é¢æ¿ç”¨çš„å…¥å£ï¼šé€‰å®Œæ¨¡å¼åç›´æ¥å¼€å±€ï¼Œä¸å†å¼¹é¢æ¿ã€‚</summary>
         public void StartNewGameWithChosenMode()
         {
             skipModePanel = true;
@@ -120,7 +120,7 @@ namespace Kurumi.UI
             BeginRun();
         }
 
-        /// <summary>Ñ¡ÍêÌìÊıºó£º±¦±¦Ä£Ê½ÒÑ½âËø¾ÍÎÊÒ»´Î·ç¸ñ£¬·ñÔòÖ±½Ó¿ªÆÕÍ¨Ä£Ê½¡£</summary>
+        /// <summary>é€‰å®Œå¤©æ•°åï¼šå·²è§£é”ç©æ³•é£æ ¼å°±é€‰æ‹©é£æ ¼ï¼Œå¦åˆ™ç›´æ¥å¼€æ™®é€šæ¨¡å¼ã€‚</summary>
         private void OnDaysChosen(int days)
         {
             if (!Kurumi.Core.GameMode.BabyUnlocked)
@@ -139,7 +139,7 @@ namespace Kurumi.UI
             StartNewGameWithChosenMode();
         }
 
-        // ÕæÕı¿ªÊ¼Ò»¾ÖµÄÍ³Ò»³ö¿Ú£º¼ÇÏÂ"Íæ¹ıÒ»´Î"£¬±¦±¦Ä£Ê½ÓÉ´Ë½âËø¡£
+        // çœŸæ­£å¼€å§‹ä¸€å±€çš„ç»Ÿä¸€å‡ºå£ï¼šè®°ä¸‹â€œç©è¿‡ä¸€æ¬¡â€ï¼Œå®å®æ¨¡å¼ç”±æ­¤è§£é”ã€‚
         private void BeginRun()
         {
             Kurumi.Core.GameMode.MarkPlayed();
@@ -154,7 +154,7 @@ namespace Kurumi.UI
             LoadSlot(latest);
         }
 
-        /// <summary>É¾³ı´æµµºóÓÉ SlotDeleteHandler µ÷ÓÃÀ´Ë¢ĞÂÃæ°å¡£</summary>
+        /// <summary>åˆ é™¤å­˜æ¡£åç”± SlotDeleteHandler è°ƒç”¨æ¥åˆ·æ–°é¢æ¿ã€‚</summary>
         public void RefreshSlots()
         {
             RefreshContinue();
@@ -168,7 +168,7 @@ namespace Kurumi.UI
             slotPanel.SetActive(true);
             RefreshSlotLines();
 
-            if (hintText != null) hintText.text = "ÓÒ¼ü²ÛÎ»¿ÉÉ¾³ı´æµµ";
+            if (hintText != null) hintText.text = "å³é”®æ§½ä½å¯åˆ é™¤å­˜æ¡£";
         }
 
         private void RefreshSlotLines()
@@ -183,7 +183,7 @@ namespace Kurumi.UI
 
                 if (slotButtons[i] != null) slotButtons[i].interactable = usable;
                 if (slotLabels != null && i < slotLabels.Length && slotLabels[i] != null)
-                    slotLabels[i].text = "²ÛÎ» " + slot + "¡¡" + SaveSystem.Describe(slot) + (has && !usable ? "(¾É°æ´æµµ)" : "");
+                    slotLabels[i].text = "æ§½ä½ " + slot + "ã€€" + SaveSystem.Describe(slot) + (has && !usable ? " (æ—§ç‰ˆå­˜æ¡£)" : "");
             }
         }
 
@@ -193,7 +193,7 @@ namespace Kurumi.UI
 
             if (!SaveSystem.CanLoad(slot, out string error))
             {
-                if (hintText != null) hintText.text = "ÎŞ·¨¶ÁÈ¡£º" + error;
+                if (hintText != null) hintText.text = "æ— æ³•è¯»å–ï¼š" + error;
                 return;
             }
 
@@ -233,8 +233,8 @@ namespace Kurumi.UI
                 unlocked.Append(Kurumi.Core.GameMode.Label(days));
             }
 
-            string text = "\u6a21\u5f0f\uff1a" + Kurumi.Core.GameMode.Label(Kurumi.Core.GameMode.Selected)
-                        + " (°´ M ÇĞ»»)|ÒÑ½âËø " + unlocked;
+            string text = "æ¨¡å¼ï¼š" + Kurumi.Core.GameMode.Label(Kurumi.Core.GameMode.Selected)
+                        + " (æŒ‰ M åˆ‡æ¢) | å·²è§£é” " + unlocked;
 
             if (modeLabel != null) modeLabel.text = text;
             else if (hintText != null) hintText.text = text;
