@@ -5,32 +5,40 @@ using TMPro;
 using Kurumi.Save;
 
 /// <summary>
-/// æ¸¸æˆå†…æš‚åœèœå•ï¼šESC å¼€å…³ï¼Œæä¾›ç»§ç»­ / ä¿å­˜ / è¯»å– / è¿”å›ä¸»èœå•ã€‚
-/// é¢æ¿æœ¬èº«æ˜¯åœºæ™¯é‡Œæ‰‹å·¥æ­å¥½çš„ï¼Œè¿™ä¸ªè„šæœ¬åªè´Ÿè´£å¼€å…³å’ŒæŒ‰é’®å›è°ƒã€‚
+/// ÓÎÏ·ÄÚÔİÍ£²Ëµ¥£ºESC ¿ª¹Ø£¬Ìá¹©¼ÌĞø / ±£´æ / ¶ÁÈ¡ / ·µ»ØÖ÷²Ëµ¥¡£
+/// Ãæ°å±¾ÉíÊÇ³¡¾°ÀïÊÖ¹¤´îºÃµÄ£¬Õâ¸ö½Å±¾Ö»¸ºÔğ¿ª¹ØºÍ°´Å¥»Øµ÷¡£
 /// </summary>
 public class PauseMenu : MonoBehaviour
 {
-    [Header("é¢æ¿")]
+    [Header("Ãæ°å")]
     [SerializeField] private GameObject panel;
     [SerializeField] private TMP_Text hintText;
+    [SerializeField] private TMP_Text slotHintText;
 
-    [Header("ä¸»èœå•æŒ‰é’®")]
+    [Header("Ö÷²Ëµ¥°´Å¥")]
     [SerializeField] private Button resumeButton;
     [SerializeField] private Button saveButton;
     [SerializeField] private Button loadButton;
     [SerializeField] private Button mainMenuButton;
     [SerializeField] private Button quitButton;
 
-    [Header("è¯»æ¡£æ§½ä½")]
+    [Header("´æµµ / ¶Áµµ¹²ÓÃ²ÛÎ»")]
     [SerializeField] private GameObject slotPanel;
     [SerializeField] private Button[] slotButtons = new Button[SaveSystem.SlotCount];
     [SerializeField] private TMP_Text[] slotLabels = new TMP_Text[SaveSystem.SlotCount];
     [SerializeField] private Button closeSlotButton;
 
-    [Header("é…ç½®")]
+    [Header("ÅäÖÃ")]
     [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     private bool isOpen;
+
+    // Í¬Ò»Ì×²ÛÎ»°´Å¥£¬¸ù¾İÈë¿Ú¾ö¶¨±£´æ»ò¶ÁÈ¡¡£
+    private enum SlotMode { None, Save, Load }
+    private SlotMode slotMode;
+    private int pendingOverwrite;
+    private float overwriteReadyAt;
+    private bool isSaving;
 
     public bool IsOpen => isOpen;
 
@@ -44,22 +52,22 @@ public class PauseMenu : MonoBehaviour
         if (loadButton != null) loadButton.onClick.AddListener(OpenSlots);
         if (mainMenuButton != null) mainMenuButton.onClick.AddListener(BackToMainMenu);
         if (quitButton != null) quitButton.onClick.AddListener(QuitGame);
-        if (closeSlotButton != null) closeSlotButton.onClick.AddListener(() => slotPanel.SetActive(false));
+        if (closeSlotButton != null) closeSlotButton.onClick.AddListener(CloseSlots);
 
-        for (int i = 0; i < slotButtons.Length; i++)
+        for (int i = 0; slotButtons != null && i < slotButtons.Length && i < SaveSystem.SlotCount; i++)
         {
             int slot = i + 1;
-            if (slotButtons[i] != null) slotButtons[i].onClick.AddListener(() => LoadSlot(slot));
+            if (slotButtons[i] != null) slotButtons[i].onClick.AddListener(() => OnSlotClicked(slot));
         }
     }
 
     private void Update()
     {
-        // ç»“ç®—/ç»“å±€é¢æ¿åœ¨æ˜¾ç¤ºæ—¶ï¼ŒESC ä¸åº”è¯¥å†å¼¹å‡ºæš‚åœèœå•
+        // ½áËã/½á¾ÖÃæ°åÔÚÏÔÊ¾Ê±£¬ESC ²»Ó¦¸ÃÔÙµ¯³öÔİÍ£²Ëµ¥
         if (GameResultPanel.AnyShown || GameSession.IsOver) return;
 
 #if ENABLE_INPUT_SYSTEM
-        // æœ¬å·¥ç¨‹ Active Input Handling è®¾ä¸º Input Systemï¼Œè¯»æ—§ç‰ˆ Input ä¼šæŠ›å¼‚å¸¸
+        // ±¾¹¤³Ì Active Input Handling ÉèÎª Input System£¬¶Á¾É°æ Input »áÅ×Òì³£
         var keyboard = UnityEngine.InputSystem.Keyboard.current;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Toggle();
 #else
@@ -69,24 +77,31 @@ public class PauseMenu : MonoBehaviour
 
     public void Toggle()
     {
-        // ç»“å±€é¢æ¿å·²ç»å‡ºç° / æœ¬å±€å·²ç»ˆå±€æ—¶ï¼Œæš‚åœèœå•ä¸è¯¥å†å ä¸Šå»ï¼ˆESC èµ° Update æœ‰åŒæ ·çš„å®ˆå«ï¼Œ
-        // è¿™é‡Œå†æŒ¡ä¸€æ¬¡ï¼Œé˜²æ­¢åˆ«çš„ä»£ç ç›´æ¥è°ƒ Toggle/Openï¼‰ã€‚
+        // ½á¾ÖÃæ°åÒÑ¾­³öÏÖ / ±¾¾ÖÒÑÖÕ¾ÖÊ±£¬ÔİÍ£²Ëµ¥²»¸ÃÔÙµşÉÏÈ¥£¨ESC ×ß Update ÓĞÍ¬ÑùµÄÊØÎÀ£¬
+        // ÕâÀïÔÙµ²Ò»´Î£¬·ÀÖ¹±ğµÄ´úÂëÖ±½Óµ÷ Toggle/Open£©¡£
         if (!isOpen && (GameResultPanel.AnyShown || GameSession.IsOver)) return;
-        if (isOpen) Resume();
+        // ESC ÏÈÍË³ö²ÛÎ»Ñ¡Ôñ£¬ÔÙÍË³öÔİÍ£²Ëµ¥¡£
+        if (isOpen && slotPanel != null && slotPanel.activeSelf) CloseSlots();
+        else if (isOpen) Resume();
         else Open();
     }
 
     public void Open()
     {
+        if (GameResultPanel.AnyShown || GameSession.IsOver || panel == null) return;
+        slotMode = SlotMode.None;
+        pendingOverwrite = 0;
         isOpen = true;
         if (panel != null) panel.SetActive(true);
         if (slotPanel != null) slotPanel.SetActive(false);
         Time.timeScale = 0f;
-        SetHint("æŒ‰ ESC ç»§ç»­æ¸¸æˆ");
+        SetHint("°´ ESC ¼ÌĞøÓÎÏ·");
     }
 
     public void Resume()
     {
+        slotMode = SlotMode.None;
+        pendingOverwrite = 0;
         isOpen = false;
         if (panel != null) panel.SetActive(false);
         if (slotPanel != null) slotPanel.SetActive(false);
@@ -100,44 +115,125 @@ public class PauseMenu : MonoBehaviour
 
     private void SaveGame()
     {
-        if (slotPanel == null) return;
-
-        slotPanel.SetActive(true);
-        RefreshSlots();
-
-        // ä¸å†å›ºå®šå†™æ§½ä½ 1ï¼šä¼˜å…ˆå†™ç¬¬ä¸€ä¸ªç©ºæ§½ï¼Œä¸‰ä¸ªéƒ½æ»¡äº†æ‰è¦†ç›–æœ€è¿‘ä¿å­˜çš„é‚£ä¸ª
-        int slot = SaveSystem.NextSaveSlot();
-        if (SaveSystem.Save(slot))
-        {
-            RefreshSlots();
-            SetHint("å·²ä¿å­˜åˆ°æ§½ä½ " + slot + "ï¼ˆ" + System.DateTime.Now.ToString("HH:mm") + "ï¼‰");
-        }
-        else
-        {
-            SetHint("ä¿å­˜å¤±è´¥ï¼š" + (SaveSystem.LastError ?? "æ²¡æœ‰æ‰¾åˆ°æ¸¸æˆæ•°æ®"));
-        }
+        OpenSlotPanel(SlotMode.Save);
     }
 
     private void OpenSlots()
     {
-        if (slotPanel == null) return;
+        OpenSlotPanel(SlotMode.Load);
+    }
 
+    private void OpenSlotPanel(SlotMode mode)
+    {
+        if (!isOpen || isSaving) return;
+        if (slotPanel == null)
+        {
+            SetHint("Î´°ó¶¨²ÛÎ»Ãæ°å£¬Çë¼ì²é PauseMenu µÄ Slot Panel¡£");
+            return;
+        }
+
+        slotMode = mode;
+        pendingOverwrite = 0;
         slotPanel.SetActive(true);
         RefreshSlots();
-        SetHint("é€‰æ‹©è¦è¯»å–çš„å­˜æ¡£");
+        SetHint(mode == SlotMode.Save
+            ? "Ñ¡Ôñ±£´æ²ÛÎ»£»ÒÑÓĞ´æµµĞèÒªÔÙ´Îµã»÷È·ÈÏ¸²¸Ç¡£"
+            : "Ñ¡ÔñÒª¶ÁÈ¡µÄ´æµµ");
+    }
+
+    private void CloseSlots()
+    {
+        slotMode = SlotMode.None;
+        pendingOverwrite = 0;
+        if (slotPanel != null) slotPanel.SetActive(false);
+        SetHint("°´ ESC ¼ÌĞøÓÎÏ·");
+    }
+
+    private void OnSlotClicked(int slot)
+    {
+        if (!isOpen || isSaving || slotPanel == null || !slotPanel.activeInHierarchy ||
+            slot < 1 || slot > SaveSystem.SlotCount) return;
+
+        if (slotMode == SlotMode.Load)
+        {
+            LoadSlot(slot);
+            return;
+        }
+        if (slotMode != SlotMode.Save) return;
+
+        // Ö»¶ÔÍæ¼ÒÑ¡ÖĞµÄ²ÛÎ»Ğ´Èë£»Õ¼ÓÃ²ÛÎ»±ØĞëµ¥¶ÀÈ·ÈÏ¡£
+        if (SaveSystem.Exists(slot))
+        {
+            if (pendingOverwrite != slot)
+            {
+                pendingOverwrite = slot;
+                overwriteReadyAt = Time.unscaledTime + 0.35f;
+                RefreshSlots();
+                SetHint("²ÛÎ» " + slot + " ÒÑÓĞ´æµµ¡£ÔÙ´Îµã»÷¸Ã²ÛÎ»È·ÈÏ¸²¸Ç£¬¹Ø±Õ¿ÉÈ¡Ïû¡£");
+                return;
+            }
+
+            // ÔİÍ£Ê± timeScale Îª 0£¬Òò´ËÊ¹ÓÃ²»ÊÜÔİÍ£Ó°ÏìµÄÊ±¼ä¡£
+            if (Time.unscaledTime < overwriteReadyAt) return;
+        }
+
+        SaveToSlot(slot);
+    }
+
+    private void SaveToSlot(int slot)
+    {
+        isSaving = true;
+        pendingOverwrite = 0;
+        try
+        {
+            // ÑØÓÃÔ­ÓĞ A¡¢B ÍêÕû¿ìÕÕ¼°±£´æÌõ¼ş¼ì²é¡£
+            if (SaveSystem.Save(slot))
+            {
+                CloseSlots();
+                SetHint("ÒÑ±£´æµ½²ÛÎ» " + slot + "£¨" + System.DateTime.Now.ToString("HH:mm") + "£©");
+            }
+            else
+            {
+                // Ë¢ĞÂÁĞ±íÒ²»áĞ£Ñé´æµµ£¬ÏÈ±£Áô±¾´Î±£´æµÄ´íÎó¡£
+                string error = SaveSystem.LastError ?? "Çë¼ì²é Console ÖĞµÄ±£´æ´íÎó";
+                RefreshSlots();
+                SetHint("±£´æÊ§°Ü£º" + error);
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogException(ex);
+            RefreshSlots();
+            SetHint("±£´æÊ§°Ü£¬Çë¼ì²é Console£º" + ex.Message);
+        }
+        finally
+        {
+            isSaving = false;
+        }
     }
 
     private void RefreshSlots()
     {
-        for (int i = 0; i < slotButtons.Length; i++)
+        for (int i = 0; slotButtons != null && i < slotButtons.Length; i++)
         {
             int slot = i + 1;
-            bool has = SaveSystem.Exists(slot);
+            bool valid = slot <= SaveSystem.SlotCount;
+            bool has = valid && SaveSystem.Exists(slot);
+            var data = has ? SaveSystem.Peek(slot) : null;
             bool usable = has && SaveSystem.CanLoad(slot, out _);
 
-            if (slotButtons[i] != null) slotButtons[i].interactable = usable;
-            if (slotLabels[i] != null)
-                slotLabels[i].text = "æ§½ä½ " + slot + "ã€€" + SaveSystem.Describe(slot) + (has && !usable ? "ï¼ˆæ—§ç‰ˆå­˜æ¡£ï¼‰" : "");
+            // ±£´æÄ£Ê½ÔÊĞí¿Õ²ÛºÍ¾Éµµ²Û£»¶ÁÈ¡Ä£Ê½Ö»ÔÊĞíÓĞĞ§´æµµ¡£
+            if (slotButtons[i] != null)
+                slotButtons[i].interactable = valid &&
+                    (slotMode == SlotMode.Save || (slotMode == SlotMode.Load && usable));
+
+            if (slotLabels == null || i >= slotLabels.Length || slotLabels[i] == null) continue;
+            string description = !has ? "¿Õ´æµµ" : data == null ? "ÎÄ¼şÎŞ·¨¶ÁÈ¡" :
+                "µÚ " + data.day + " Ìì¡¡ÏÖ½ğ " + data.money.ToString("0.00") + "¡¡" + data.savedAt;
+            string suffix = has && data != null && !usable ? "£¨²»¿É¶ÁÈ¡£©" : "";
+            if (slotMode == SlotMode.Save && pendingOverwrite == slot)
+                suffix += "¡¾ÔÙ´Îµã»÷È·ÈÏ¸²¸Ç¡¿";
+            slotLabels[i].text = "²ÛÎ» " + slot + "¡¡" + description + suffix;
         }
     }
 
@@ -147,7 +243,7 @@ public class PauseMenu : MonoBehaviour
 
         if (!SaveSystem.CanLoad(slot, out string error))
         {
-            SetHint("æ— æ³•è¯»å–ï¼š" + error);
+            SetHint("ÎŞ·¨¶ÁÈ¡£º" + error);
             return;
         }
 
@@ -186,6 +282,14 @@ public class PauseMenu : MonoBehaviour
 
     private void SetHint(string text)
     {
-        if (hintText != null) hintText.text = text;
+        bool inSlotPanel = slotPanel != null &&
+                           slotPanel.activeInHierarchy;
+
+        if (hintText != null)
+            hintText.text = inSlotPanel ? "" : text;
+
+        if (slotHintText != null)
+            slotHintText.text = inSlotPanel ? text : "";
     }
 }
+
