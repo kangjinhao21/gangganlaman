@@ -134,17 +134,17 @@ namespace Kurumi.UI
                                  "　|　总负债 " + MoneyText.WithSymbol(acc.TotalDebt);
 
             if (normalText != null)
-                normalText.text = acc.NormalLoan.name + "\n额度 " + MoneyText.WithSymbol(acc.NormalLoan.limit) +
+                normalText.text = acc.NormalLoan.name + "\n额度 " + MoneyText.WithSymbol(acc.LoanLimit(MarginAccount.LoanKind.Normal)) +
                                   "　日息 " + (acc.NormalLoan.dailyRate * 100f).ToString("0") + "%" +
                                   "　当前欠 " + MoneyText.WithSymbol(acc.NormalDebt);
 
             if (usuryText != null)
-                usuryText.text = acc.UsuryLoan.name + "\n额度 " + MoneyText.WithSymbol(acc.UsuryLoan.limit) +
+                usuryText.text = acc.UsuryLoan.name + "\n额度 " + MoneyText.WithSymbol(acc.LoanLimit(MarginAccount.LoanKind.Usury)) +
                                  "　日息 " + (acc.UsuryLoan.dailyRate * 100f).ToString("0") + "%" +
                                  "　当前欠 " + MoneyText.WithSymbol(acc.UsuryDebt);
 
             if (tipText != null)
-                tipText.text = "借款上限 " + MoneyText.WithSymbol(acc.NormalLoan.limit + acc.UsuryLoan.limit) +
+                tipText.text = "借款上限 " + MoneyText.WithSymbol(acc.LoanLimit(MarginAccount.LoanKind.Normal) + acc.LoanLimit(MarginAccount.LoanKind.Usury)) +
                                "。每天结算会收利息；当负债超过你全部资产时，视为失败。";
         }
     }

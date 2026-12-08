@@ -23,6 +23,7 @@ namespace Kurumi.UI
         [SerializeField] private Button openButton;
         [SerializeField] private Button closeButton;
         [SerializeField] private Button exitButton;
+        [SerializeField] private Button detailButton;
 
         private void Awake()
         {
@@ -34,6 +35,7 @@ namespace Kurumi.UI
             Hook(openButton, Open);
             Hook(closeButton, ClosePosition);
             Hook(exitButton, Close);
+            Hook(detailButton, LeverageHelpPanel.ShowPanel);
 
             if (multiplierInput != null)
             {

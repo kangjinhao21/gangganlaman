@@ -1,4 +1,5 @@
 using System;
+using Kurumi.UI;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -144,7 +145,26 @@ namespace Kurumi.Economy
 
         // ================= 贷款 =================
 
-        public decimal LoanLimit(LoanKind kind) => kind == LoanKind.Normal ? normalLoan.limit : usuryLoan.limit;
+        /// <summary>总资产 = 现金 + 普通持仓市值，贷款额度按它折算。</summary>
+        public decimal TotalAssets
+        {
+            get
+            {
+                var sc = StockController.Instance;
+                if (sc == null) return 0m;
+                decimal shares = sc.Stock != null ? sc.Stock.has : 0;
+                decimal price = sc.Stock != null ? sc.Stock.price : 0m;
+                return sc.Money + shares * price;
+            }
+        }
+
+        /// <summary>普通贷款可借总资产的 1000%，高利贷 10000%。</summary>
+        public decimal LoanLimit(LoanKind kind)
+        {
+            decimal assets = TotalAssets;
+            if (assets < 0m) assets = 0m;
+            return kind == LoanKind.Normal ? assets * 10m : assets * 100m;
+        }
 
         public decimal LoanDebt(LoanKind kind) => kind == LoanKind.Normal ? normalDebt : usuryDebt;
 
@@ -157,7 +177,7 @@ namespace Kurumi.Economy
             decimal left = LoanLimit(kind) - LoanDebt(kind);
             if (amount > left)
             {
-                reason = "超出额度，还能借 " + left.ToString("0") + " 元";
+                reason = "超出额度，还能借 " + Kurumi.UI.MoneyText.WithSymbol(left);
                 return false;
             }
             return true;

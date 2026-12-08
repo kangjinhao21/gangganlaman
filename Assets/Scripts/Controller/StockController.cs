@@ -199,10 +199,13 @@ public class StockController : MonoBehaviour
         {
             if (allInInitialBasePrice <= 0m) allInInitialBasePrice = newBasePrice;
 
-            // 每天开盘价在基准价的 ±10% 之间重新随机
+            // ALL IN 不重置：以昨天的收盘价为基准随机涨跌 ±10%，且不低于初始价的 30%
+            decimal yesterdayClose = stock.price > 0m ? stock.price : allInInitialBasePrice;
             float drift = UnityEngine.Random.Range(-0.1f, 0.1f);
-            decimal opening = allInInitialBasePrice * (decimal)(1f + drift);
-            if (opening <= 0m) opening = allInInitialBasePrice;
+            decimal opening = yesterdayClose * (decimal)(1f + drift);
+            decimal floor = allInInitialBasePrice * 0.3m;
+            if (opening < floor) opening = floor;
+            if (opening <= 0m) opening = floor;
             stock.StartNewDayKeepHoldings(opening);
         }
         else
