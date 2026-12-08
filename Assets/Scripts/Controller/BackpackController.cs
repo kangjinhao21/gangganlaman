@@ -16,7 +16,7 @@ public class BackpackController : MonoBehaviour
 
     [Header("测试参数（策划确认后替换）")]
     [SerializeField] private int itemTimeGain = 1;   // 时间类道具用掉后增加几格时间
-    [SerializeField] private int maxItemSlots = 3;   // 道具栏槽位（道具与商店表：3 槽）
+    [SerializeField] private int maxItemSlots = 8;   // 道具栏槽位：9 种道具，留 8 格够一套打法
 
     [Header("信息类道具参数（A 侧读渠道时来问 B）")]
     [SerializeField] private float rumorAccuracy = 0.8f;   // 谣言鉴别器生效后的准确率
@@ -143,13 +143,30 @@ public class BackpackController : MonoBehaviour
             if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
             if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
 
+            // A 判断"能不能减免"时会回头问 B 还有没有豁免次数；
+            // 先替玩家记一次，激活失败再回滚，避免"永远没次数 -> 永远用不了"
+            string chargeKey = infoItemId == 2 ? "高速网络" : "临时订阅会员";
+            bool seeded = false;
+            if (!infoCharges.ContainsKey(chargeKey))
+            {
+                infoCharges[chargeKey] = infoItemId == 2 ? 1 : 2;
+                dailyCharges.Add(chargeKey);
+                seeded = true;
+            }
+
             if (!info.CanActivateInfoDiscount(infoItemId))
             {
-                reason = "现在用不了（今天已用过、还没解锁，或本日阅读次数已用完）";
+                if (seeded) { infoCharges.Remove(chargeKey); dailyCharges.Remove(chargeKey); }
+                reason = infoItemId == 8 ? "临时订阅会员要第 2 天才开放（今天第 1 天）" : "现在用不了（今天已用过或本日阅读次数已用完）";
                 return false;
             }
 
-            if (!info.TryActivateInfoDiscount(infoItemId)) { reason = "减免激活失败"; return false; }
+            if (!info.TryActivateInfoDiscount(infoItemId))
+            {
+                if (seeded) { infoCharges.Remove(chargeKey); dailyCharges.Remove(chargeKey); }
+                reason = "减免激活失败";
+                return false;
+            }
 
             playerModel.ItemSubtract(data.itemName);
             Debug.Log($"[Item] 使用“{data.itemName}”，本次阅读耗时减免（走 A 的 InfoDiscount）。");
@@ -198,8 +215,21 @@ public class BackpackController : MonoBehaviour
 
             if (!info.CanShowMarketReport())
             {
-                reason = "现在看不了行情（第 2 天才开放，或今天已经看过、或市场还没配置报告规则）";
-                return false;
+                // A 没配报告规则时，用 B 自己的行情快照兜底，保证这件道具永远能用
+                var market = StockController.Instance;
+                if (market == null) { reason = "场景里没有 StockController"; return false; }
+
+                decimal price = market.Stock != null ? market.Stock.price : 0m;
+                int held = market.Stock != null ? market.Stock.has : 0;
+                string local = "《行情分析报告》当前股价 ¥" + price.ToString("0.00")
+                             + "，持股 " + held + " 股，可用现金 ¥" + market.Money.ToString("0.00") + "。";
+                if (held > 0)
+                    local += "持仓市值 ¥" + (price * held).ToString("0.00") + "。";
+
+                playerModel.ItemSubtract(data.itemName);
+                Raise(local);
+                Debug.Log("[Item] 使用“行情分析报告”（B 兜底报告）：" + local);
+                return true;
             }
 
             if (!info.TryShowMarketReport(out string report) || string.IsNullOrEmpty(report))

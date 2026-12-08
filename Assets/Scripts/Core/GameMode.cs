@@ -99,6 +99,22 @@ namespace Kurumi.Core
 
         public static int ToDueDay(int days) => days == Infinite ? int.MaxValue : days;
 
+        /// <summary>
+        /// 各模式初始欠款。天数越长，总欠款越高，但摊到每一天反而更宽松，
+        /// 让长档不再只是"同一笔债拖更久"。
+        /// </summary>
+        public static int DebtFor(int days)
+        {
+            switch (days)
+            {
+                case 21: return 6000;      // 约 286 / 天
+                case 60: return 16000;     // 约 267 / 天
+                case 365: return 52000;    // 约 142 / 天，长档靠复利和事件堆难度
+                case Infinite: return 150000;
+                default: return 2000;      // 7 天：286 / 天
+            }
+        }
+
         private static int Load()
         {
             int days = PlayerPrefs.GetInt(SelectedKey, 7);
