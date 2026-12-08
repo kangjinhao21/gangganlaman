@@ -199,7 +199,7 @@ public partial class InformationWindowController : MonoBehaviour
             if (item.firstDay <= day) AddRow(item);
         if (rows.Count == 0) AddRow(null);
         RefreshRows(true);
-        view.returnButton.Select();
+        UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
         MarkVisible();
         EndIfEmpty();
     }
