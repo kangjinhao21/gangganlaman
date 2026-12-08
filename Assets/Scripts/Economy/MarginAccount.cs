@@ -158,12 +158,21 @@ namespace Kurumi.Economy
             }
         }
 
-        /// <summary>普通贷款可借总资产的 1000%，高利贷 10000%。</summary>
+        /// <summary>贷前本金 = 总资产 − 全部负债；借到的钱不算本金，避免用贷来的钱继续贷。</summary>
+        public decimal LoanBase
+        {
+            get
+            {
+                decimal net = TotalAssets - TotalDebt - BorrowedCapital;
+                return net > 0m ? net : 0m;
+            }
+        }
+
+        /// <summary>普通贷款可借本金的 1000%，高利贷 10000%。</summary>
         public decimal LoanLimit(LoanKind kind)
         {
-            decimal assets = TotalAssets;
-            if (assets < 0m) assets = 0m;
-            return kind == LoanKind.Normal ? assets * 10m : assets * 100m;
+            decimal basis = LoanBase;
+            return kind == LoanKind.Normal ? basis * 10m : basis * 100m;
         }
 
         public decimal LoanDebt(LoanKind kind) => kind == LoanKind.Normal ? normalDebt : usuryDebt;
