@@ -108,12 +108,33 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    /// <summary>场景里没有 AudioListener 时补一个，否则主菜单这种没有相机的场景会完全没声音。</summary>
+    private AudioListener ownListener;
+
+    /// <summary>
+    /// 场景里没有 AudioListener 时补一个（主菜单这种没相机的场景否则完全没声音）；
+    /// 进游戏场景后场景自带 Listener，就把我们补的那个撤掉，保证全场只有一个，避免 “2 audio listeners” 警告。
+    /// </summary>
     private void EnsureListener()
     {
-        if (Object.FindAnyObjectByType<AudioListener>() != null) return;
-        gameObject.AddComponent<AudioListener>();
-        Debug.Log("[AudioManager] 场景缺少 AudioListener，已自动补上");
+        var all = Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include);
+
+        if (ownListener != null)
+        {
+            // 自己补的那个还在，但场上已经有别人了 → 撤掉自己的
+            if (all.Length > 1)
+            {
+                Debug.Log("[AudioManager] 场景自带 AudioListener，撤销自动补的那个，保持只有一个");
+                Destroy(ownListener);
+                ownListener = null;
+            }
+            return;
+        }
+
+        if (all.Length == 0)
+        {
+            ownListener = gameObject.AddComponent<AudioListener>();
+            Debug.Log("[AudioManager] 场景缺少 AudioListener，已自动补上");
+        }
     }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)

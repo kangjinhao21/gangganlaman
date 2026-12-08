@@ -1,19 +1,19 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Kurumi.UI
 {
-    /// <summary>运行时拼 UI 的小工具：统一用项目现有的 panel_warm / btn_warm 素材，避免额外美术。</summary>
-    internal static class UiKit
+    /// <summary>拼 UI 的小工具：统一用项目现有的 panel_warm / btn_warm 素材。</summary>
+    public static class UiKit
     {
         private static TMP_FontAsset cachedFont;
 
         public static Sprite Panel => Resources.Load<Sprite>("UI/panel_warm");
         public static Sprite Button => Resources.Load<Sprite>("UI/btn_warm");
 
-        /// <summary>借场景里已有文字的字体，保证中文字形可用。</summary>
+        /// <summary>鍊熷満鏅噷宸叉湁鏂囧瓧鐨勫瓧浣擄紝淇濊瘉涓枃瀛楀舰鍙敤銆?/summary>
         public static TMP_FontAsset Font
         {
             get
@@ -77,7 +77,7 @@ namespace Kurumi.UI
             var btn = rt.gameObject.AddComponent<Button>();
             btn.targetGraphic = img;
 
-            var text = Text(rt, "文字", label, font, textColor);
+            var text = Text(rt, "鏂囧瓧", label, font, textColor);
             var trt = (RectTransform)text.transform;
             trt.anchorMin = Vector2.zero;
             trt.anchorMax = Vector2.one;
@@ -94,3 +94,4 @@ namespace Kurumi.UI
         }
     }
 }
+

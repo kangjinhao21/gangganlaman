@@ -42,6 +42,17 @@ namespace Kurumi.Core
             Entries.Insert(0, entry);
             if (Entries.Count > MaxEntries) Entries.RemoveRange(MaxEntries, Entries.Count - MaxEntries);
             Changed?.Invoke();
+
+            // 即时反馈：道具一用就弹提示条（和每日结算同一根样式）。
+            string toast = pending
+                ? "「" + entry.itemName + "」已使用，下次翻牌生效"
+                : "「" + entry.itemName + "」已生效";
+            if (entry.money != 0m)
+            {
+                toast += "　¥" + entry.money.ToString("0.00");
+            }
+
+            SettlementToast.Notify(toast, !pending);
         }
 
         public static void Clear()
