@@ -87,16 +87,30 @@ public class DebtHud : MonoBehaviour
             debtText.text = string.Format(debtFormat, amount, daysLeft);
         }
 
+        // 有欠款就能点：钱不够时按现有现金部分还款，避免按钮直接变灰没有反馈
         if (repayButton != null)
-            repayButton.interactable = debt != null && !debt.IsBankrupt && amount > 0m &&
-                                       economy != null && economy.Money >= amount;
+            repayButton.interactable = debt != null && !debt.IsBankrupt && debt.Debt > 0m;
     }
 
     private void RepayAll()
     {
-        if (debt == null) return;
-        if (!debt.Repay(debt.Debt))
-            Debug.Log("[DebtHud] 现金不足，无法全额还款。");
+        if (debt == null || debt.IsBankrupt || debt.Debt <= 0m) return;
+
+        decimal cash = economy != null ? economy.Money : 0m;
+        if (cash <= 0m)
+        {
+            SettlementToast.Notify("现金不足，先卖点股票或结束当天吧。", false);
+            return;
+        }
+
+        decimal pay = cash < debt.Debt ? cash : debt.Debt;
+        if (debt.Repay(pay))
+        {
+            SettlementToast.Notify(pay < debt.Debt + pay
+                ? "还款 " + Kurumi.UI.MoneyText.WithSymbol(pay)
+                : "已全额还清", true);
+        }
+        Refresh(debt.Debt);
     }
 
     private void HandleBankrupt()
