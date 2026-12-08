@@ -3,22 +3,22 @@ using UnityEngine;
 
 public partial class TimeController : MonoBehaviour
 {
-    [Header("æ¯æ—¥è¡ŒåŠ¨æ—¶é—´")]
-    [SerializeField] private int startingDayTime = 10;
+    [Header("Ã¿ÈÕĞĞ¶¯Ê±¼ä")]
+    [SerializeField] private int startingDayTime = 12;
 
     [SerializeField] private AInteractionGate interactionGate;
 
-    // ä¿ç•™ B çš„å•ä¾‹æ¥å£ã€‚
+    // ±£Áô B µÄµ¥Àı½Ó¿Ú¡£
     public static TimeController Instance { get; set; }
 
-    // å½“å‰å‰©ä½™æ—¶é—´ä¸æ¯æ—¥æ€»æ—¶é—´ã€‚
+    // µ±Ç°Ê£ÓàÊ±¼äÓëÃ¿ÈÕ×ÜÊ±¼ä¡£
     public int Remaining { get; private set; }
     public int DailyMax { get; private set; }
 
-    // è®°å½•å½“å¤©é€šè¿‡å’–å•¡æ¢å¤çš„è¡ŒåŠ¨æ ¼æ•°ã€‚
+    // ¼ÇÂ¼µ±ÌìÍ¨¹ı¿§·È»Ö¸´µÄĞĞ¶¯¸ñÊı¡£
     private int coffeeAddedToday;
 
-    // æ—¶é—´å˜åŒ–ã€å®é™…æ‰£æ—¶åŠæ¢æ—¥äº‹ä»¶ã€‚
+    // Ê±¼ä±ä»¯¡¢Êµ¼Ê¿ÛÊ±¼°»»ÈÕÊÂ¼ş¡£
     public event Action<int> TimeChanged;
     public event Action<int> TimeSpent;
     public event Action DayStarted;
@@ -43,7 +43,7 @@ public partial class TimeController : MonoBehaviour
             Instance = null;
     }
 
-    // å°è¯•æ¶ˆè€—æŒ‡å®šæ•°é‡çš„è¡ŒåŠ¨æ—¶é—´ã€‚
+    // ³¢ÊÔÏûºÄÖ¸¶¨ÊıÁ¿µÄĞĞ¶¯Ê±¼ä¡£
     public bool TrySpend(int cost)
     {
         if (!isActiveAndEnabled || !interactionGate || !interactionGate.CanAct || cost <= 0 || Remaining < cost)
@@ -57,7 +57,7 @@ public partial class TimeController : MonoBehaviour
         return true;
     }
 
-    // ä½¿ç”¨é€Ÿæº¶å’–å•¡ï¼Œæ¯æ—¥æœ€å¤šæ¢å¤1æ ¼ã€‚
+    // Ê¹ÓÃËÙÈÜ¿§·È£¬Ã¿ÈÕ×î¶à»Ö¸´1¸ñ¡£
     public bool TryUseCoffee()
     {
         var board = GetComponent<CardBoardController>();
@@ -73,20 +73,20 @@ public partial class TimeController : MonoBehaviour
         Remaining += 1;
         coffeeAddedToday += 1;
 
-        // è¡¥æ—¶ä¸æ¨è¿›å¸‚åœºäº‹ä»¶ã€‚
+        // ²¹Ê±²»ÍÆ½øÊĞ³¡ÊÂ¼ş¡£
         TimeChanged?.Invoke(Remaining);
 
         return true;
     }
 
-    // ä¿ç•™ B çš„é€šç”¨è¡¥æ—¶æ¥å£ã€‚
+    // ±£Áô B µÄÍ¨ÓÃ²¹Ê±½Ó¿Ú¡£
     public void GainTime(int amount)
     {
-        // æ—§ B è°ƒç”¨æš‚æ—¶å…¼å®¹ï¼›æ­£å¼èƒŒåŒ…å¿…é¡»æ”¹ç”¨ bool è¿”å›çš„ TryUseCoffeeã€‚
+        // ¾É B µ÷ÓÃÔİÊ±¼æÈİ£»ÕıÊ½±³°ü±ØĞë¸ÄÓÃ bool ·µ»ØµÄ TryUseCoffee¡£
         if (amount == 1) TryUseCoffee();
     }
 
-    // ä¸»åŠ¨ç»“æŸå½“å¤©ï¼Œæ¸…ç©ºå‰©ä½™æ—¶é—´ã€‚
+    // Ö÷¶¯½áÊøµ±Ìì£¬Çå¿ÕÊ£ÓàÊ±¼ä¡£
     public void ClearRemainingForDayEnd()
     {
         if (Remaining == 0) return;
@@ -95,7 +95,7 @@ public partial class TimeController : MonoBehaviour
         TimeChanged?.Invoke(Remaining);
     }
 
-    // è¿›å…¥æ¬¡æ—¥å¹¶é‡ç½®æ¯æ—¥å’–å•¡é¢åº¦ã€‚
+    // ½øÈë´ÎÈÕ²¢ÖØÖÃÃ¿ÈÕ¿§·È¶î¶È¡£
     public void ResetDay(int maxTime)
     {
         DailyMax = Mathf.Max(1, maxTime);

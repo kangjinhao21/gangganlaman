@@ -95,12 +95,10 @@ public partial class MarketEventController : MonoBehaviour
 
         live.RemoveAll(x => !x.data.crossesDays);
 
+        // 重置每日独立事件抽取额度。
         created = inserted = 0;
 
-        // 优先推进昨天等待中的长事件。
-        ResumePendingNodes();
-
-        // 还有额度时，再抽取晨间新事件。
+        // 抽取晨间新事件。
         DrawMorning();
 
         RefreshBulletin();
@@ -191,10 +189,24 @@ public partial class MarketEventController : MonoBehaviour
 
         // 为实际触发的事件节点生成唯一消息标识，避免重复发布。
         string id = run.data.eventId + "/run/" + run.runId + "/node/" + node.id;
-        readers.Publish(day, id, node.headline,
-            new[] { node.news, node.chat, node.mail, node.dm },
-            run.data.isTrueEvent,
-            presentationCatalog ? presentationCatalog.Find(run.data.eventId, node.id) : null);
+        readers.Publish(day, id, GetPublicTitle(run.data, node),
+    new[] { node.news, node.chat, node.mail, node.dm },
+    run.data.isTrueEvent,
+    presentationCatalog ? presentationCatalog.Find(run.data.eventId, node.id) : null);
+    }
+
+    // 获取玩家可见的公开标题，避免泄露内部事件结论。
+    private string GetPublicTitle(
+        MarketEventDefinition data,
+        MarketEventDefinition.Node node)
+    {
+        var extra = presentationCatalog
+            ? presentationCatalog.Find(data.eventId, node.id)
+            : null;
+
+        return !string.IsNullOrWhiteSpace(extra?.publicTitle)
+            ? extra.publicTitle
+            : "事件动态";
     }
 
     // 根据当前活动事件刷新面板。
@@ -207,10 +219,12 @@ public partial class MarketEventController : MonoBehaviour
             presentationCatalog.Find(selectedEvent.data.eventId, node.id);
         // 外层只显示概括，不再塞入全部正文。
         if (bulletin) bulletin.text = node == null ? "暂无事件" :
-            string.IsNullOrWhiteSpace(extra?.shortSummary) ? node.headline :
-            node.headline + "\n" + extra.shortSummary;
+    string.IsNullOrWhiteSpace(extra?.shortSummary)
+        ? GetPublicTitle(selectedEvent.data, node)
+        : GetPublicTitle(selectedEvent.data, node)
+            + "\n" + extra.shortSummary;
         if (eventPageText) eventPageText.text = live.Count == 0 ? "" :
-            $"{live.Count} 个活动事件 · 点击查看详情";
+            $"{live.Count} 个活动事件\n点击查看详情";
         if (eventPanelButton) eventPanelButton.interactable = live.Count > 0;
         DisplayChanged?.Invoke();
     }
@@ -232,7 +246,7 @@ public partial class MarketEventController : MonoBehaviour
         var node = selectedEvent.node;
         var extra = presentationCatalog ?
             presentationCatalog.Find(selectedEvent.data.eventId, node.id) : null;
-        title = node.headline;
+        title = GetPublicTitle(selectedEvent.data, node);
         body = !string.IsNullOrWhiteSpace(extra?.detailBody) ? extra.detailBody : node.bulletinBody;
         picture = extra?.image;
         return true;
@@ -242,46 +256,39 @@ public partial class MarketEventController : MonoBehaviour
     {
         for (int tick = 0; tick < cost; tick++)
         {
-            // 保留原有邮件推进逻辑。
+            // 推进等待中的邮件。
             readers.AdvanceWaitingMail(1);
 
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 Live run = live[i];
 
+                // 扣除当前节点的剩余行动格数。
                 if (run.left > 0)
                     run.left--;
 
+                // 当前节点尚未结束。
                 if (run.left > 0)
                     continue;
 
-                // 检查当前节点是否存在后续节点。
-                bool hasNext = System.Array.Exists(
-                    run.data.nodes,
-                    n => n != null && n.parentId == run.node.id
-                );
+                // 抽取当前节点的后续节点。
+                var next = PickChild(run.data, run.node.id);
 
-                // 没有后续节点，正常结束事件。
-                if (!hasNext)
+                // 没有后续节点，结束整个事件。
+                if (next == null)
                 {
                     live.RemoveAt(i);
                     continue;
                 }
 
-                // 达到每日上限，等待次日继续。
-                if (created >= maxNewPerDay)
-                    continue;
-
-                var next = PickChild(run.data, run.node.id);
-
-                created++;
+                // 子节点属于已有事件，不占每日新增事件额度。
                 Enter(run, next);
 
                 Debug.Log(
                     $"[子事件触发] 第{day}天 " +
                     $"事件={run.data.eventId} " +
                     $"节点={next.id} " +
-                    $"今日新增={created}/{maxNewPerDay}"
+                    $"剩余持续时间={run.left}"
                 );
             }
         }
@@ -289,38 +296,6 @@ public partial class MarketEventController : MonoBehaviour
         RefreshBulletin();
     }
 
-    // 换日后优先恢复等待中的子节点。
-    private void ResumePendingNodes()
-    {
-        for (int i = live.Count - 1; i >= 0; i--)
-        {
-            if (created >= maxNewPerDay)
-                break;
-
-            Live run = live[i];
-
-            if (run.left > 0)
-                continue;
-
-            var next = PickChild(run.data, run.node.id);
-
-            if (next == null)
-            {
-                live.RemoveAt(i);
-                continue;
-            }
-
-            created++;
-            Enter(run, next);
-
-            Debug.Log(
-                $"[跨日子事件] 第{day}天 " +
-                $"事件={run.data.eventId} " +
-                $"节点={next.id} " +
-                $"今日新增={created}/{maxNewPerDay}"
-            );
-        }
-    }
 
     // 只叠加真实事件的修正，然后抽取涨跌方向和幅度。
     public float RollPercent()

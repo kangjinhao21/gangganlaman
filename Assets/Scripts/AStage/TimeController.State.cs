@@ -7,15 +7,16 @@ public partial class TimeController
     public class State { public int remaining, dailyMax, coffeeAddedToday; }
     public State CaptureState() => new State {
         remaining = Remaining, dailyMax = DailyMax, coffeeAddedToday = coffeeAddedToday };
-    public bool ValidateState(State state) => state != null && state.dailyMax == 10 &&
-        state.remaining >= 0 && state.remaining <= state.dailyMax &&
-        state.coffeeAddedToday >= 0 && state.coffeeAddedToday <= 1;
+    public bool ValidateState(State state) => state != null &&
+    state.dailyMax == 12 &&
+    state.remaining >= 0 && state.remaining <= state.dailyMax &&
+    state.coffeeAddedToday >= 0 && state.coffeeAddedToday <= 1;
     public void RestoreState(State state)
     {
-        if (!ValidateState(state)) throw new ArgumentException("æ—¶é—´å­˜æ¡£æ— æ•ˆã€‚");
+        if (!ValidateState(state)) throw new ArgumentException("Ê±¼ä´æµµÎÞÐ§¡£");
         Remaining = state.remaining; DailyMax = state.dailyMax;
         coffeeAddedToday = state.coffeeAddedToday;
-        // ç›´æŽ¥æ¢å¤æ•°å€¼ï¼Œä¸è§¦å‘æ¢æ—¥æˆ–æ‰£æ—¶ã€‚
+        // Ö±½Ó»Ö¸´ÊýÖµ£¬²»´¥·¢»»ÈÕ»ò¿ÛÊ±¡£
     }
     public void RefreshAfterRestore() { TimeChanged?.Invoke(Remaining); }
 }

@@ -3,15 +3,15 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// å€ºåŠ¡ï¼šæ¯å¤©è®¡æ¯ï¼Œè¶…è¿‡æœŸé™è¿˜æ²¡è¿˜æ¸…å°±å®£å‘Šç ´äº§ï¼ˆæ¸¸æˆç»“æŸï¼‰ã€‚
-/// æŒ‚åˆ° GameRoot åŒä¸€ä¸ªå¯¹è±¡ä¸Šå³å¯ï¼Œä¸éœ€è¦é¢å¤–æ¥çº¿ã€‚
+/// Õ®Îñ£ºÃ¿Ìì¼ÆÏ¢£¬³¬¹ıÆÚÏŞ»¹Ã»»¹Çå¾ÍĞû¸æÆÆ²ú£¨ÓÎÏ·½áÊø£©¡£
+/// ¹Òµ½ GameRoot Í¬Ò»¸ö¶ÔÏóÉÏ¼´¿É£¬²»ĞèÒª¶îÍâ½ÓÏß¡£
 /// </summary>
 public class DebtController : MonoBehaviour
 {
-    [Header("ç­–åˆ’æ•°å€¼ï¼ˆæ¸¸æˆåŸºç¡€é…ç½®è¡¨ï¼‰")]
-    [SerializeField] private int initialDebt = 2000;          // åˆå§‹æ¬ æ¬¾
-    [SerializeField] private float dailyInterestRate = 0f;    // æ¯æ—¥åˆ©ç‡ï¼ˆé…ç½®è¡¨æœªå¯ç”¨åˆ©æ¯ï¼‰
-    [SerializeField] private int dueDay = 7;                  // ç¬¬å‡ å¤©åˆ°æœŸï¼ˆæ€»å¤©æ•° 7ï¼‰
+    [Header("²ß»®ÊıÖµ£¨ÓÎÏ·»ù´¡ÅäÖÃ±í£©")]
+    [SerializeField] private int initialDebt = 1900;          // ³õÊ¼Ç·¿î
+    [SerializeField] private float dailyInterestRate = 0f;    // Ã¿ÈÕÀûÂÊ£¨ÅäÖÃ±íÎ´ÆôÓÃÀûÏ¢£©
+    [SerializeField] private int dueDay = 7;                  // µÚ¼¸Ììµ½ÆÚ£¨×ÜÌìÊı 7£©
 
     public decimal Debt { get; private set; }
     public int Day { get; private set; } = 1;
@@ -27,7 +27,7 @@ public class DebtController : MonoBehaviour
 
     private void Start()
     {
-        // å¤©æ•°æ¨¡å¼ï¼šé»˜è®¤ 7 å¤©ï¼Œé€šå…³åä¼šè§£é” 21/60/365/æ— é™
+        // ÌìÊıÄ£Ê½£ºÄ¬ÈÏ 7 Ìì£¬Í¨¹Øºó»á½âËø 21/60/365/ÎŞÏŞ
         dueDay = Kurumi.Core.GameMode.ToDueDay(Kurumi.Core.GameMode.Selected);
 
         Debt = initialDebt;
@@ -36,7 +36,7 @@ public class DebtController : MonoBehaviour
 
     private void Update()
     {
-        // TimeController çš„ Awake é¡ºåºä¸ä¿è¯ï¼Œè¿™é‡Œåšä¸€æ¬¡å»¶è¿Ÿè®¢é˜…
+        // TimeController µÄ Awake Ë³Ğò²»±£Ö¤£¬ÕâÀï×öÒ»´ÎÑÓ³Ù¶©ÔÄ
         if (subscribed || TimeController.Instance == null) return;
         TimeController.Instance.DayStarted += HandleNewDay;
         subscribed = true;
@@ -56,7 +56,7 @@ public class DebtController : MonoBehaviour
         AccrueInterest();
         CheckDue();
 
-        // å¤©æ•°å˜äº†ä½†æ¬ æ¬¾æ²¡å˜æ—¶ï¼ŒUI ä¹Ÿè¦åˆ·æ–°ï¼ˆå¦åˆ™â€œè·åˆ°æœŸ X å¤©â€ä¸ä¼šåŠ¨ï¼‰
+        // ÌìÊı±äÁËµ«Ç·¿îÃ»±äÊ±£¬UI Ò²ÒªË¢ĞÂ£¨·ñÔò¡°¾àµ½ÆÚ X Ìì¡±²»»á¶¯£©
         OnDebtChanged?.Invoke(Debt);
     }
 
@@ -73,12 +73,12 @@ public class DebtController : MonoBehaviour
     {
         if (Debt <= 0m || Day <= dueDay) return;
 
-        // åˆ°æœŸåï¼šæœ‰é’±å…ˆè‡ªåŠ¨æ‰£ï¼Œæ‰£ä¸åŠ¨å°±ç ´äº§
+        // µ½ÆÚºó£ºÓĞÇ®ÏÈ×Ô¶¯¿Û£¬¿Û²»¶¯¾ÍÆÆ²ú
         if (TryRepay(Debt)) return;
         DeclareBankrupt();
     }
 
-    /// <summary>è¿˜æ¬¾ï¼ˆUI è°ƒç”¨ï¼‰ã€‚é’±ä¸å¤Ÿè¿”å› falseã€‚</summary>
+    /// <summary>»¹¿î£¨UI µ÷ÓÃ£©¡£Ç®²»¹»·µ»Ø false¡£</summary>
     public bool Repay(decimal amount) => TryRepay(amount);
 
     private bool TryRepay(decimal amount)
@@ -97,17 +97,17 @@ public class DebtController : MonoBehaviour
 
         OnDebtChanged?.Invoke(Debt);
 
-        // è§„å®šæ—¥æœŸå†…è¿˜æ¸… â†’ èƒœåˆ©
+        // ¹æ¶¨ÈÕÆÚÄÚ»¹Çå ¡ú Ê¤Àû
         if (Debt <= 0m && !IsVictory)
         {
             IsVictory = true;
-            Debug.Log("[Debt] å€ºåŠ¡å·²è¿˜æ¸…ï¼Œæ¸¸æˆèƒœåˆ©ã€‚");
+            Debug.Log("[Debt] Õ®ÎñÒÑ»¹Çå£¬ÓÎÏ·Ê¤Àû¡£");
             OnVictory?.Invoke();
         }
         return true;
     }
 
-    /// <summary>è¯»æ¡£ç”¨ï¼šæŠŠæ¬ æ¬¾å’Œå·²è¿‡å¤©æ•°ç›´æ¥å†™å›ï¼Œå¹¶æ¸…æ‰èƒœè´Ÿæ ‡è®°ã€‚</summary>
+    /// <summary>¶ÁµµÓÃ£º°ÑÇ·¿îºÍÒÑ¹ıÌìÊıÖ±½ÓĞ´»Ø£¬²¢ÇåµôÊ¤¸º±ê¼Ç¡£</summary>
     public void RestoreState(decimal debtAmount, int dayNumber)
     {
         Debt = debtAmount < 0m ? 0m : debtAmount;
@@ -121,7 +121,7 @@ public class DebtController : MonoBehaviour
     {
         if (IsBankrupt) return;
         IsBankrupt = true;
-        Debug.LogWarning($"[Debt] ç¬¬ {Day} å¤©å€ºåŠ¡åˆ°æœŸæ— æ³•å¿è¿˜ï¼Œæ¸¸æˆç»“æŸã€‚");
+        Debug.LogWarning($"[Debt] µÚ {Day} ÌìÕ®Îñµ½ÆÚÎŞ·¨³¥»¹£¬ÓÎÏ·½áÊø¡£");
         OnBankrupt?.Invoke();
     }
 }

@@ -141,26 +141,13 @@ public partial class MarketEventController
                 n => n != null && n.id == saved.nodeId
             );
 
-            // 剩余格数不能为负，也不能超过节点初始时长。
+            // 活动节点必须至少剩余1格，且不能超过节点初始时长。
             if (node == null ||
-                saved.left < 0 ||
+                saved.left < 1 ||
                 saved.left > Mathf.Max(1, node.duration))
                 return false;
-
-            // 剩余0格代表等待后续节点。
-            if (saved.left == 0)
-            {
-                bool hasNext = Array.Exists(
-                    data.nodes,
-                    n => n != null && n.parentId == node.id
-                );
-
-                if (!hasNext)
-                    return false;
-            }
         }
-
-        return state.selectedRunId == 0
+            return state.selectedRunId == 0
             ? state.live.Count == 0
             : ids.Contains(state.selectedRunId);
     }

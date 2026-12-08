@@ -4,40 +4,41 @@ using System.Collections.Generic;
 namespace Kurumi.Save
 {
     /// <summary>
-    /// å­˜æ¡£å†…å®¹ã€‚JsonUtility ä¸æ”¯æŒ decimalï¼Œæ‰€ä»¥é‡‘é¢ç»Ÿä¸€ç”¨ float å­˜å–ï¼Œè¯»å›æ¥å†è½¬ decimalã€‚
+    /// ´æµµÄÚÈİ¡£JsonUtility ²»Ö§³Ö decimal£¬ËùÒÔ½ğ¶îÍ³Ò»ÓÃ float ´æÈ¡£¬¶Á»ØÀ´ÔÙ×ª decimal¡£
     /// </summary>
     [Serializable]
     public class GameSaveData
     {
         /// <summary>
-        /// å½“å‰èƒ½è¯»å†™çš„å­˜æ¡£ç‰ˆæœ¬ã€‚æ”¹è§„åˆ™ï¼ˆå¤©æ•°/æ—¶é—´æ ¼/å­—æ®µå«ä¹‰ï¼‰æ—¶å¿…é¡» +1ï¼Œå¹¶åœ¨ SaveSystem é‡Œå†™è¿ç§»ã€‚
-        /// v2ï¼šåŠ å…¥ A ä¾§å¿«ç…§ï¼ˆæ—¶é—´ / ç‰Œé˜µ / å¸‚åœºäº‹ä»¶ / é˜…è¯»å™¨ï¼‰ï¼Œä¸ B æ•°æ®å†™åœ¨åŒä¸€ä¸ªæ§½ä½ã€‚
+        /// µ±Ç°ÄÜ¶ÁĞ´µÄ´æµµ°æ±¾¡£¸Ä¹æÔò£¨ÌìÊı/Ê±¼ä¸ñ/×Ö¶Îº¬Òå£©Ê±±ØĞë +1£¬²¢ÔÚ SaveSystem ÀïĞ´Ç¨ÒÆ¡£
+        /// v2£º¼ÓÈë A ²à¿ìÕÕ£¨Ê±¼ä / ÅÆÕó / ÊĞ³¡ÊÂ¼ş / ÔÄ¶ÁÆ÷£©£¬Óë B Êı¾İĞ´ÔÚÍ¬Ò»¸ö²ÛÎ»¡£
         /// </summary>
-        public const int CurrentVersion = 2;
+        // v3£ºÃ¿ÈÕ12¸ñĞĞ¶¯Ê±¼ä¡¢ĞÂ°æÊÂ¼şÊı¾İ¼°ÍÆ½ø¹æÔò¡£
+        public const int CurrentVersion = 3;
 
         public int version = CurrentVersion;
         public string savedAt = "";
 
         public int day = 1;
-        public int timeRemaining = 10;
-        public int timeMax = 10;
+        public int timeRemaining = 12;
+        public int timeMax = 12;
         public int workCount = 2;
         public bool settled;
 
         public float money = 1000f;
-        public float debt = 2000f;
+        public float debt = 1900f;
         public int debtDay = 1;
 
         public float stockPrice = 100f;
         public int stockShares;
         public float stockInitial = 100f;
 
-        /// <summary>æ ¼å¼ "é“å…·å|æ•°é‡"ã€‚</summary>
+        /// <summary>¸ñÊ½ "µÀ¾ßÃû|ÊıÁ¿"¡£</summary>
         public List<string> backpack = new List<string>();
 
         /// <summary>
-        /// A ä¾§å¿«ç…§ï¼ˆAStageSaveCoordinator.TryCaptureJson çš„ç»“æœï¼ŒJSON å­—ç¬¦ä¸²ï¼‰ã€‚
-        /// æ—¶é—´ / ç‰Œé˜µ / å¸‚åœºäº‹ä»¶ / é˜…è¯»å™¨ å…¨åœ¨é‡Œé¢ï¼›B ä¸å†è‡ªå·±æ¨ç®—è¿™äº›çŠ¶æ€ã€‚
+        /// A ²à¿ìÕÕ£¨AStageSaveCoordinator.TryCaptureJson µÄ½á¹û£¬JSON ×Ö·û´®£©¡£
+        /// Ê±¼ä / ÅÆÕó / ÊĞ³¡ÊÂ¼ş / ÔÄ¶ÁÆ÷ È«ÔÚÀïÃæ£»B ²»ÔÙ×Ô¼ºÍÆËãÕâĞ©×´Ì¬¡£
         /// </summary>
         public string aState = "";
 

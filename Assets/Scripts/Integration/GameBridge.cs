@@ -30,7 +30,7 @@ namespace Kurumi.Integration
         public bool CanAct => isActiveAndEnabled && configured &&
             ledger.Phase == IntegrationDayLedger.DayPhase.Active;
 
-        /// <summary>日终结算后为 true：打工、商店等行动在进入次日之前都要暂停。</summary>
+        /// <summary>日终结算后为 true：打工�?�商店等行动在进入次日之前都要暂停�??</summary>
         public static bool DayLocked { get; private set; }
         public bool HasPendingSettlementPresentation => pendingPresentation;
         public IntegrationSettlementSnapshot LastSettlement { get; private set; }
@@ -56,7 +56,7 @@ namespace Kurumi.Integration
             cardBoard.DayEndRequested += HandleDayEnd;
             if (readers) readers.ReadingClosed += HandleReadingClosed;
             bound = true;
-            DayLocked = false;   // 新场景/重新启用时解除结算锁
+            DayLocked = false;   // 新场�?/重新启用时解除结算锁
             RefreshControls();
         }
 
@@ -79,7 +79,7 @@ namespace Kurumi.Integration
         private void HandleCardRevealed(float percent)
         {
             if (!CanAct) return;
-            // A 发布的是百分比点（+10 表示 +10%），经济层按百分比处理
+            // A 发布的是百分比点�?+10 表示 +10%），经济层按百分比处�?
             economy.ApplyPriceChangePercent(percent);
         }
 
@@ -102,7 +102,7 @@ namespace Kurumi.Integration
                 LastSettlement = new IntegrationSettlementSnapshot(
                     ledger.Day, cashBefore, economy.Money, price, shares, settlementCharge);
                 ledger.CompleteSettlement();
-                DayLocked = true;   // 结算完成：锁住打工与商店，直到进入次日
+                DayLocked = true;   // 结算完成：锁住打工与商店，直到进入次�?
             }
             catch (Exception exception)
             {
@@ -146,11 +146,11 @@ namespace Kurumi.Integration
             {
                 economy.StartNewDay();
                 // ResetDay alone emits DayStarted; never emit a duplicate notification here.
-                clock.ResetDay(clock.DailyMax);
+                clock.ResetDay(12);
                 cardBoard.ResetBoard();
                 cardUI.RefreshForNewDay();
                 ledger.CompleteNextDay();
-                DayLocked = false;   // 新的一天：解除结算锁
+                DayLocked = false;   // 新的�?天：解除结算�?
             }
             catch (Exception exception)
             {

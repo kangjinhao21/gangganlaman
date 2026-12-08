@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// å±•ç¤ºçš„è¡¥å……é…ç½®ã€‚ç‹¬ç«‹ä¿å­˜ï¼ŒåŸ XLSX å¯¼å…¥å™¨ä¸ä¼šè¦†ç›–å®ƒã€‚
+// Õ¹Ê¾µÄ²¹³äÅäÖÃ¡£¶ÀÁ¢±£´æ£¬Ô­ XLSX µ¼ÈëÆ÷²»»á¸²¸ÇËü¡£
 [CreateAssetMenu(menuName = "Kurumi/Event Presentation Catalog")]
 public sealed class EventPresentationCatalog : ScriptableObject
 {
@@ -10,6 +10,8 @@ public sealed class EventPresentationCatalog : ScriptableObject
     {
         public string eventId;
         public int nodeId;
+        // Íæ¼Ò¿É¼ûµÄ¹«¿ª±êÌâ¡£
+        public string publicTitle;
         [TextArea(2, 4)] public string shortSummary;
         [TextArea(4, 20)] public string detailBody;
         public Sprite image;
