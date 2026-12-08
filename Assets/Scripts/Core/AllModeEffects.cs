@@ -1,0 +1,269 @@
+using System;
+using UnityEngine;
+
+namespace Kurumi.Core
+{
+    /// <summary>ALL IN 模式专属的效果类型。事件和道具都通过它挂到同一条逻辑上。</summary>
+    public enum AllEffect
+    {
+        None = 0,
+        WorkOnly,            // 今天只能打工
+        WorkMultiplier,      // 打工收入倍率
+        VolatilityMultiplier,// 当天涨跌幅倍率
+        NoFlip,              // 今天不能翻牌
+        ForcedFlipDelta,     // 前 N 次翻牌固定为某个百分比
+        WorkAssetPercent,    // 打工收入 = 总资产的百分比（有下限）
+        GambleAssets,        // 50% 四倍资产 / 50% 只剩 25%
+        LiquidationFloor,    // 亏损时兜住平仓警戒线
+        BagSlot,             // 背包容量 +1
+        ShopSlot,            // 商店容量 +1
+        FreezeAllTimer,      // 冻结 ALL IN 倒计时 N 秒
+        GrudgeMagnitude,     // 下一次翻牌幅度乘以前一次亏损的 5%
+        DeadWood,            // 没有效果
+        WeakMind,            // 上一次亏了 → 今天不能翻牌/买股票，打工按资产百分比
+        BankruptcyClear      // 破产时清空债务并保住本金
+    }
+
+    /// <summary>
+    /// ALL IN 模式的临时/长期状态。事件当天生效的效果都进这里，由各个系统在关键点查询。
+    /// </summary>
+    public static class AllModeEffects
+    {
+        // 当日效果
+        static float workMultiplier = 1f;
+        static bool workOnlyToday;
+        static float volatilityMultiplier = 1f;
+        static bool flipLockedToday;
+        static bool buyLockedToday;
+        static float forcedDelta;
+        static int forcedLeft;
+        static float timeDriftMultiplier = 1f;
+        static float workAssetPercent;
+        static float workAssetMinimum;
+
+        // 长期效果（道具留在背包就一直生效）
+        public static int BagBonus { get; private set; }
+        public static int ShopBonus { get; private set; }
+        static float grudgeFactor;      // 上一次亏损幅度 × 0.05
+        static bool liquidationFloor;
+        static bool bankruptcyClear;
+        static bool rescueUsed;
+
+        // 上一次翻牌结果，供「强者思维 / 弱者思维」判断
+        static float lastFlipPercent;
+        static bool hasLastFlip;
+
+        public static bool Enabled => GameMode.IsAllIn;
+        public static float VolatilityMultiplier => Enabled ? volatilityMultiplier : 1f;
+        public static float TimeDriftMultiplier => Enabled ? timeDriftMultiplier : 1f;
+        public static bool WorkOnly => Enabled && workOnlyToday;
+        public static bool CanFlip => !Enabled || (!flipLockedToday && !buyLockedToday);
+        public static bool CanBuy => !Enabled || !buyLockedToday;
+
+        /// <summary>每天开始时清掉当日效果，长期道具效果保留。</summary>
+        public static void OnNewDay()
+        {
+            workMultiplier = 1f;
+            workOnlyToday = false;
+            volatilityMultiplier = 1f;
+            flipLockedToday = false;
+            buyLockedToday = false;
+            forcedDelta = 0f;
+            forcedLeft = 0;
+            timeDriftMultiplier = 1f;
+            workAssetPercent = 0f;
+            workAssetMinimum = 0f;
+
+            if (hasLastFlip && lastFlipPercent < 0f && grudgeFactor > 0f)
+                volatilityMultiplier = 1f;
+        }
+
+        public static void OnFlip(float percent)
+        {
+            lastFlipPercent = percent;
+            hasLastFlip = true;
+            if (percent < 0f && grudgeFactor > 0f)
+            {
+                // 强者思维：下一次翻牌幅度额外放大「上次亏损幅度的 5%」
+                nextMagnitudeBonus = grudgeFactor * -percent;
+            }
+        }
+
+        static float nextMagnitudeBonus;
+
+        /// <summary>翻牌百分比出口：先套固定值，再套倍率与强者思维加成。</summary>
+        public static float AdjustFlipPercent(float percent)
+        {
+            if (!Enabled) return percent;
+
+            if (forcedLeft > 0)
+            {
+                forcedLeft--;
+                percent = forcedDelta;
+            }
+
+            percent *= volatilityMultiplier;
+            if (nextMagnitudeBonus > 0f)
+            {
+                percent += percent >= 0f ? nextMagnitudeBonus : -nextMagnitudeBonus;
+                nextMagnitudeBonus = 0f;
+            }
+            return percent;
+        }
+
+        /// <summary>打工收入出口。</summary>
+        public static int AdjustWorkIncome(int amount, decimal totalAssets)
+        {
+            if (!Enabled) return amount;
+
+            if (workAssetPercent > 0f)
+            {
+                int byAsset = Mathf.FloorToInt((float)totalAssets * workAssetPercent);
+                amount = Mathf.Max(byAsset, Mathf.FloorToInt(workAssetMinimum));
+            }
+            amount = Mathf.RoundToInt(amount * workMultiplier);
+            return amount;
+        }
+
+        /// <summary>道具生效入口。type 对应道具资源上的 allEffect 字段。</summary>
+        public static void Apply(AllEffect effect, float param, string displayName)
+        {
+            switch (effect)
+            {
+                case AllEffect.WorkOnly:
+                    workOnlyToday = true;
+                    workMultiplier = Mathf.Max(1f, param);
+                    flipLockedToday = true;
+                    buyLockedToday = true;
+                    break;
+                case AllEffect.WorkMultiplier:
+                    workMultiplier *= Mathf.Max(0.01f, param);
+                    break;
+                case AllEffect.VolatilityMultiplier:
+                    volatilityMultiplier *= Mathf.Max(0.01f, param);
+                    break;
+                case AllEffect.NoFlip:
+                    flipLockedToday = true;
+                    timeDriftMultiplier *= Mathf.Max(1f, param);
+                    break;
+                case AllEffect.ForcedFlipDelta:
+                    forcedDelta = param;
+                    forcedLeft = 1;
+                    break;
+                case AllEffect.WorkAssetPercent:
+                    workAssetPercent = param;
+                    workAssetMinimum = 200f;
+                    break;
+                case AllEffect.GambleAssets:
+                    ApplyGamble();
+                    break;
+                case AllEffect.LiquidationFloor:
+                    liquidationFloor = true;
+                    rescueUsed = false;
+                    break;
+                case AllEffect.BagSlot:
+                    BagBonus += 1;
+                    break;
+                case AllEffect.ShopSlot:
+                    ShopBonus += 1;
+                    break;
+                case AllEffect.FreezeAllTimer:
+                    AllInClock.Freeze(param);
+                    break;
+                case AllEffect.GrudgeMagnitude:
+                    grudgeFactor = Mathf.Max(0.01f, param); // 0.05 = 上次亏损的 5%
+                    break;
+                case AllEffect.WeakMind:
+                    grudgeFactor = Mathf.Max(grudgeFactor, param);
+                    break;
+                case AllEffect.BankruptcyClear:
+                    bankruptcyClear = true;
+                    rescueUsed = false;
+                    break;
+                case AllEffect.DeadWood:
+                case AllEffect.None:
+                default:
+                    break;
+            }
+
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
+            SettlementToast.Notify("「" + displayName + "」已使用", true);
+        }
+
+        static void ApplyGamble()
+        {
+            var acc = Kurumi.Economy.MarginAccount.Instance;
+            var stock = StockController.Instance;
+            if (stock == null) return;
+
+            decimal assets = stock.Money + (acc != null ? acc.TotalAssets - stock.Money : 0m);
+            if (acc != null) assets = acc.TotalAssets;
+            if (assets <= 0m) return;
+
+            bool win = UnityEngine.Random.value < 0.5f;
+            decimal delta = win ? assets * 3m : -assets * 0.75m;
+            stock.Money += delta;
+            SettlementToast.Notify(win
+                ? "孤注一掷：赢了，资产变成四倍！"
+                : "孤注一掷：输了，只剩四分之一。", win);
+        }
+
+        /// <summary>亏损后可能触发平仓/破产时调用，返回被抬到的现金值。</summary>
+        public static void RescueLiquidation(ref decimal money)
+        {
+            if (!Enabled || !liquidationFloor || rescueUsed) return;
+            var acc = Kurumi.Economy.MarginAccount.Instance;
+            if (acc == null || acc.TotalDebt <= 0m) return;
+
+            // 警戒线：让维持担保比例刚好回到 50% 的净资产
+            decimal need = acc.TotalDebt * 0.5m - money;
+            if (need <= 0m) return;
+            money += need;
+            rescueUsed = true;
+            SettlementToast.Notify("屹立不倒：把资产拉回了警戒线。", true);
+        }
+
+        /// <summary>真正破产前调用；成功兜住返回 true。</summary>
+        public static bool TryPreventBankruptcy(ref decimal money, decimal debt)
+        {
+            if (!Enabled || !bankruptcyClear || rescueUsed) return false;
+            rescueUsed = true;
+            money = money < 5000m ? 5000m : money;
+            SettlementToast.Notify("遍历死地而后生：债务一笔勾销。", true);
+            return true;
+        }
+
+        public static string Describe()
+        {
+            var sb = new System.Text.StringBuilder();
+            if (workOnlyToday) sb.Append("· 今天只能打工\n");
+            if (Mathf.Abs(workMultiplier - 1f) > 0.01f) sb.Append("· 打工收入 x").Append(workMultiplier.ToString("0.##")).Append('\n');
+            if (Mathf.Abs(volatilityMultiplier - 1f) > 0.01f) sb.Append("· 涨跌幅 x").Append(volatilityMultiplier.ToString("0.##")).Append('\n');
+            if (flipLockedToday) sb.Append("· 今天不能翻牌\n");
+            if (buyLockedToday) sb.Append("· 今天不能买股票\n");
+            if (forcedLeft > 0) sb.Append("· 前 ").Append(forcedLeft).Append(" 次翻牌固定 ").Append(forcedDelta.ToString("0")).Append("%\n");
+            if (Mathf.Abs(timeDriftMultiplier - 1f) > 0.01f) sb.Append("· 时间流逝涨跌 x").Append(timeDriftMultiplier.ToString("0.##")).Append('\n');
+            if (BagBonus > 0) sb.Append("· 背包 +").Append(BagBonus).Append('\n');
+            if (ShopBonus > 0) sb.Append("· 商店 +").Append(ShopBonus).Append('\n');
+            if (grudgeFactor > 0f) sb.Append("· 强者思维：亏得越多，下次幅度越大\n");
+            if (liquidationFloor) sb.Append("· 屹立不倒：兜住平仓线\n");
+            if (bankruptcyClear) sb.Append("· 遍历死地而后生：破产前清债\n");
+            return sb.Length == 0 ? "当前没有生效中的 ALL IN 效果\n" : sb.ToString();
+        }
+    }
+
+    /// <summary>ALL IN 倒计时的冻结请求队列，由 AllInMode 每帧取走。</summary>
+    public static class AllInClock
+    {
+        static float pending;
+
+        public static void Freeze(float seconds) => pending += Mathf.Max(0f, seconds);
+
+        public static float TakePending()
+        {
+            float v = pending;
+            pending = 0f;
+            return v;
+        }
+    }
+}

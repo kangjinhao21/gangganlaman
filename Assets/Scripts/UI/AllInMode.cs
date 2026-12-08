@@ -112,6 +112,9 @@ namespace Kurumi.UI
             if (Time.timeScale <= 0f) return;
             if (board != null && board.IsDayEnded) return;
 
+            float freeze = Kurumi.Core.AllInClock.TakePending();
+            if (freeze > 0f) countdown += freeze;
+
             TickPrice();
             TickCountdown();
             TickToast();

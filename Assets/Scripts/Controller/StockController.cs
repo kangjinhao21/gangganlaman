@@ -93,6 +93,12 @@ public class StockController : MonoBehaviour
     /// <summary>按金额买入：份额 = 金额 / 当前股价（向下取整）。</summary>
     public bool BuyStock(decimal amount)
     {
+        if (!Kurumi.Core.AllModeEffects.CanBuy)
+        {
+            SettlementToast.Notify("今天被事件限制，不能买股票。", false);
+            return false;
+        }
+
         var stock = playerModel.Stock;
         if (stock == null || stock.price <= 0m) return false;
         if (amount <= 0m || amount > playerModel.Money) return false;
@@ -127,6 +133,7 @@ public class StockController : MonoBehaviour
     /// <summary>翻牌结果：百分比，+10 表示上涨 10%。投资类道具会在这里修正涨跌幅。</summary>
     public void ApplyPriceChangePercent(float percent)
     {
+        percent *= Kurumi.Core.AllModeEffects.VolatilityMultiplier;
         var stock = playerModel.Stock;
         if (stock == null) return;
 
@@ -186,7 +193,11 @@ public class StockController : MonoBehaviour
     // ALL IN 用来记住基准价，每天围绕它 ±10% 开盘
     private decimal allInInitialBasePrice;
 
-    public bool StartNewDay() => StartNewDay((decimal)basePrice);
+    public bool StartNewDay()
+    {
+        Kurumi.Core.AllModeEffects.OnNewDay();
+        return StartNewDay((decimal)basePrice);
+    }
 
     public bool StartNewDay(decimal newBasePrice)
     {

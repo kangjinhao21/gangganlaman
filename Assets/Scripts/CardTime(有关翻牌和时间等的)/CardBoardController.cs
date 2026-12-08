@@ -174,7 +174,14 @@ public partial class CardBoardController : MonoBehaviour
             Debug.LogError("未绑定正式市场控制器，禁止翻牌。", this);
             return;
         }
-        float percent = marketEvents.RollPercent();
+        if (!Kurumi.Core.AllModeEffects.CanFlip)
+        {
+            SettlementToast.Notify("今天被事件限制，翻不了牌。", false);
+            return;
+        }
+
+        float percent = Kurumi.Core.AllModeEffects.AdjustFlipPercent(marketEvents.RollPercent());
+        Kurumi.Core.AllModeEffects.OnFlip(percent);
         if (!timeController.TrySpend(1)) return;
         revealed[index] = true;
         outcomes[index] = lastOutcome = percent;

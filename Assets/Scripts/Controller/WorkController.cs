@@ -84,6 +84,9 @@ public class WorkController : MonoBehaviour
     public bool CreditWorkIncome(int amount)
     {
         if (playerModel == null || amount <= 0) return false;
+        amount = Kurumi.Core.AllModeEffects.AdjustWorkIncome(amount, Kurumi.Economy.MarginAccount.Instance != null
+            ? Kurumi.Economy.MarginAccount.Instance.TotalAssets
+            : playerModel.Money);
         playerModel.Money += amount;
         return true;
     }
