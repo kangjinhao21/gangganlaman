@@ -89,6 +89,8 @@ namespace Kurumi.Integration
             cardBoard.RequestEndDay();
         }
 
+        private bool debtCrushed;
+
         private void HandleDayEnd()
         {
             if (!ledger.TryBeginSettlement()) return;
@@ -99,6 +101,15 @@ namespace Kurumi.Integration
                 decimal price = economy.Stock.price;
                 int shares = economy.Stock.has;
                 economy.SettleDay(settlementCharge);
+
+                // ALL IN：结算日给贷款计息，负债吃穿全部资产就算被收走
+                var margin = Kurumi.Economy.MarginAccount.Instance;
+                if (margin != null && Kurumi.Core.GameMode.IsAllIn)
+                {
+                    margin.AccrueDailyInterest();
+                    if (margin.IsDebtCrushing()) debtCrushed = true;
+                }
+
                 LastSettlement = new IntegrationSettlementSnapshot(
                     ledger.Day, cashBefore, economy.Money, price, shares, settlementCharge);
                 ledger.CompleteSettlement();
@@ -117,6 +128,19 @@ namespace Kurumi.Integration
             Debug.Log($"[Integration] Settled day {CurrentDay} once; cash={LastSettlement.CashAfter}.", this);
             SettlementCompleted?.Invoke(LastSettlement);
             PresentSettlementIfPossible();
+
+            if (debtCrushed)
+            {
+                debtCrushed = false;
+                var result = FindAnyObjectByType<GameResultPanel>();
+                if (result != null)
+                {
+                    result.Show("被利息吃穿了……",
+                        "结算日的利息已经超过你全部资产，贷款方收走了剩下的东西。\n" +
+                        "借得快，还得更快。",
+                        new Color(0.86f, 0.36f, 0.34f, 1f));
+                }
+            }
         }
 
         private void HandleReadingClosed()

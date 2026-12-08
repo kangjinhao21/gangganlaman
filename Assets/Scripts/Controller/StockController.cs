@@ -183,6 +183,9 @@ public class StockController : MonoBehaviour
     }
 
     /// <summary>进入次日：重置股价与打工次数，保留现金。</summary>
+    // ALL IN 用来记住基准价，每天围绕它 ±10% 开盘
+    private decimal allInInitialBasePrice;
+
     public bool StartNewDay() => StartNewDay((decimal)basePrice);
 
     public bool StartNewDay(decimal newBasePrice)
@@ -192,8 +195,20 @@ public class StockController : MonoBehaviour
 
         var stock = playerModel.Stock ?? new Stock(newBasePrice);
         // ALL IN：保留持仓与投入本金，只刷新价格、清空走势
-        if (Kurumi.Core.GameMode.IsAllIn) stock.StartNewDayKeepHoldings(newBasePrice);
-        else stock.StartNewDay(newBasePrice);
+        if (Kurumi.Core.GameMode.IsAllIn)
+        {
+            if (allInInitialBasePrice <= 0m) allInInitialBasePrice = newBasePrice;
+
+            // 每天开盘价在基准价的 ±10% 之间重新随机
+            float drift = UnityEngine.Random.Range(-0.1f, 0.1f);
+            decimal opening = allInInitialBasePrice * (decimal)(1f + drift);
+            if (opening <= 0m) opening = allInInitialBasePrice;
+            stock.StartNewDayKeepHoldings(opening);
+        }
+        else
+        {
+            stock.StartNewDay(newBasePrice);
+        }
         playerModel.Stock = stock;
         playerModel.WorkCount = PlayerModel.maxWorkCount;
         settledToday = false;

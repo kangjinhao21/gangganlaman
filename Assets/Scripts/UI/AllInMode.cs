@@ -147,6 +147,29 @@ namespace Kurumi.UI
 
             // 走价格变动接口，投资类道具的修正依旧生效
             economy.ApplyPriceChangePercent(percent);
+
+            // 价格动了之后立刻盯市，跌破平仓线就爆仓
+            var margin = Kurumi.Economy.MarginAccount.Instance;
+            if (margin != null && margin.LeverOpen && margin.CheckLiquidation())
+                ShowBusted(margin);
+        }
+
+
+        private bool bustedShown;
+
+        private void ShowBusted(Kurumi.Economy.MarginAccount margin)
+        {
+            if (bustedShown) return;
+            bustedShown = true;
+
+            var result = Object.FindAnyObjectByType<GameResultPanel>();
+            if (result != null)
+            {
+                result.Show("爆仓了……",
+                    "维持担保比例跌破平仓线，" + margin.Multiplier + " 倍杠杆的持仓被强制卖出。\n" +
+                    "剩下的钱先还借款，这一轮到此为止。",
+                    new Color(0.86f, 0.36f, 0.34f, 1f));
+            }
         }
 
         // ---------- 倒计时 ----------
