@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Kurumi.UI
 {
-    /// <summary>杠杆界面：倍率 1~100、保证金、维持担保比例、收益与强平线。</summary>
+    /// <summary>杠杆面板：倍率、开仓/平仓、维持担保比例与强平提示。</summary>
     public class LeveragePanel : MonoBehaviour
     {
         private static LeveragePanel instance;
@@ -17,6 +17,7 @@ namespace Kurumi.UI
         [SerializeField] private TMP_Text ratioText;
         [SerializeField] private TMP_Text tipText;
         [SerializeField] private TMP_Text helpText;
+        [SerializeField] private TMP_InputField multiplierInput;
         [SerializeField] private Button minusButton;
         [SerializeField] private Button plusButton;
         [SerializeField] private Button openButton;
@@ -27,7 +28,6 @@ namespace Kurumi.UI
         {
             instance = this;
             if (visibleRoot == null) visibleRoot = gameObject;
-            visibleRoot.SetActive(false);
 
             Hook(minusButton, () => Step(-10));
             Hook(plusButton, () => Step(10));
@@ -35,11 +35,18 @@ namespace Kurumi.UI
             Hook(closeButton, ClosePosition);
             Hook(exitButton, Close);
 
+            if (multiplierInput != null)
+            {
+                multiplierInput.onEndEdit.AddListener(ApplyMultiplierInput);
+                multiplierInput.onSubmit.AddListener(ApplyMultiplierInput);
+            }
+
             if (openButton != null)
             {
                 var label = openButton.GetComponentInChildren<TMP_Text>();
                 if (label != null) label.text = "开仓";
             }
+
             if (closeButton != null)
             {
                 var label = closeButton.GetComponentInChildren<TMP_Text>();
@@ -68,7 +75,7 @@ namespace Kurumi.UI
         public static void ShowPanel()
         {
             if (instance == null) return;
-            instance.visibleRoot.SetActive(true);
+            if (instance.visibleRoot != null) instance.visibleRoot.SetActive(true);
             instance.Refresh();
         }
 
@@ -81,7 +88,31 @@ namespace Kurumi.UI
                 if (tipText != null) tipText.text = "持仓中不能改倍率，先平仓。";
                 return;
             }
+
             acc.Multiplier = acc.Multiplier + delta;
+            Refresh();
+        }
+
+        private void ApplyMultiplierInput(string raw)
+        {
+            var acc = MarginAccount.Instance;
+            if (acc == null) return;
+
+            if (!int.TryParse(raw, out int value))
+            {
+                if (multiplierInput != null) multiplierInput.text = acc.Multiplier.ToString();
+                return;
+            }
+
+            if (acc.LeverOpen)
+            {
+                if (tipText != null) tipText.text = "持仓中不能改倍率，先平仓。";
+                if (multiplierInput != null) multiplierInput.text = acc.Multiplier.ToString();
+                return;
+            }
+
+            acc.Multiplier = Mathf.Clamp(value, 1, acc.MaxMultiplier);
+            if (multiplierInput != null) multiplierInput.text = acc.Multiplier.ToString();
             Refresh();
         }
 
@@ -96,6 +127,7 @@ namespace Kurumi.UI
                 if (tipText != null) tipText.text = reason;
                 return;
             }
+
             if (tipText != null) tipText.text = "已开仓，" + acc.Multiplier + " 倍杠杆。";
             Refresh();
         }
@@ -109,8 +141,9 @@ namespace Kurumi.UI
                 if (tipText != null) tipText.text = "当前没有持仓。";
                 return;
             }
+
             decimal payout = acc.CloseLeverage();
-            if (tipText != null) tipText.text = "已平仓，返还 ¥" + payout.ToString("0.00") + "。";
+            if (tipText != null) tipText.text = "已平仓，返还 " + MoneyText.WithSymbol(payout) + "。";
             Refresh();
         }
 
@@ -131,11 +164,14 @@ namespace Kurumi.UI
             if (multiplierText != null)
                 multiplierText.text = acc.Multiplier + "x";
 
+            if (multiplierInput != null && !multiplierInput.isFocused)
+                multiplierInput.text = acc.Multiplier.ToString();
+
+            decimal price = StockController.Instance != null && StockController.Instance.Stock != null
+                ? StockController.Instance.Stock.price : 0m;
+
             if (overviewText != null)
             {
-                decimal price = StockController.Instance != null && StockController.Instance.Stock != null
-                    ? StockController.Instance.Stock.price
-                    : 0m;
                 overviewText.text =
                     "保证金 " + MoneyText.WithSymbol(acc.MarginCash) + "\n" +
                     "借入 " + MoneyText.WithSymbol(acc.BorrowedCapital) + "\n" +
@@ -145,8 +181,8 @@ namespace Kurumi.UI
 
             if (ratioText != null)
             {
-                decimal ratio = acc.LeverOpen ? acc.Ratio : 0m;
-                string state = "未开仓";
+                decimal ratio = acc.Ratio;
+                string state = "—";
                 if (acc.LeverOpen)
                 {
                     if (ratio >= (decimal)acc.WarnRatio) state = "安全";
@@ -155,13 +191,15 @@ namespace Kurumi.UI
                     else state = "爆仓";
                 }
 
-                ratioText.text = "维持担保比例 " + (acc.LeverOpen ? (ratio * 100m).ToString("0") + "%" : "—") + "（" + state + "）\n" +
-                                 "警戒线 " + (acc.WarnRatio * 100f).ToString("0") + "%　追保线 " + (acc.CallRatio * 100f).ToString("0") +
-                                 "%　平仓线 " + (acc.LiquidationRatio * 100f).ToString("0") + "%";
+                ratioText.text = "维持担保比例 " + (acc.LeverOpen ? (ratio * 100m).ToString("0") + "%" : "—") +
+                                 "（" + state + "）\n" +
+                                 "警戒线 " + (acc.WarnRatio * 100f).ToString("0") + "%　追保线 " +
+                                 (acc.CallRatio * 100f).ToString("0") + "%　平仓线 " +
+                                 (acc.LiquidationRatio * 100f).ToString("0") + "%";
             }
 
             if (tipText != null)
-                tipText.text = "倍率上限 " + acc.MaxMultiplier + "x，每次点击 ±10。";
+                tipText.text = "倍率上限 " + acc.MaxMultiplier + "x，每次点击 ±10，也可以直接输入。";
 
             if (helpText != null)
                 helpText.text =
