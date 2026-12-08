@@ -67,13 +67,17 @@ namespace Kurumi.UI
             button.targetGraphic = hit;
             button.transition = Selectable.Transition.None;
 
-            // 运行时加的监听不会出现在持久列表里，用标记组件避免重复绑定。
-            var marker = host.GetComponent<StatsClickBinding>();
-            if (marker == null)
-            {
-                marker = host.gameObject.AddComponent<StatsClickBinding>();
-                button.onClick.AddListener(CharacterStatsPanel.Show);
-            }
+            // 每次都先移再加：运行时监听不会被序列化，靠标记组件判断会漏绑。
+            button.onClick.RemoveListener(CharacterStatsPanel.Show);
+            button.onClick.AddListener(CharacterStatsPanel.Show);
+
+            // 兜底：即使 Button 的 onClick 被别的东西吃掉，指针点击也直接开面板。
+            if (host.GetComponent<StatsClickRelay>() == null)
+                host.gameObject.AddComponent<StatsClickRelay>();
+
+            // 清掉历史版本留下的标记组件，避免以后又被它挡住。
+            var stale = host.GetComponent<StatsClickBinding>();
+            if (stale != null) Destroy(stale);
 
             var frame = target.GetComponent<Image>();
             if (frame == null)
@@ -111,4 +115,13 @@ namespace Kurumi.UI
 
     /// <summary>标记：这个按钮已经绑过「打开状态面板」的监听。</summary>
     public class StatsClickBinding : MonoBehaviour { }
+
+    /// <summary>指针点击兜底：和 Button 挂在同一个物体上，点击必定打开状态面板。</summary>
+    public class StatsClickRelay : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHandler
+    {
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData eventData)
+        {
+            CharacterStatsPanel.Show();
+        }
+    }
 }
