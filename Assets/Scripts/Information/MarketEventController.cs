@@ -192,7 +192,7 @@ public partial class MarketEventController : MonoBehaviour
         // 宝宝模式：直接在每条消息末尾补上「真假 + 影响多少概率」，普通模式保持原样。
         var texts = new[] { node.news, node.chat, node.mail, node.dm };
 
-        if (Kurumi.Core.GameMode.IsBaby)
+        if (Kurumi.Core.GameMode.ShowsTrueOdds)
         {
             string note = "\n\n【宝宝模式】" +
                 (run.data.isTrueEvent ? "这是真消息。" : "这是假消息，别当真。") +
@@ -264,7 +264,7 @@ public partial class MarketEventController : MonoBehaviour
         title = GetPublicTitle(selectedEvent.data, node);
         body = !string.IsNullOrWhiteSpace(extra?.detailBody) ? extra.detailBody : node.bulletinBody;
         picture = extra?.image;
-        if (Kurumi.Core.GameMode.IsBaby) body += BabySuffixForSelected();
+        if (Kurumi.Core.GameMode.ShowsTrueOdds) body += BabySuffixForSelected();
         return true;
     }
     // 根据实际消耗的行动格数推进事件。

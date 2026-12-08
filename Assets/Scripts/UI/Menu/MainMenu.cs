@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Kurumi.Save;
 using TMPro;
 using UnityEngine;
@@ -133,9 +133,9 @@ namespace Kurumi.UI
             Kurumi.UI.StyleSelectPanel.Show(OnStyleChosen);
         }
 
-        private void OnStyleChosen(bool baby)
+        private void OnStyleChosen(Kurumi.Core.GameMode.Style style)
         {
-            Kurumi.Core.GameMode.SetBaby(baby);
+            Kurumi.Core.GameMode.SetStyle(style);
             StartNewGameWithChosenMode();
         }
 

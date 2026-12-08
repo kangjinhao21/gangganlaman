@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using Kurumi.Core;
 using TMPro;
 using UnityEngine;
@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace Kurumi.UI
 {
     /// <summary>
-    /// Ñ¡ÍêÌìÊıÖ®ºóµ¯³öµÄ¡¸Ä£Ê½Ñ¡Ôñ¡¹£ºÆÕÍ¨Ä£Ê½ / ±¦±¦Ä£Ê½¡£
-    /// ½á¹¹·ÅÔÚ³¡¾°Àï(Canvas/Ö÷²Ëµ¥Ãæ°å/Ä£Ê½·ç¸ñÑ¡Ôñ£©£¬ÕâÀïÖ»¸ºÔğÏÔÒşºÍ»Øµ÷¡£
+    /// é€‰å®Œå¤©æ•°ä¹‹åå¼¹å‡ºçš„ã€Œæ¨¡å¼é€‰æ‹©ã€ï¼šæ™®é€šæ¨¡å¼ / å®å®æ¨¡å¼ / ALL INã€‚
+    /// ç»“æ„æ”¾åœ¨åœºæ™¯é‡Œï¼ˆCanvas/ä¸»èœå•é¢æ¿/æ¨¡å¼é£æ ¼é€‰æ‹©ï¼‰ï¼Œè¿™é‡Œåªè´Ÿè´£æ˜¾éšå’Œå›è°ƒã€‚
     /// </summary>
     public class StyleSelectPanel : MonoBehaviour
     {
@@ -21,9 +21,11 @@ namespace Kurumi.UI
         [SerializeField] private TMP_Text normalLabel;
         [SerializeField] private Button babyButton;
         [SerializeField] private TMP_Text babyLabel;
+        [SerializeField] private Button allInButton;
+        [SerializeField] private TMP_Text allInLabel;
         [SerializeField] private Button cancelButton;
 
-        private Action<bool> onPicked;
+        private Action<GameMode.Style> onPicked;
 
         public static StyleSelectPanel Instance => instance;
 
@@ -42,23 +44,29 @@ namespace Kurumi.UI
             if (normalButton != null)
             {
                 normalButton.onClick.RemoveAllListeners();
-                normalButton.onClick.AddListener(() => Pick(false));
+                normalButton.onClick.AddListener(() => Pick(GameMode.Style.Normal));
             }
 
             if (babyButton != null)
             {
                 babyButton.onClick.RemoveAllListeners();
-                babyButton.onClick.AddListener(() => Pick(true));
+                babyButton.onClick.AddListener(() => Pick(GameMode.Style.Baby));
+            }
+
+            if (allInButton != null)
+            {
+                allInButton.onClick.RemoveAllListeners();
+                allInButton.onClick.AddListener(() => Pick(GameMode.Style.AllIn));
             }
         }
 
-        /// <summary>»Øµ÷²ÎÊı true ±íÊ¾±¦±¦Ä£Ê½¡£</summary>
-        public static void Show(Action<bool> picked)
+        /// <summary>å›è°ƒå‚æ•°æ˜¯ç©å®¶æœ€ç»ˆé€‰æ‹©çš„é£æ ¼ã€‚</summary>
+        public static void Show(Action<GameMode.Style> picked)
         {
             if (instance == null)
             {
-                Debug.LogWarning("[StyleSelect] ³¡¾°ÀïÃ»ÓĞ StyleSelectPanel£¬°´ÆÕÍ¨Ä£Ê½¿ª¾Ö");
-                picked?.Invoke(false);
+                Debug.LogWarning("[StyleSelect] åœºæ™¯é‡Œæ²¡æœ‰ StyleSelectPanelï¼ŒæŒ‰æ™®é€šæ¨¡å¼å¼€å±€");
+                picked?.Invoke(GameMode.Style.Normal);
                 return;
             }
 
@@ -69,34 +77,46 @@ namespace Kurumi.UI
 
         private void Refresh()
         {
-            bool babyUnlocked = GameMode.BabyUnlocked;
+            bool unlocked = GameMode.BabyUnlocked;
+            var current = GameMode.CurrentStyle;
 
-            if (titleText != null) titleText.text = "Ñ¡ÔñÄ£Ê½";
-            if (tipText != null) tipText.text = "±¦±¦Ä£Ê½»áÖ±½Ó¸æËßÄãÊÂ¼şµÄÓ°ÏìºÍÕæ¼ÙÅ¶";
+            if (titleText != null) titleText.text = "é€‰æ‹©æ¨¡å¼";
+            if (tipText != null) tipText.text = "å®å®æ¨¡å¼ç›´æ¥å‘Šè¯‰ä½ äº‹ä»¶çš„å½±å“å’ŒçœŸå‡å“¦\nALL IN ä¸ä¼šç»“ç®—æ¸…ä»“ï¼Œè‚¡ç¥¨æŒç»­æ¶¨è·Œ";
 
             if (normalLabel != null)
-                normalLabel.text = "ÆÕÍ¨Ä£Ê½" + (GameMode.IsBaby ? string.Empty : "(ÉÏ´ÎÑ¡Ôñ)");
+                normalLabel.text = "æ™®é€šæ¨¡å¼" + (current == GameMode.Style.Normal ? "(ä¸Šæ¬¡é€‰æ‹©)" : string.Empty);
 
             if (babyLabel != null)
             {
-                babyLabel.text = babyUnlocked
-                    ? "±¦±¦Ä£Ê½" + (GameMode.IsBaby ? "(ÉÏ´ÎÑ¡Ôñ)" : string.Empty)
-                    : "±¦±¦Ä£Ê½(Íæ¹ıÒ»¾Öºó½âËø)";
-                babyLabel.color = babyUnlocked
+                babyLabel.text = unlocked
+                    ? "å®å®æ¨¡å¼" + (current == GameMode.Style.Baby ? "(ä¸Šæ¬¡é€‰æ‹©)" : string.Empty)
+                    : "å®å®æ¨¡å¼(ç©è¿‡ä¸€å±€åè§£é”)";
+                babyLabel.color = unlocked
                     ? new Color(0.98f, 0.94f, 0.86f, 1f)
                     : new Color(0.40f, 0.36f, 0.33f, 1f);
             }
 
-            if (babyButton != null) babyButton.interactable = babyUnlocked;
+            if (allInLabel != null)
+            {
+                allInLabel.text = unlocked
+                    ? "ALL IN" + (current == GameMode.Style.AllIn ? "(ä¸Šæ¬¡é€‰æ‹©)" : string.Empty)
+                    : "ALL IN(ç©è¿‡ä¸€å±€åè§£é”)";
+                allInLabel.color = unlocked
+                    ? new Color(0.98f, 0.94f, 0.86f, 1f)
+                    : new Color(0.40f, 0.36f, 0.33f, 1f);
+            }
+
+            if (babyButton != null) babyButton.interactable = unlocked;
+            if (allInButton != null) allInButton.interactable = unlocked;
         }
 
-        private void Pick(bool baby)
+        private void Pick(GameMode.Style style)
         {
-            if (baby && !GameMode.BabyUnlocked) return;
+            if (style != GameMode.Style.Normal && !GameMode.BabyUnlocked) return;
 
-            GameMode.SetBaby(baby);
+            GameMode.SetStyle(style);
             Close();
-            onPicked?.Invoke(baby);
+            onPicked?.Invoke(style);
         }
 
         private void Cancel()
