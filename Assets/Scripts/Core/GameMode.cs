@@ -111,7 +111,7 @@ namespace Kurumi.Core
                 case 60: return 16000;     // 约 267 / 天
                 case 365: return 52000;    // 约 142 / 天，长档靠复利和事件堆难度
                 case Infinite: return 150000;
-                default: return 2000;      // 7 天：286 / 天
+                default: return 1900;      // 7 天
             }
         }
 
