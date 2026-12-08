@@ -229,7 +229,9 @@ public partial class InformationWindowController : MonoBehaviour
         }
         ui.titleText.text = (item.pageKey == selectedPageKey ? "【已选择】" : "") +
             active.channelTitle + "｜" + item.title;
-        ui.bodyText.text = item.body;
+        ui.bodyText.text = (item.body ?? "")
+    .Replace("／", "\n")
+    .Replace(" / ", "\n");
         if (item.hasJudgment)
             ui.bodyText.text += "\n\n鉴别结果：" + (item.judgedTrue ? "倾向为真" : "倾向为假") + "（可能判断错误）";
     }
