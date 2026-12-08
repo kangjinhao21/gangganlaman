@@ -50,6 +50,13 @@ public class StockView : MonoBehaviour
 
     void Start()
     {
+        // 场景里有些标签还是默认拉丁字体，中文会变方框，这里统一兜底
+        foreach (var tmp in GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (tmp.font != null && tmp.font.name.StartsWith("LiberationSans") && Kurumi.UI.UiKit.Font != null)
+                tmp.font = Kurumi.UI.UiKit.Font;
+        }
+
 
 
         StockController.OnInit += InitStockController;
@@ -210,11 +217,11 @@ public class StockView : MonoBehaviour
         
         Stock stock = stockController.Stock;
         decimal money = stockController.Money;
-        stockValue.text = '¥'+(stock.price * stock.has).ToString("F2");
-        availableMoney.text = '¥' + (money).ToString("F2");
-        totalValue.text= '¥' + (stock.price * stock.has+money).ToString("F2");
-        initialCapital.text = '¥' + (stock.initial).ToString("F2");
-        cumulativePL.text= '¥' + (stock.price * stock.has - stock.initial).ToString("F2");
+        stockValue.text = Kurumi.UI.MoneyText.WithSymbol(stock.price * stock.has);
+        availableMoney.text = Kurumi.UI.MoneyText.WithSymbol(money);
+        totalValue.text= Kurumi.UI.MoneyText.WithSymbol(stock.price * stock.has+money);
+        initialCapital.text = Kurumi.UI.MoneyText.WithSymbol(stock.initial);
+        cumulativePL.text= Kurumi.UI.MoneyText.WithSymbol(stock.price * stock.has - stock.initial);
         valuePreStock.text="目前每股 "+ '¥' + (stock.price).ToString("F2")+ "  | 目前持股 "+ (stock.has).ToString();
        // stockController.TheStock = stockController.TheStock;
         // valuePreStock.text = '¥' + (stock.price ).ToString("F2");

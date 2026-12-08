@@ -16,6 +16,7 @@ namespace Kurumi.UI
         [SerializeField] private TMP_Text overviewText;
         [SerializeField] private TMP_Text ratioText;
         [SerializeField] private TMP_Text tipText;
+        [SerializeField] private TMP_Text helpText;
         [SerializeField] private Button minusButton;
         [SerializeField] private Button plusButton;
         [SerializeField] private Button openButton;
@@ -124,8 +125,8 @@ namespace Kurumi.UI
             if (acc == null) return;
 
             if (moneyText != null && StockController.Instance != null)
-                moneyText.text = "现金 ¥" + StockController.Instance.Money.ToString("0.00") +
-                                 "　|　负债 ¥" + (acc.TotalDebt + acc.BorrowedCapital).ToString("0.00");
+                moneyText.text = "现金 " + MoneyText.WithSymbol(StockController.Instance.Money) +
+                                 "　|　负债 " + MoneyText.WithSymbol(acc.TotalDebt + acc.BorrowedCapital);
 
             if (multiplierText != null)
                 multiplierText.text = acc.Multiplier + "x";
@@ -136,10 +137,10 @@ namespace Kurumi.UI
                     ? StockController.Instance.Stock.price
                     : 0m;
                 overviewText.text =
-                    "保证金 ¥" + acc.MarginCash.ToString("0.00") + "\n" +
-                    "借入 ¥" + acc.BorrowedCapital.ToString("0.00") + "\n" +
+                    "保证金 " + MoneyText.WithSymbol(acc.MarginCash) + "\n" +
+                    "借入 " + MoneyText.WithSymbol(acc.BorrowedCapital) + "\n" +
                     "持仓 " + acc.LeverShares + " 股 × ¥" + price.ToString("0.00") + "\n" +
-                    "净资产 ¥" + acc.Equity.ToString("0.00");
+                    "净资产 " + MoneyText.WithSymbol(acc.Equity);
             }
 
             if (ratioText != null)
@@ -160,8 +161,16 @@ namespace Kurumi.UI
             }
 
             if (tipText != null)
-                tipText.text = "倍率上限 " + acc.MaxMultiplier + "x。开仓用全部现金做保证金，" +
-                               "维持担保比例跌破平仓线会被强制平仓。";
+                tipText.text = "倍率上限 " + acc.MaxMultiplier + "x，每次点击 ±10。";
+
+            if (helpText != null)
+                helpText.text =
+                    "说明：开仓会把全部现金当保证金，按所选倍率借钱买入。\n" +
+                    "维持担保比例 = 净资产 ÷ 开仓保证金（100% 表示保证金没亏）。\n" +
+                    "低于 " + (acc.WarnRatio * 100f).ToString("0") + "% 进入警戒，低于 " +
+                    (acc.CallRatio * 100f).ToString("0") + "% 需要追保，低于 " +
+                    (acc.LiquidationRatio * 100f).ToString("0") + "% 会被强制平仓（爆仓）。\n" +
+                    "倍率越高，价格波动对保证金的影响越大。";
         }
     }
 }

@@ -17,6 +17,7 @@ namespace Kurumi.UI
         [SerializeField] private TMP_Text tipText;
         [SerializeField] private Button normalBorrowButton;
         [SerializeField] private Button usuryBorrowButton;
+        [SerializeField] private TMP_InputField amountInput;
         [SerializeField] private Button repayButton;
         [SerializeField] private Button closeButton;
 
@@ -75,7 +76,15 @@ namespace Kurumi.UI
         {
             if (MarginAccount.Instance == null) return;
 
-            decimal want = kind == MarginAccount.LoanKind.Normal ? 500m : 500m;
+            decimal want = 500m;
+            if (amountInput != null && !string.IsNullOrWhiteSpace(amountInput.text))
+            {
+                if (!decimal.TryParse(amountInput.text, out want) || want <= 0m)
+                {
+                    if (tipText != null) tipText.text = "金额看不懂，重新输入一次。";
+                    return;
+                }
+            }
             if (!MarginAccount.Instance.CanBorrow(kind, want, out string reason))
             {
                 if (tipText != null) tipText.text = reason;
@@ -121,21 +130,21 @@ namespace Kurumi.UI
             if (acc == null) return;
 
             if (moneyText != null && StockController.Instance != null)
-                moneyText.text = "现金 ¥" + StockController.Instance.Money.ToString("0.00") +
-                                 "　|　总负债 ¥" + acc.TotalDebt.ToString("0.00");
+                moneyText.text = "现金 " + MoneyText.WithSymbol(StockController.Instance.Money) +
+                                 "　|　总负债 " + MoneyText.WithSymbol(acc.TotalDebt);
 
             if (normalText != null)
-                normalText.text = acc.NormalLoan.name + "\n额度 ¥" + acc.NormalLoan.limit.ToString("0") +
+                normalText.text = acc.NormalLoan.name + "\n额度 " + MoneyText.WithSymbol(acc.NormalLoan.limit) +
                                   "　日息 " + (acc.NormalLoan.dailyRate * 100f).ToString("0") + "%" +
-                                  "　当前欠 ¥" + acc.NormalDebt.ToString("0.00");
+                                  "　当前欠 " + MoneyText.WithSymbol(acc.NormalDebt);
 
             if (usuryText != null)
-                usuryText.text = acc.UsuryLoan.name + "\n额度 ¥" + acc.UsuryLoan.limit.ToString("0") +
+                usuryText.text = acc.UsuryLoan.name + "\n额度 " + MoneyText.WithSymbol(acc.UsuryLoan.limit) +
                                  "　日息 " + (acc.UsuryLoan.dailyRate * 100f).ToString("0") + "%" +
-                                 "　当前欠 ¥" + acc.UsuryDebt.ToString("0.00");
+                                 "　当前欠 " + MoneyText.WithSymbol(acc.UsuryDebt);
 
             if (tipText != null)
-                tipText.text = "借款上限 ¥" + (acc.NormalLoan.limit + acc.UsuryLoan.limit).ToString("0") +
+                tipText.text = "借款上限 " + MoneyText.WithSymbol(acc.NormalLoan.limit + acc.UsuryLoan.limit) +
                                "。每天结算会收利息；当负债超过你全部资产时，视为失败。";
         }
     }

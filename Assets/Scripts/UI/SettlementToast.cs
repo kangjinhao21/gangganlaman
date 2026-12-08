@@ -116,6 +116,12 @@ public class SettlementToast : MonoBehaviour
     {
         if (instance == null || instance.label == null || string.IsNullOrEmpty(message)) return;
 
+        if (Kurumi.UI.UiKit.Font != null)
+        {
+            // 提示条原本挂的是拉丁字体，中文会显示成方框
+            instance.label.font = Kurumi.UI.UiKit.Font;
+        }
+
         instance.queued = null;
         instance.label.text = message;
         instance.label.color = good ? instance.gainColor : instance.lossColor;
