@@ -21,7 +21,7 @@ namespace Kurumi.UI
         [SerializeField] private TMP_Text[] modeLabels;
         [SerializeField] private Button cancelButton;
 
-        private Action onPicked;
+        private Action<int> onPicked;
 
         public static ModeSelectPanel Instance => instance;
 
@@ -49,12 +49,12 @@ namespace Kurumi.UI
             }
         }
 
-        public static void Show(Action picked)
+        public static void Show(Action<int> picked)
         {
             if (instance == null)
             {
                 Debug.LogWarning("[ModeSelect] 场景里没有 ModeSelectPanel，跳过模式选择直接开局");
-                picked?.Invoke();
+                picked?.Invoke(GameMode.Selected);
                 return;
             }
 
@@ -100,7 +100,7 @@ namespace Kurumi.UI
 
             GameMode.Select(days);
             Close();
-            onPicked?.Invoke();
+            onPicked?.Invoke(days);
         }
 
         private void Close()

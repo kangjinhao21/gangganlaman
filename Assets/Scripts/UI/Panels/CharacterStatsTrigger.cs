@@ -1,3 +1,4 @@
+using GH.Game.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -62,6 +63,26 @@ namespace Kurumi.UI
             button.targetGraphic = hit;
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(CharacterStatsPanel.Show);
+
+            // 和其他按钮一样：悬停时给立绘外框描一圈边，按下时轻微缩放。
+            var frame = target.GetComponent<Image>();
+            if (frame == null)
+            {
+                foreach (var img in target.GetComponentsInChildren<Image>(true))
+                {
+                    if (img.sprite != null && img.color.a > 0.5f) { frame = img; break; }
+                }
+            }
+
+            if (frame != null)
+            {
+                var hover = host.GetComponent<HoverOutline>();
+                if (hover == null) hover = host.gameObject.AddComponent<HoverOutline>();
+                hover.SetTarget(frame);
+            }
+
+            if (host.GetComponent<UIPressEffect>() == null)
+                host.gameObject.AddComponent<UIPressEffect>();
 
             Debug.Log("[CharacterStats] 立绘可点击（挂在 " + host.name + "）：点它查看小久的状态");
         }

@@ -101,10 +101,39 @@ namespace Kurumi.UI
         {
             if (!skipModePanel && Kurumi.Core.GameMode.HasUnlockedBeyondDefault)
             {
-                Kurumi.UI.ModeSelectPanel.Show(StartNewGameWithChosenMode);
+                Kurumi.UI.ModeSelectPanel.Show(OnDaysChosen);
                 return;
             }
+
+            // 第一局没有解锁面板：直接按普通模式开（选过风格的话保留玩家选择）。
+            if (!skipModePanel) Kurumi.Core.GameMode.SetBaby(false);
             skipModePanel = false;
+            BeginRun();
+        }
+
+        /// <summary>选完天数后：宝宝模式已解锁就问一次风格，否则直接开普通模式。</summary>
+        private void OnDaysChosen(int days)
+        {
+            if (!Kurumi.Core.GameMode.BabyUnlocked)
+            {
+                Kurumi.Core.GameMode.SetBaby(false);
+                StartNewGameWithChosenMode();
+                return;
+            }
+
+            Kurumi.UI.StyleSelectPanel.Show(OnStyleChosen);
+        }
+
+        private void OnStyleChosen(bool baby)
+        {
+            Kurumi.Core.GameMode.SetBaby(baby);
+            StartNewGameWithChosenMode();
+        }
+
+        // 真正开始一局的统一出口：记下"玩过一次"，宝宝模式由此解锁。
+        private void BeginRun()
+        {
+            Kurumi.Core.GameMode.MarkPlayed();
             MenuReturn.LoadGame();
         }
 

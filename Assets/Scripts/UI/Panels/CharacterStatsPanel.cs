@@ -108,21 +108,37 @@ namespace Kurumi.UI
                 float downLow = market.downRange.x + market.DownMagnitudeShift;
                 float downHigh = market.downRange.y + market.DownMagnitudeShift;
 
+                bool baby = GameMode.IsBaby;
+
                 sb.AppendLine("<b>股票翻牌</b>");
-                sb.AppendLine("  上涨概率 " + upChance.ToString("0") + "%"
-                              + (Mathf.Abs(delta) >= 0.01f
-                                  ? "（基础 " + market.baseUpChance.ToString("0") + "%，事件 "
-                                    + (delta > 0 ? "+" : "") + delta.ToString("0") + " 点）"
-                                  : "（当前没有事件加成）"));
-                sb.AppendLine("  涨幅 " + upLow.ToString("0") + "–" + upHigh.ToString("0") + "%"
-                              + "，跌幅 " + downLow.ToString("0") + "–" + downHigh.ToString("0") + "%");
-                sb.AppendLine("  下跌概率 " + (100f - upChance).ToString("0") + "%，翻牌时插入事件 "
-                              + market.insertChance.ToString("0") + "%");
+
+                if (baby)
+                {
+                    sb.AppendLine("  上涨概率 " + upChance.ToString("0") + "%"
+                                  + (Mathf.Abs(delta) >= 0.01f
+                                      ? "（基础 " + market.baseUpChance.ToString("0") + "%，事件 "
+                                        + (delta > 0 ? "+" : "") + delta.ToString("0") + " 点）"
+                                      : "（当前没有事件加成）"));
+                    sb.AppendLine("  涨幅 " + upLow.ToString("0") + "–" + upHigh.ToString("0") + "%"
+                                  + "，跌幅 " + downLow.ToString("0") + "–" + downHigh.ToString("0") + "%");
+                    sb.AppendLine("  下跌概率 " + (100f - upChance).ToString("0") + "%");
+                }
+                else if (market.ActiveEventCount > 0)
+                {
+                    sb.AppendLine("  当前有 " + market.ActiveEventCount + " 个事件在影响涨跌，");
+                    sb.AppendLine("  具体方向和幅度请自行判断。");
+                }
+                else
+                {
+                    sb.AppendLine("  当前没有事件影响，涨跌各半。");
+                }
+
+                sb.AppendLine("  翻牌时插入事件 " + market.insertChance.ToString("0") + "%");
                 sb.AppendLine();
 
                 sb.AppendLine("<b>进行中的事件</b>");
                 if (market.ActiveEventCount > 0)
-                    sb.Append(market.DescribeActiveEvents());
+                    sb.Append(market.DescribeActiveEvents(baby));
                 else
                     sb.AppendLine("  没有进行中的事件");
                 sb.AppendLine();

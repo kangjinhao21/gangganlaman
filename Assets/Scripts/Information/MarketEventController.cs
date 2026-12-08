@@ -189,8 +189,23 @@ public partial class MarketEventController : MonoBehaviour
 
         // 为实际触发的事件节点生成唯一消息标识，避免重复发布。
         string id = run.data.eventId + "/run/" + run.runId + "/node/" + node.id;
+        // 宝宝模式：直接在每条消息末尾补上「真假 + 影响多少概率」，普通模式保持原样。
+        var texts = new[] { node.news, node.chat, node.mail, node.dm };
+
+        if (Kurumi.Core.GameMode.IsBaby)
+        {
+            string note = "\n\n【宝宝模式】" +
+                (run.data.isTrueEvent ? "这是真消息。" : "这是假消息，别当真。") +
+                "它本次让上涨概率 " + (node.upChancePoints >= 0 ? "+" : "") +
+                node.upChancePoints.ToString("0") + " 点，" +
+                "叠加后当前整体上涨概率约 " + EffectiveUpChance.ToString("0") + "%，幅度不变。";
+
+            for (int i = 0; i < texts.Length; i++)
+                texts[i] = (texts[i] ?? string.Empty) + note;
+        }
+
         readers.Publish(day, id, GetPublicTitle(run.data, node),
-    new[] { node.news, node.chat, node.mail, node.dm },
+    texts,
     run.data.isTrueEvent,
     presentationCatalog ? presentationCatalog.Find(run.data.eventId, node.id) : null);
     }
@@ -249,6 +264,7 @@ public partial class MarketEventController : MonoBehaviour
         title = GetPublicTitle(selectedEvent.data, node);
         body = !string.IsNullOrWhiteSpace(extra?.detailBody) ? extra.detailBody : node.bulletinBody;
         picture = extra?.image;
+        if (Kurumi.Core.GameMode.IsBaby) body += BabySuffixForSelected();
         return true;
     }
     // 根据实际消耗的行动格数推进事件。

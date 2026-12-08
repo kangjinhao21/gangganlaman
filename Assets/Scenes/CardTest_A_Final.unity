@@ -22753,6 +22753,7 @@ GameObject:
   - component: {fileID: 1755508030}
   - component: {fileID: 1755508032}
   - component: {fileID: 1755508033}
+  - component: {fileID: 1755508034}
   m_Layer: 5
   m_Name: "LivePlaceholder(\u5C0F\u4E45\u7684\u989C\u827A\u9762\u677F)"
   m_TagString: Untagged
@@ -22857,6 +22858,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b653088dc346188468b5c6bd0829983f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kurumi.UI.CharacterStatsTrigger
+--- !u!114 &1755508034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1755508028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d4f17e4bdfdfba41a35900866cff7b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HoverOutline
+  target: {fileID: 1926069185}
+  color: {r: 1, g: 0.8, b: 0.3, a: 1}
+  distance: {x: 6, y: -6}
+  outlineWhenSelected: 1
+  bouncePortraitOnClick: 1
 --- !u!1 &1757964406
 GameObject:
   m_ObjectHideFlags: 0
@@ -25142,6 +25160,7 @@ GameObject:
   - component: {fileID: 1926069184}
   - component: {fileID: 1926069186}
   - component: {fileID: 1926069185}
+  - component: {fileID: 1926069187}
   m_Layer: 5
   m_Name: Image
   m_TagString: Untagged
@@ -25207,6 +25226,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1926069183}
   m_CullTransparentMesh: 1
+--- !u!114 &1926069187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1926069183}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.2, a: 1}
+  m_EffectDistance: {x: 4, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1934295215
 GameObject:
   m_ObjectHideFlags: 0

@@ -31,7 +31,7 @@ public partial class MarketEventController
     }
 
     // 逐条列出正在生效的事件，给面板直接用。
-    public string DescribeActiveEvents()
+    public string DescribeActiveEvents(bool withPoints = true)
     {
         var sb = new StringBuilder();
         for (int i = 0; i < live.Count; i++)
@@ -39,10 +39,15 @@ public partial class MarketEventController
             var run = live[i];
             if (run.left <= 0) continue;
 
-            float points = run.data.isTrueEvent ? run.node.upChancePoints : 0f;
+            sb.Append("  「" + run.node.headline + "」剩 " + run.left + " 格");
 
-            sb.AppendLine("  「" + run.node.headline + "」剩 " + run.left + " 格"
-                          + "，涨概率 " + (points >= 0f ? "+" : "") + points.ToString("0"));
+            if (withPoints)
+            {
+                float points = run.data.isTrueEvent ? run.node.upChancePoints : 0f;
+                sb.Append("，涨概率 " + (points >= 0f ? "+" : "") + points.ToString("0"));
+            }
+
+            sb.AppendLine();
         }
 
         return sb.ToString();
@@ -61,5 +66,21 @@ public partial class MarketEventController
         }
 
         return total;
+    }
+
+    // 宝宝模式：给事件详情补一段人话说明（真假 + 对上涨概率的影响）。
+    public string BabySuffixForSelected()
+    {
+        if (selectedEvent?.data == null || selectedEvent.node == null) return string.Empty;
+        var node = selectedEvent.node;
+        string truth = selectedEvent.data.isTrueEvent ? "这是真的。" : "这是假的。";
+        float pts = node.upChancePoints;
+        string effect = pts > 0f
+            ? "它会把上涨概率抬高 " + pts.ToString("0") + " 个点"
+            : pts < 0f
+                ? "它会把上涨概率压低 " + (-pts).ToString("0") + " 个点"
+                : "它不影响涨跌概率";
+        return "\n\n【宝宝模式】" + truth + effect +
+            "，叠加后当前整体上涨概率约 " + EffectiveUpChance.ToString("0") + "%（涨跌幅不变）。";
     }
 }

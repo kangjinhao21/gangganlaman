@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Kurumi.Core
 {
@@ -10,6 +10,8 @@ namespace Kurumi.Core
     {
         public const int Infinite = 0;
 
+        private const string PlayedKey = "mode_played_once";
+        private const string BabyStyleKey = "mode_style_baby";
         private const string SelectedKey = "mode_selected_days";
         private const string UnlockPrefix = "mode_unlocked_days_";
 
@@ -96,6 +98,31 @@ namespace Kurumi.Core
             selected = -1;
             PlayerPrefs.Save();
         }
+
+
+        /// <summary>玩家是否已经完整玩过至少一局（宝宝模式的解锁条件）。</summary>
+        public static bool PlayedOnce => PlayerPrefs.GetInt(PlayedKey, 0) == 1;
+
+        /// <summary>开局时调用，记下"玩过一次"。</summary>
+        public static void MarkPlayed()
+        {
+            if (PlayerPrefs.GetInt(PlayedKey, 0) == 1) return;
+            PlayerPrefs.SetInt(PlayedKey, 1);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>宝宝模式：文案直接给出事件的涨跌影响与真假，状态面板也显示真实概率。</summary>
+        public static bool BabyUnlocked => PlayedOnce;
+
+        public static bool IsBaby => PlayerPrefs.GetInt(BabyStyleKey, 0) == 1;
+
+        public static void SetBaby(bool on)
+        {
+            PlayerPrefs.SetInt(BabyStyleKey, on ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        public static string StyleLabel => IsBaby ? "宝宝模式" : "普通模式";
 
         public static int ToDueDay(int days) => days == Infinite ? int.MaxValue : days;
 
