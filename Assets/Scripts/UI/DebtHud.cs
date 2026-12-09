@@ -77,6 +77,15 @@ public class DebtHud : MonoBehaviour
     {
         if (debtText == null) return;
 
+        // ALL 长周期：欠款条优先显示当前阶段的资产校验目标
+        if (Kurumi.Economy.CreditEconomy.Enabled)
+        {
+            int left = Kurumi.Economy.CreditEconomy.NextDeadlineDay - (debt != null ? debt.Day : 1);
+            debtText.text = "校验目标 ¥" + Kurumi.Economy.CreditEconomy.NextTarget.ToString("N0") +
+                "    距截止 " + Mathf.Max(0, left) + " 天";
+            return;
+        }
+
         if (debt != null && debt.IsBankrupt)
         {
             debtText.text = bankruptText;

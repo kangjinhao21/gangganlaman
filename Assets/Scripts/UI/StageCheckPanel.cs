@@ -31,7 +31,16 @@ namespace Kurumi.UI
         {
             Instance = this;
             if (visibleRoot != null) visibleRoot.SetActive(false);
-            if (entryButton != null) entryButton.SetActive(Kurumi.Economy.CreditEconomy.Enabled);
+            if (entryButton != null)
+            {
+                entryButton.SetActive(Kurumi.Economy.CreditEconomy.Enabled);
+                var btn = entryButton.GetComponent<Button>();
+                if (btn != null)
+                {
+                    btn.onClick.RemoveAllListeners();
+                    btn.onClick.AddListener(() => ShowPanel(null));
+                }
+            }
         }
 
         public static void ShowPanel(Action onDone = null)

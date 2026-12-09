@@ -90,7 +90,10 @@ public class ShopPanel : MonoBehaviour
 
     public void UpdateSelf(decimal _ = 0)
     {
-        money.text = "余额  ¥ " + StockController.Instance.Money.ToString("F2");
+        if (Kurumi.Economy.CreditEconomy.Enabled)
+            money.text = "信用点  " + Kurumi.Economy.CreditEconomy.Credits;
+        else
+            money.text = "余额  ¥ " + StockController.Instance.Money.ToString("F2");
     }
 
     void Close()
