@@ -47,7 +47,8 @@ namespace Kurumi.Core
         FreeShop,            // 王之财宝：商店全部免费
         WalpurgisNight,      // 瓦尔普吉斯之夜：商店半价，且每次进入都刷新
         Eruption,            // 爆裂黎明：翻牌时上下左右各连带翻开
-        CrazyFace            // 强强：表情与音效恒为大涨
+        CrazyFace,           // 强强：表情与音效恒为大涨
+        CountdownBonus       // 砸砸瓦鲁多：每次倒计时额外 +N 秒（永久）
     }
 
     /// <summary>
@@ -113,6 +114,10 @@ namespace Kurumi.Core
         // 强强：表情/音效恒为大涨
         static bool crazyFaceToday;
         public static bool CrazyFaceActive => crazyFaceToday;
+
+        // 砸砸瓦鲁多：倒计时基础时长加成（永久累加）
+        static float countdownBonus;
+        public static float CountdownBonus => countdownBonus;
 
         // 蒸蒸日上：窗口期内每个跳动都强制上涨
         static float soaringUntil = -1f;
@@ -304,6 +309,9 @@ namespace Kurumi.Core
             {
                 case AllEffect.ShakeFrequency:
                     tickSpeed = param <= 0f ? 2f : Mathf.Max(1f, param);
+                    break;
+                case AllEffect.CountdownBonus:
+                    countdownBonus += Mathf.Max(0f, param <= 0f ? 5f : param);
                     break;
                 case AllEffect.Eruption:
                     eruptionToday = true;

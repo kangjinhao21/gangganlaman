@@ -46,7 +46,8 @@ public enum ItemEffect
     AllGenerateItems,    // 随机获得两件道具
     AllRandomEvent,      // 随机触发一个事件
     AllPauseAtAction,    // 倒计时暂停到下次点击
-    AllSoaring           // 蒸蒸日上：N 秒内每次跳动都必涨
+    AllSoaring,          // 蒸蒸日上：N 秒内每次跳动都必涨
+    AllCountdownBonus    // 砸砸瓦鲁多：倒计时永久 +N 秒
 }
 
 

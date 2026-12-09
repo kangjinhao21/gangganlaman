@@ -43,6 +43,9 @@ public class DayNightTheme : MonoBehaviour
     [SerializeField] private float nightThreshold = 0.5f;
 
     private bool isNight;
+
+    /// <summary>当前是否处于夜间（供事件池等外部系统查询）。</summary>
+    public static bool IsNight { get; private set; }
     private float lastApplyTime = -10f;
     private readonly Dictionary<Graphic, Color> originals = new Dictionary<Graphic, Color>();
 
@@ -69,6 +72,7 @@ public class DayNightTheme : MonoBehaviour
                      clock.Remaining <= Mathf.CeilToInt(clock.DailyMax * nightThreshold);
 
         if (!force && night == isNight) return;
+        IsNight = night;
         isNight = night;
 
         if (backgroundImage != null)

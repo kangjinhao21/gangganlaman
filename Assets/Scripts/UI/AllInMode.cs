@@ -145,7 +145,7 @@ namespace Kurumi.UI
 
         private void Awake()
         {
-            countdown = Mathf.Max(0.5f, countdownSeconds);
+            countdown = Mathf.Max(0.5f, countdownSeconds) + Kurumi.Core.AllModeEffects.CountdownBonus;
         }
 
         private void OnEnable()
@@ -411,7 +411,7 @@ namespace Kurumi.UI
 
         private void ResetCountdown()
         {
-            countdown = Mathf.Max(0.5f, countdownSeconds);
+            countdown = Mathf.Max(0.5f, countdownSeconds) + Kurumi.Core.AllModeEffects.CountdownBonus;
             tickTimer = 0f;
         }
 

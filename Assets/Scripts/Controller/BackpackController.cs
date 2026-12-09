@@ -548,6 +548,7 @@ public class BackpackController : MonoBehaviour
             case ItemEffect.AllRandomEvent:
             case ItemEffect.AllPauseAtAction:
             case ItemEffect.AllSoaring:
+            case ItemEffect.AllCountdownBonus:
                 return true;
             default:
                 return false;
@@ -625,6 +626,9 @@ public class BackpackController : MonoBehaviour
                 break;
             case ItemEffect.AllSoaring:
                 Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.Soaring, 2f, data.itemName);
+                break;
+            case ItemEffect.AllCountdownBonus:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.CountdownBonus, 5f, data.itemName);
                 break;
         }
     }

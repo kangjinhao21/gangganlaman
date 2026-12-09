@@ -16,6 +16,7 @@ MonoBehaviour:
   isTrueEvent: 1
   crossesDays: 0
   allModeOnly: 1
+  nightOnly: 1
   nodes:
   - id: 1
     parentId: 0

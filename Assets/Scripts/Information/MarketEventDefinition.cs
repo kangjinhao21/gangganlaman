@@ -11,6 +11,8 @@ public class MarketEventDefinition : ScriptableObject
     public bool crossesDays;
     // 只在 ALL IN 模式的事件池里参与抽选
     public bool allModeOnly;
+    // 只在夜间（剩余时间 <= 一半）参与抽选
+    public bool nightOnly;
     public Node[] nodes;
 
     // 一个节点对应事件的一个阶段。

@@ -151,6 +151,9 @@ public partial class MarketEventController : MonoBehaviour
             // 只抽 ALL IN 专属池时，跳过普通事件
             if (allOnly && !data.allModeOnly) continue;
 
+            // 夜间专属事件（瓦尔普吉斯之夜）白天不抽
+            if (data.nightOnly && !DayNightTheme.IsNight) continue;
+
             // 排除当前正在运行的事件
             if (live.Exists(x => x.data.eventId == data.eventId))
                 continue;
