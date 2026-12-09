@@ -1,0 +1,107 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Kurumi.UI
+{
+    /// <summary>
+    /// ALL 长周期模式的「阶段资产校验」面板。
+    /// 只负责显示与按钮回调，数值计算全部在 CreditEconomy 里。
+    /// </summary>
+    public sealed class StageCheckPanel : MonoBehaviour
+    {
+        public static StageCheckPanel Instance { get; private set; }
+
+        [Header("显示")]
+        [SerializeField] private GameObject visibleRoot;
+        [SerializeField] private TMP_Text titleText;
+        [SerializeField] private TMP_Text bodyText;
+        [SerializeField] private TMP_Text resultText;
+        [SerializeField] private Button checkButton;
+        [SerializeField] private Button closeButton;
+
+        [Header("文案")]
+        [SerializeField] private string checkedButtonLabel = "校验";
+
+        private Action onChecked;
+
+        private void Awake()
+        {
+            Instance = this;
+            if (visibleRoot != null) visibleRoot.SetActive(false);
+        }
+
+        public static void ShowPanel(Action onDone = null)
+        {
+            if (Instance == null) return;
+            Instance.onChecked = onDone;
+            Instance.Refresh();
+            if (Instance.visibleRoot != null)
+                Instance.visibleRoot.SetActive(true);
+        }
+
+        private void Refresh()
+        {
+            var eco = Kurumi.Economy.CreditEconomy.Enabled;
+            decimal asset = CurrentAsset();
+            int target = Kurumi.Economy.CreditEconomy.NextTarget;
+            int day = Kurumi.Economy.CreditEconomy.NextDeadlineDay;
+            int ext = Kurumi.Economy.CreditEconomy.DeadlineExtension;
+            bool ok = asset >= target;
+
+            if (titleText != null)
+                titleText.text = "阶段资产校验";
+
+            if (bodyText != null)
+            {
+                bodyText.text =
+                    "目标资产：" + target.ToString("N0") +
+                    "\n当前总资产（不含借贷）：" + asset.ToString("N0") +
+                    "\n截止日：第 " + day + " 天" +
+                    (ext > 0 ? "（含道具延长 " + ext + " 天）" : string.Empty) +
+                    "\n持有信用点：" + Kurumi.Economy.CreditEconomy.Credits +
+                    "\n\n提前校验成功可获得：基础 " + Kurumi.Economy.CreditEconomy.RewardBase +
+                    " + 提前天数 + 信用点利息（上限 " +
+                    Kurumi.Economy.CreditEconomy.InterestCap + "）";
+            }
+
+            if (resultText != null)
+                resultText.text = ok ? "当前资产已达标，可以直接校验。" : "当前资产不足，继续赚钱吧。";
+
+            if (checkButton != null)
+            {
+                checkButton.interactable = ok;
+                var label = checkButton.GetComponentInChildren<TMP_Text>();
+                if (label != null) label.text = checkedButtonLabel;
+            }
+        }
+
+        private static decimal CurrentAsset()
+        {
+            var stock = UnityEngine.Object.FindAnyObjectByType<StockController>();
+            if (stock == null) return 0m;
+            // 不算借贷：现金 + 持仓市值
+            return stock.Money + stock.Stock.has * stock.Stock.price;
+        }
+
+        /// <summary>按钮绑定：执行一次校验。</summary>
+        public void CheckNow()
+        {
+            var bridge = UnityEngine.Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
+            int day = bridge != null ? bridge.CurrentDay : 1;
+            var result = Kurumi.Economy.CreditEconomy.RunCheck(CurrentAsset(), day);
+            if (resultText != null) resultText.text = result.Describe();
+            if (checkButton != null) checkButton.interactable = false;
+
+            var cb = onChecked;
+            onChecked = null;
+            cb?.Invoke();
+        }
+
+        public void Close()
+        {
+            if (visibleRoot != null) visibleRoot.SetActive(false);
+        }
+    }
+}
