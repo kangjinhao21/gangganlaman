@@ -5,23 +5,23 @@ using UnityEngine;
 namespace Kurumi.UI
 {
     /// <summary>
-    /// ALL IN ģʽ���淨�㣺
-    /// 1) ��Ļ���� 5 �뵹��ʱ�������Զ��� 1 ��ʱ�䣻
-    /// 2) ÿ 0.5 ���Ʊ�Լ�����ǵ� ��5%������С���ʴ��� 20%~50% �Ĵ�������
-    /// 3) ����/�򹤺󵹼�ʱ���ã������̲���ʣ������ ��2������
+    /// ALL IN 模式模式芥法模式姐：
+    /// 1) 模式幕模式 5 模式诫倒模式时模式皆讹模式 1 模式时模式戒；
+    /// 2) 每 0.5 模式狡憋模式约模式角碉模式 模式5%模式小模式绞达模式 20%~50% 模式侥达模式
+    /// 3) 模式/模式津工后倒硷模式时模式矫ｏ模式教诧模式剩模式 模式2模式
     /// 4) ������ʾ Toast �����������̨�ʡ�
-    /// ֻ�� GameMode.IsAllIn ʱ����������ģʽ�����ű������֡�
+    /// 只模式 GameMode.IsAllIn 时模式模式模式脚憋模式街★模式
     /// </summary>
     public class AllInMode : MonoBehaviour
     {
-        [Header("����ʱ���룩")]
+        [Header("模式时模式诫）")]
         [SerializeField] private float countdownSeconds = 5f;
 
-        [Header("��Ʊ�Զ�����")]
+        [Header("模式票模式皆讹模式")]
         [SerializeField] private float tickInterval = 0.5f;
         [SerializeField] private float normalRangePercent = 5f;
 
-        /// <summary>��̬�ǵ����ȣ��������ϵ�Ч��Ҫ��������</summary>
+        /// <summary>模式态模式角碉模式饺ｏ模式较碉模式效模式要模式</summary>
         public static float NormalRangePercent
         {
             get
@@ -38,15 +38,15 @@ namespace Kurumi.UI
         [SerializeField] private float rareMinPercent = 20f;
         [SerializeField] private float rareMaxPercent = 50f;
 
-        [Header("̨��")]
+        [Header("台模式")]
         [SerializeField] private float toastInterval = 12f;
         [SerializeField] private string[] lines =
         {
-            "ֻ����ȴ���Բ��������Ĳ��ġ���",
-            "���У���һ�����У�",
+            "只模式却模式皆诧模式侥诧模式侥★模式",
+            "模式叫ｏ模式一模式叫ｏ模式",
         };
 
-        [Header("����")]
+        [Header("模式")]
         [SerializeField] private TMP_Text countdownLabel;
         [SerializeField] private GameObject countdownRoot;
         [SerializeField] private AInteractionGate interactionGate;
@@ -71,7 +71,7 @@ namespace Kurumi.UI
             public int lineIndex;
         }
 
-        // ��ȡ��ǰ ALL IN ģʽ������״̬��
+        // 模式取模式前 ALL IN 模式模式状态模式
         public State CaptureState()
         {
             return new State
@@ -83,7 +83,7 @@ namespace Kurumi.UI
             };
         }
 
-        // ����ʱ�����Ƿ�Ϊ��Ч�ķǸ�����
+        // 模式时模式角凤模式为模式效模式侥非革模式
         private static bool ValidTimer(float value)
         {
             return !float.IsNaN(value) &&
@@ -102,31 +102,31 @@ namespace Kurumi.UI
         }
 
 
-        // ֱ�ӻָ� ALL IN ����״̬��������ִ����Ϸ��Ϊ��
+        // 直模式接恢革模式 ALL IN 模式状态模式执模式戏模式为模式
         public void RestoreState(State state)
         {
             if (!ValidateState(state))
                 throw new System.ArgumentException(
-                    "ALL IN ������Ч��");
+                    "ALL IN 模式已生效");
 
             countdown = state.countdown;
             tickTimer = state.tickTimer;
             toastTimer = state.toastTimer;
             lineIndex = state.lineIndex;
 
-            // �����浵�������Ѿ����ֵ���Ϸ��
+            // 模式芥档模式窖撅模式街碉模式戏模式
             bustedShown = false;
 
-            // ͬ����ǰ�򹤴����������������󴥷����鲹����
+            // 同模式前模式津工达模式襟触凤模式介补模式
             lastWorkCount = work != null
                 ? work.WorkCount
                 : -1;
 
-            // ˢ�µ���ʱ���֡�
+            // 刷模式铰碉模式时模式街★模式
             if (countdownLabel != null)
             {
                 countdownLabel.text =
-                    "ALL IN ����ʱ " +
+                    "ALL IN 倒计时 " +
                     countdown.ToString("0.0") + "s";
             }
 
@@ -158,12 +158,12 @@ namespace Kurumi.UI
         private void OnEnable()
 {
     // ���۵�ǰ��ʲôģʽ�����Ȱ����ýӺã�ģʽ�����ڳ������غ���л���
-    // ֻ����ʱ״̬ Hook ���� interactionGate һֱ�� null��CanRunGameplay ��Ϊ false��
+    // 只模式时状态 Hook 模式 interactionGate 一直模式 null模式CanRunGameplay 模式为 false模式
     Hook();
 
     if (!GameMode.IsAllIn)
     {
-        // ��Ҫ������ enabled = false��һ���Թص������Ҳû����򿪡�
+        // 模式要模式 enabled = false模式一模式皆关碉模式揭裁伙模式津开★模式
         if (countdownRoot != null)
             countdownRoot.SetActive(false);
 
@@ -248,7 +248,7 @@ namespace Kurumi.UI
             if (freezeLeft > 0f)
             {
                 freezeLeft -= Time.unscaledDeltaTime;
-                if (countdownLabel != null) countdownLabel.text = "ALL IN ��ͣ " + Mathf.Max(0f, freezeLeft).ToString("0.0") + "s";
+                if (countdownLabel != null) countdownLabel.text = "ALL IN 暂停 " + Mathf.Max(0f, freezeLeft).ToString("0.0") + "s";
                 return;
             }
 
@@ -261,7 +261,7 @@ namespace Kurumi.UI
             TickToast();
         }
 
-        // ��鵱ǰ�Ƿ���ڴ򿪵Ĵ��ڡ�
+        // 模式榈鼻帮模式欠模式节打开的达模式节★模式
         private bool HasOpenWindow()
         {
             if (interactionGate == null) return true;
@@ -271,7 +271,7 @@ namespace Kurumi.UI
 
             // ������ǼǵĴ��ڡ�
             // 常见面板兜底：只要显示层处于激活状态就算打开
-            if (AnyRootOpen("ShopPanel") || AnyRootOpen("BackpackPanel(背包界面)") ||
+            if (AnyRootOpen("ShopPanel") || AnyRootOpen("BackpackPanel(鑳屽寘鐣岄潰)") ||
                 AnyRootOpen("LoanPanelRoot") || AnyRootOpen("LeveragePanelRoot") ||
                 AnyRootOpen("StatusPanelRoot") || AnyRootOpen("LeverageHelpRoot") ||
                 AnyRootOpen("TutorialPanelRoot"))
@@ -312,15 +312,15 @@ namespace Kurumi.UI
         {
             if (countdownRoot == null) return;
 
-            // ֻ����Ϸ����������û�д򿪴���ʱ��
-            // ����ʾ��������ʱ����
+            // 只模式戏模式没模式叫打开达模式时模式
+            // 模式示模式时模式
             bool visible = CanRunGameplay && !HasOpenWindow();
 
             if (countdownRoot.activeSelf != visible)
                 countdownRoot.SetActive(visible);
         }
 
-        // ---------- �۸��Զ����� ----------
+        // ---------- 模式桔革模式皆讹模式 ----------
 
         private void TickPrice()
         {
@@ -355,11 +355,11 @@ namespace Kurumi.UI
                 percent = Random.Range(-normalRangePercent, normalRangePercent);
             }
 
-            // �߼۸�䶯�ӿڣ�Ͷ������ߵ�����������Ч
+            // 模式竭价革模式涠模式涌冢模式酵讹模式竭碉模式效
             economy.ApplyPriceChangePercent(percent);
             if (!CanRunGameplay) return;
 
-            // �۸���֮�����̶��У�����ƽ���߾ͱ���
+            // 模式桔革模式之模式教讹模式叫ｏ模式平模式竭就憋模式
             var margin = Kurumi.Economy.MarginAccount.Instance;
             if (margin != null && margin.LeverOpen && margin.CheckLiquidation())
                 ShowBusted(margin);
@@ -380,9 +380,9 @@ namespace Kurumi.UI
             {
                 result.ShowEnding(
                     GameResultPanel.EndingKind.Bankruptcy,
-                    "�����ˡ���",
-                    "ά�ֵ�����������ƽ���ߣ�" + margin.Multiplier +
-                    " ���ܸ˵ĳֱֲ�ǿ��������\n" +
+                    "模式剿★模式",
+                    "维模式街碉模式平模式竭ｏ模式" + margin.Multiplier +
+                    " 模式杰杆的持仓憋模式强模式\n" +
                     "ʣ�µ�Ǯ�Ȼ�����һ�ֵ���Ϊֹ��",
                     new Color(0.86f, 0.36f, 0.34f, 1f));
             }
@@ -390,13 +390,13 @@ namespace Kurumi.UI
             {
                 GameSession.SetOver("Bankruptcy");
                 interactionGate?.SetGameOver(true);
-                Debug.LogError("[A] ȱ�ٽ�����");
+                Debug.LogError("[A] 缺模式劫模式");
             }
         }
 
-        // ---------- ����ʱ ----------
+        // ---------- 模式时 ----------
 
-        /// <summary>����³�ࣺ����ʱ��ͣ��ֱ�������һ�ε����</summary>
+        /// <summary>模式鲁模式洁：模式时模式停模式直模式揭伙模式蔚模式</summary>
         public static bool PausedUntilAction { get; private set; }
         private static float pausedAt;
 
@@ -418,7 +418,7 @@ namespace Kurumi.UI
                 }
 
                 if (countdownLabel != null)
-                    countdownLabel.text = "ALL IN ����ͣ";
+                    countdownLabel.text = "ALL IN 暂停";
 
                 if (PausedUntilAction) return;
             }
@@ -427,7 +427,7 @@ namespace Kurumi.UI
 
             if (countdownLabel != null && !Kurumi.Core.AllModeEffects.JiaHaoActive)
             {
-                countdownLabel.text = "ALL IN ����ʱ " +
+                countdownLabel.text = "ALL IN 倒计时 " +
                     Mathf.Max(0f, countdown).ToString("0.0") +
                     "s";
             }
@@ -462,7 +462,7 @@ namespace Kurumi.UI
             tickTimer = 0f;
         }
 
-        // ---------- ���� / �򹤣����ò����� ----------
+        // ---------- 模式 / 模式津工ｏ模式矫诧模式 ----------
 
         private void HandleCardRevealed(float percent)
         {
@@ -471,7 +471,7 @@ namespace Kurumi.UI
             Burst();
         }
 
-        /// <summary>ÿ�ս���ʱҲ��һ��̨�ʣ��Ͷ�ʱ���������ƽ�����</summary>
+        /// <summary>每模式秸模式时也模式一模式台模式绞ｏ模式酵讹模式时模式狡模式</summary>
         private void HandleDayEnd()
         {
             if (!CanRunGameplay) return;
@@ -514,7 +514,7 @@ namespace Kurumi.UI
             ResetCountdown();
         }
 
-        // ---------- ̨�� ----------
+        // ---------- 台模式 ----------
 
         private void ShowNextLine()
         {
