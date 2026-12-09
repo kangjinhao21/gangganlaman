@@ -26,8 +26,8 @@ public class ShopView : MonoBehaviour
             return;
         }
 
-        // ALL IN 模式：商店不扣时间（只有翻牌和打工扣）
-        if (Kurumi.Core.GameMode.IsAllIn || TimeController.Instance.TrySpend(1))
+        // 进商店固定消耗 1 格时间（ALL IN 模式同样扣）
+        if (TimeController.Instance.TrySpend(1))
         {
 
             shopPanel.SetActive(true);
