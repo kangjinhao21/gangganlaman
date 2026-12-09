@@ -243,6 +243,9 @@ namespace Kurumi.Save
             if (data.workCount < 0 || data.workCount > 2) return Fail("打工次数 " + data.workCount + " 越界");
             if (data.stockPrice <= 0f) return Fail("股价 " + data.stockPrice + " 非正数");
             if (data.stockShares < 0) return Fail("持股数 " + data.stockShares + " 为负");
+            if (data.backpackCapacity < 1) return Fail("背包容量 " + data.backpackCapacity + " 非法");
+            if (data.usedCapacity < 0 || data.usedCapacity > data.backpackCapacity)
+                return Fail("背包占用 " + data.usedCapacity + " 超出容量 " + data.backpackCapacity);
 
             if (data.backpack != null)
             {
@@ -362,6 +365,11 @@ namespace Kurumi.Save
                 if (item == null || item.itemData == null || item.count <= 0) continue;
                 data.AddBackpack(item.itemData.itemName, item.count);
             }
+
+            // 背包容量（含扩容道具加成）与实际占用、道具台账
+            data.backpackCapacity = player.BackpackCapacity;
+            data.usedCapacity = player.UsedCapacity;
+            data.itemLogState = Kurumi.Core.ItemUsageLog.CaptureState();
 
             // A 侧快照（回滚备份也靠它）
             AStageSaveCoordinator stage = FindStage();
@@ -503,6 +511,13 @@ namespace Kurumi.Save
                     player.Backpack.Add(new BackpackItemData(template, count));
                 }
             }
+
+            player.BackpackCapacity = data.backpackCapacity >= 1
+                ? data.backpackCapacity
+                : PlayerModel.DefaultCapacity;
+            player.UsedCapacity = Math.Max(0, data.usedCapacity);
+
+            Kurumi.Core.ItemUsageLog.RestoreState(data.itemLogState);
 
             BackpackController.Instance?.NotifyBackpackRestored();
         }

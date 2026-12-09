@@ -15,7 +15,8 @@ namespace Kurumi.Save
         /// </summary>
         // v3：每日12格行动时间、新版事件数据及推进规则。
         // v4：记录天数模式 / 玩法风格，以及 ALL IN 的贷款、杠杆、道具效果、待生效投资道具。
-        public const int CurrentVersion = 4;
+        // v5：背包容量与实际占用、道具使用台账、ALL IN 长期效果（幸运壁垒 / 涨幅升级 / 每日标记）全部入档。
+        public const int CurrentVersion = 5;
 
         public int version = CurrentVersion;
         public string savedAt = "";
@@ -40,6 +41,10 @@ namespace Kurumi.Save
         public int stockShares;
         public float stockInitial = 100f;
 
+        /// <summary>背包容量上限（含“背包扩容”带来的加成）与实际占用格数。</summary>
+        public int backpackCapacity = 64;
+        public int usedCapacity;
+
         /// <summary>格式 "道具名|数量"。</summary>
         public List<string> backpack = new List<string>();
 
@@ -60,6 +65,9 @@ namespace Kurumi.Save
 
         /// <summary>已激活、等待翻牌生效的投资道具（InvestmentItemResolver.CaptureState）。</summary>
         public string investmentState = "";
+
+        /// <summary>道具使用台账（小久状态面板里的历史列表）。</summary>
+        public string itemLogState = "";
 
         public void AddBackpack(string itemName, int count)
         {

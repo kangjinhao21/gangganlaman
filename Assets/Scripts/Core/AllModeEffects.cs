@@ -573,6 +573,20 @@ namespace Kurumi.Core
             public float lastFlipPercent;
             public bool hasLastFlip;
             public float nextMagnitudeBonus;
+
+            // v5：长期 / 当日状态（读档后不再丢）
+            public float countdownSpeed;
+            public float countdownBonus;
+            public float tickSpeed;
+            public bool jiaHaoToday;
+            public bool freeShopToday;
+            public bool halfShopToday;
+            public bool eruptionToday;
+            public bool crazyFaceToday;
+            public bool curseToday;
+            public bool luckyWall;
+            public float soaringRemaining;
+            public float clockPending;
         }
 
         public static string CaptureState() => JsonUtility.ToJson(new EffectState
@@ -595,7 +609,19 @@ namespace Kurumi.Core
             rescueUsed = rescueUsed,
             lastFlipPercent = lastFlipPercent,
             hasLastFlip = hasLastFlip,
-            nextMagnitudeBonus = nextMagnitudeBonus
+            nextMagnitudeBonus = nextMagnitudeBonus,
+            countdownSpeed = countdownSpeed,
+            countdownBonus = countdownBonus,
+            tickSpeed = tickSpeed,
+            jiaHaoToday = jiaHaoToday,
+            freeShopToday = freeShopToday,
+            halfShopToday = halfShopToday,
+            eruptionToday = eruptionToday,
+            crazyFaceToday = crazyFaceToday,
+            curseToday = curseToday,
+            luckyWall = luckyWall,
+            soaringRemaining = Mathf.Max(0f, soaringUntil - UnityEngine.Time.time),
+            clockPending = AllInClock.CapturePending()
         });
 
         public static bool ValidateState(string json)
@@ -629,6 +655,22 @@ namespace Kurumi.Core
             lastFlipPercent = s.lastFlipPercent;
             hasLastFlip = s.hasLastFlip;
             nextMagnitudeBonus = s.nextMagnitudeBonus;
+
+            // v5：长期 / 当日状态
+            countdownSpeed = s.countdownSpeed <= 0f ? 1f : s.countdownSpeed;
+            countdownBonus = Mathf.Max(0f, s.countdownBonus);
+            tickSpeed = s.tickSpeed <= 0f ? 1f : s.tickSpeed;
+            jiaHaoToday = s.jiaHaoToday;
+            freeShopToday = s.freeShopToday;
+            halfShopToday = s.halfShopToday;
+            eruptionToday = s.eruptionToday;
+            crazyFaceToday = s.crazyFaceToday;
+            curseToday = s.curseToday;
+            luckyWall = s.luckyWall;
+            soaringUntil = s.soaringRemaining > 0f
+                ? UnityEngine.Time.time + s.soaringRemaining
+                : -1f;
+            AllInClock.RestorePending(s.clockPending);
         }
 
         /// <summary>
@@ -678,6 +720,10 @@ namespace Kurumi.Core
 
         /// <summary>新开一局时清掉待冻结的时间（静态状态不会随场景重载复位）。</summary>
         public static void ResetForNewGame() => pending = 0f;
+
+        /// <summary>存档用：尚未消费的冻结秒数。</summary>
+        public static float CapturePending() => pending;
+        public static void RestorePending(float seconds) => pending = Mathf.Max(0f, seconds);
 
         public static float TakePending()
         {

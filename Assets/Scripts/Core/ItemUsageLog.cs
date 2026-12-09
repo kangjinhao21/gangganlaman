@@ -60,5 +60,81 @@ namespace Kurumi.Core
             Entries.Clear();
             Changed?.Invoke();
         }
+
+        // ================= 存档 =================
+
+        [Serializable]
+        public class EntryState
+        {
+            public string itemName;
+            public string summary;
+            public string detail;
+            public float money;
+            public int day;
+            public bool pending;
+        }
+
+        [Serializable]
+        public class LogState
+        {
+            public List<EntryState> entries = new List<EntryState>();
+        }
+
+        public static string CaptureState()
+        {
+            var state = new LogState();
+            for (int i = 0; i < Entries.Count; i++)
+            {
+                var e = Entries[i];
+                if (e == null) continue;
+                state.entries.Add(new EntryState
+                {
+                    itemName = e.itemName,
+                    summary = e.summary,
+                    detail = e.detail,
+                    money = (float)e.money,
+                    day = e.day,
+                    pending = e.pending,
+                });
+            }
+            return JsonUtility.ToJson(state);
+        }
+
+        public static void RestoreState(string json)
+        {
+            Entries.Clear();
+
+            if (!string.IsNullOrEmpty(json))
+            {
+                try
+                {
+                    var state = JsonUtility.FromJson<LogState>(json);
+                    if (state != null && state.entries != null)
+                    {
+                        for (int i = 0; i < state.entries.Count && i < MaxEntries; i++)
+                        {
+                            var e = state.entries[i];
+                            if (e == null) continue;
+                            Entries.Add(new ItemLogEntry
+                            {
+                                itemName = string.IsNullOrEmpty(e.itemName) ? "?" : e.itemName,
+                                summary = e.summary ?? "",
+                                detail = e.detail ?? "",
+                                money = (decimal)e.money,
+                                day = e.day,
+                                pending = e.pending,
+                            });
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning("[ItemLog] 台账恢复失败：" + ex.Message);
+                    Entries.Clear();
+                }
+            }
+
+            Changed?.Invoke();
+        }
     }
 }
