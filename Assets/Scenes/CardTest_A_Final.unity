@@ -10538,7 +10538,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 29.55
+  m_fontSize: 29.3
   m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -13268,6 +13268,7 @@ MonoBehaviour:
   details: {fileID: 1786434937}
   gate: {fileID: 24111487}
   workPanel: {fileID: 1529797405}
+  allIn: {fileID: 1611719959}
 --- !u!4 &740517052
 Transform:
   m_ObjectHideFlags: 0
@@ -13747,12 +13748,12 @@ GameObject:
   - component: {fileID: 772033574}
   - component: {fileID: 772033573}
   m_Layer: 0
-  m_Name: Panel
+  m_Name: "ALLIN\u5012\u8BA1\u65F6\u80CC\u666F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &772033572
 RectTransform:
   m_ObjectHideFlags: 0
@@ -23338,7 +23339,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.52757174}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -1, y: 10.0000305}
+  m_AnchoredPosition: {x: -1, y: 10.000061}
   m_SizeDelta: {x: -2, y: -20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1364780353
@@ -26902,6 +26903,13 @@ MonoBehaviour:
   - "\u53EA\u6709\u629B\u5374\u7406\u6027\u624D\u662F\u771F\u6B63\u7684\u535A\u5F08\u2026\u2026"
   - "\u6240\u6709\uFF0C\u6216\u4E00\u65E0\u6240\u6709\uFF01"
   countdownLabel: {fileID: 574564483}
+  countdownRoot: {fileID: 772033571}
+  interactionGate: {fileID: 24111487}
+  extraPanels:
+  - {fileID: 311051837}
+  - {fileID: 674742433}
+  - {fileID: 1952771164}
+  - {fileID: 189411223}
 --- !u!1 &1619493036
 GameObject:
   m_ObjectHideFlags: 0
@@ -29830,7 +29838,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 23.05
+  m_fontSize: 23
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -37375,7 +37383,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2665782120600793128, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -14.314087
+      value: -14.314346
       objectReference: {fileID: 0}
     - target: {fileID: 2711230859727786714, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_IsActive

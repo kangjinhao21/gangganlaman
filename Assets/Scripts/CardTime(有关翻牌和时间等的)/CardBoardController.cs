@@ -4,71 +4,71 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ç¡®ä¿æŒ‚è½½è¯¥è„šæœ¬çš„å¯¹è±¡åŒæ—¶å…·æœ‰æ—¶é—´æ§åˆ¶å™¨
+// È·±£¹ÒÔØ¸Ã½Å±¾µÄ¶ÔÏóÍ¬Ê±¾ßÓĞÊ±¼ä¿ØÖÆÆ÷
 [RequireComponent(typeof(TimeController))]
 public partial class CardBoardController : MonoBehaviour
 {
-    // ç‰Œé˜µå¤§å°ï¼Œ4 è¡¨ç¤ºç”Ÿæˆ 4Ã—4 çš„ç‰Œé˜µ
+    // ÅÆÕó´óĞ¡£¬4 ±íÊ¾Éú³É 4¡Á4 µÄÅÆÕó
     [Header("Board Settings")]
     [SerializeField] private int boardSize = 4;
 
     // Integration scene uses its authored cell size; legacy scenes retain auto sizing.
     [SerializeField] private bool useConfiguredCellSize;
 
-    // æ”¾ç½®æ‰€æœ‰å¡ç‰Œçš„ UI å®¹å™¨
+    // ·ÅÖÃËùÓĞ¿¨ÅÆµÄ UI ÈİÆ÷
     [SerializeField] private RectTransform gridParent;
 
-    // å¡ç‰ŒæŒ‰é’®é¢„åˆ¶ä½“
+    // ¿¨ÅÆ°´Å¥Ô¤ÖÆÌå
     [SerializeField] private Button cardButtonPrefab;
 
-    // æ—¶é—´æ§åˆ¶å™¨
+    // Ê±¼ä¿ØÖÆÆ÷
     private TimeController timeController;
 
-    // ä¿å­˜ç”Ÿæˆçš„æ‰€æœ‰å¡ç‰ŒæŒ‰é’®
+    // ±£´æÉú³ÉµÄËùÓĞ¿¨ÅÆ°´Å¥
     private readonly List<Button> buttons = new List<Button>();
 
-    // è®°å½•æ¯å¼ ç‰Œæ˜¯å¦å·²ç»ç¿»å¼€
+    // ¼ÇÂ¼Ã¿ÕÅÅÆÊÇ·ñÒÑ¾­·­¿ª
     private bool[] revealed;
     private float[] outcomes;
     private float lastOutcome;
     private bool hasLastOutcome;
     [SerializeField] private AInteractionGate interactionGate;
 
-    // æ˜¯å¦ç¦æ­¢ç»§ç»­ç¿»ç‰Œ
+    // ÊÇ·ñ½ûÖ¹¼ÌĞø·­ÅÆ
     private bool locked;
 
-    // æ˜¯å¦å·²ç»å‘é€ç»“æŸå½“å¤©è¯·æ±‚
+    // ÊÇ·ñÒÑ¾­·¢ËÍ½áÊøµ±ÌìÇëÇó
     private bool dayEndSent;
 
-    // ä¾›å…¶ä»–ç³»ç»ŸæŸ¥è¯¢å½“å¤©æ˜¯å¦å·²ç»ç»“æŸã€‚
+    // ¹©ÆäËûÏµÍ³²éÑ¯µ±ÌìÊÇ·ñÒÑ¾­½áÊø¡£
     public bool IsDayEnded => dayEndSent;
 
-    // ç‰Œé˜µæ˜¯å¦å®Œæˆåˆå§‹åŒ–
+    // ÅÆÕóÊÇ·ñÍê³É³õÊ¼»¯
     private bool boardInitialized;
 
-    // ç¿»ç‰ŒæˆåŠŸäº‹ä»¶ï¼Œå‘å…¶ä»–ç³»ç»Ÿå‘é€æ¶¨è·Œç™¾åˆ†æ¯”
+    // ·­ÅÆ³É¹¦ÊÂ¼ş£¬ÏòÆäËûÏµÍ³·¢ËÍÕÇµø°Ù·Ö±È
     [SerializeField] private MarketEventController marketEvents;
     public event Action<float> CardRevealed;
 
-    // ç»“æŸå½“å¤©äº‹ä»¶
+    // ½áÊøµ±ÌìÊÂ¼ş
     public event Action DayEndRequested;
 
-    // è·å–åŒä¸€å¯¹è±¡ä¸Šçš„æ—¶é—´æ§åˆ¶å™¨
+    // »ñÈ¡Í¬Ò»¶ÔÏóÉÏµÄÊ±¼ä¿ØÖÆÆ÷
     private void Awake()
     {
         timeController = GetComponent<TimeController>();
     }
 
-    // æ¸¸æˆå¼€å§‹æ—¶åˆå§‹åŒ–ç‰Œé˜µ
+    // ÓÎÏ·¿ªÊ¼Ê±³õÊ¼»¯ÅÆÕó
     private void Start()
     {
         if (!boardInitialized) ResetBoard();
     }
 
-    // é‡æ–°ç”Ÿæˆç‰Œé˜µï¼Œç”¨äºå¼€å§‹æ–°çš„ä¸€å¤©
+    // ÖØĞÂÉú³ÉÅÆÕó£¬ÓÃÓÚ¿ªÊ¼ĞÂµÄÒ»Ìì
     public void ResetBoard()
     {
-        // æ£€æŸ¥å¿…è¦çš„ç»„ä»¶å’Œé¢„åˆ¶ä½“æ˜¯å¦å·²ç»ç»‘å®š
+        // ¼ì²é±ØÒªµÄ×é¼şºÍÔ¤ÖÆÌåÊÇ·ñÒÑ¾­°ó¶¨
         if (gridParent == null || cardButtonPrefab == null ||
             timeController == null)
         {
@@ -76,12 +76,12 @@ public partial class CardBoardController : MonoBehaviour
             return;
         }
 
-        // é‡ç½®ç‰Œé˜µçŠ¶æ€
+        // ÖØÖÃÅÆÕó×´Ì¬
         boardInitialized = true;
         locked = false;
         dayEndSent = false;
 
-        // åˆ é™¤ä¹‹å‰ç”Ÿæˆçš„å¡ç‰Œ
+        // É¾³ıÖ®Ç°Éú³ÉµÄ¿¨ÅÆ
         foreach (Button b in buttons)
         {
             if (b == null) continue;
@@ -92,71 +92,71 @@ public partial class CardBoardController : MonoBehaviour
 
         buttons.Clear();
 
-        // æ ¹æ®ç‰Œé˜µå¤§å°åˆ›å»ºç¿»ç‰ŒçŠ¶æ€æ•°ç»„
+        // ¸ù¾İÅÆÕó´óĞ¡´´½¨·­ÅÆ×´Ì¬Êı×é
         int n = Mathf.Max(1, boardSize);
         revealed = new bool[n * n];
         outcomes = new float[n * n];
         hasLastOutcome = false;
 
-        // è·å–ç½‘æ ¼å¸ƒå±€ç»„ä»¶
+        // »ñÈ¡Íø¸ñ²¼¾Ö×é¼ş
         GridLayoutGroup layout =
             gridParent.GetComponent<GridLayoutGroup>();
 
         if (layout != null)
         {
-            // è®¾ç½®å›ºå®šåˆ—æ•°
+            // ÉèÖÃ¹Ì¶¨ÁĞÊı
             layout.constraint =
                 GridLayoutGroup.Constraint.FixedColumnCount;
 
             layout.constraintCount = n;
 
-            // è®¡ç®—æ¯å¼ å¡ç‰Œå¯ä»¥ä½¿ç”¨çš„å®½åº¦å’Œé«˜åº¦
+            // ¼ÆËãÃ¿ÕÅ¿¨ÅÆ¿ÉÒÔÊ¹ÓÃµÄ¿í¶ÈºÍ¸ß¶È
             float w = gridParent.rect.width -
                 layout.padding.horizontal - (n - 1) * layout.spacing.x;
 
             float h = gridParent.rect.height -
                 layout.padding.vertical - (n - 1) * layout.spacing.y;
 
-            // æ ¹æ®å®¹å™¨å¤§å°è‡ªåŠ¨è°ƒæ•´å¡ç‰Œå°ºå¯¸
+            // ¸ù¾İÈİÆ÷´óĞ¡×Ô¶¯µ÷Õû¿¨ÅÆ³ß´ç
             float cell = Mathf.Max(1f, Mathf.Min(w / n, h / n));
 
-            // é™åˆ¶å¡ç‰Œæœ€å¤§å°ºå¯¸ï¼ŒåŒæ—¶ä¿ç•™è‡ªåŠ¨é€‚é…èƒ½åŠ›ã€‚
+            // ÏŞÖÆ¿¨ÅÆ×î´ó³ß´ç£¬Í¬Ê±±£Áô×Ô¶¯ÊÊÅäÄÜÁ¦¡£
             if (!useConfiguredCellSize) layout.cellSize = new Vector2(
                 Mathf.Min(cell, 80f),
                 Mathf.Min(cell, 90f)
             );
         }
 
-        // ç”Ÿæˆ nÃ—n å¼ å¡ç‰Œ
+        // Éú³É n¡Án ÕÅ¿¨ÅÆ
         for (int i = 0; i < revealed.Length; i++)
         {
-            // ä¿å­˜å½“å‰å¡ç‰Œç¼–å·
+            // ±£´æµ±Ç°¿¨ÅÆ±àºÅ
             int index = i;
 
-            // æ ¹æ®é¢„åˆ¶ä½“åˆ›å»ºå¡ç‰ŒæŒ‰é’®
+            // ¸ù¾İÔ¤ÖÆÌå´´½¨¿¨ÅÆ°´Å¥
             Button b = Instantiate(cardButtonPrefab, gridParent);
 
-            // è·å–å¡ç‰Œä¸Šçš„æ–‡å­—
+            // »ñÈ¡¿¨ÅÆÉÏµÄÎÄ×Ö
             TMP_Text label = b.GetComponentInChildren<TMP_Text>();
 
-            // æœªç¿»å¼€çš„å¡ç‰Œæ˜¾ç¤ºé—®å·
+            // Î´·­¿ªµÄ¿¨ÅÆÏÔÊ¾ÎÊºÅ
             if (label != null) label.text = "?";
 
-            // å…è®¸ç©å®¶ç‚¹å‡»
+            // ÔÊĞíÍæ¼Òµã»÷
             b.interactable = true;
 
-            // ä¸ºæ¯å¼ å¡ç‰Œç»‘å®šå¯¹åº”çš„ç¿»ç‰Œæ–¹æ³•
+            // ÎªÃ¿ÕÅ¿¨ÅÆ°ó¶¨¶ÔÓ¦µÄ·­ÅÆ·½·¨
             b.onClick.AddListener(() => RevealCard(index));
 
-            // å°†å¡ç‰Œä¿å­˜åˆ°æŒ‰é’®åˆ—è¡¨
+            // ½«¿¨ÅÆ±£´æµ½°´Å¥ÁĞ±í
             buttons.Add(b);
         }
     }
 
-    // ç©å®¶ç‚¹å‡»å¡ç‰Œåæ‰§è¡Œ
+    // Íæ¼Òµã»÷¿¨ÅÆºóÖ´ĞĞ
     private void RevealCard(int index)
     {
-        // æ£€æŸ¥ç‰Œé˜µæ˜¯å¦é”å®šã€ç¼–å·æ˜¯å¦æœ‰æ•ˆã€å¡ç‰Œæ˜¯å¦ç¿»å¼€
+        // ¼ì²éÅÆÕóÊÇ·ñËø¶¨¡¢±àºÅÊÇ·ñÓĞĞ§¡¢¿¨ÅÆÊÇ·ñ·­¿ª
         if (!isActiveAndEnabled || !interactionGate || !interactionGate.CanEnter ||
             locked || revealed == null ||
             index < 0 || index >= revealed.Length || revealed[index])
@@ -168,15 +168,15 @@ public partial class CardBoardController : MonoBehaviour
             return;
         }
 
-        // ä½¿ç”¨ç‚¹å‡»ç¬é—´çš„å¸‚åœºå‚æ•°ã€‚æ‰£æ—¶æœŸé—´çš„èŠ‚ç‚¹åˆ‡æ¢åªå½±å“åç»­ç‰Œã€‚
+        // Ê¹ÓÃµã»÷Ë²¼äµÄÊĞ³¡²ÎÊı¡£¿ÛÊ±ÆÚ¼äµÄ½ÚµãÇĞ»»Ö»Ó°ÏìºóĞøÅÆ¡£
         if (!marketEvents || !marketEvents.isActiveAndEnabled)
         {
-            Debug.LogError("æœªç»‘å®šæ­£å¼å¸‚åœºæ§åˆ¶å™¨ï¼Œç¦æ­¢ç¿»ç‰Œã€‚", this);
+            Debug.LogError("Î´°ó¶¨ÕıÊ½ÊĞ³¡¿ØÖÆÆ÷£¬½ûÖ¹·­ÅÆ¡£", this);
             return;
         }
         if (!Kurumi.Core.AllModeEffects.CanFlip)
         {
-            SettlementToast.Notify("ä»Šå¤©è¢«äº‹ä»¶é™åˆ¶ï¼Œç¿»ä¸äº†ç‰Œã€‚", false);
+            SettlementToast.Notify("½ñÌì±»ÊÂ¼şÏŞÖÆ£¬·­²»ÁËÅÆ¡£", false);
             return;
         }
 
@@ -187,58 +187,62 @@ public partial class CardBoardController : MonoBehaviour
         outcomes[index] = lastOutcome = percent;
         hasLastOutcome = true;
 
-        // è·å–å½“å‰ç‚¹å‡»çš„å¡ç‰Œ
+        // »ñÈ¡µ±Ç°µã»÷µÄ¿¨ÅÆ
         Button b = buttons[index];
 
-        // å·²ç¿»å¼€çš„å¡ç‰Œç¦æ­¢å†æ¬¡ç‚¹å‡»
+        // ÒÑ·­¿ªµÄ¿¨ÅÆ½ûÖ¹ÔÙ´Îµã»÷
         b.interactable = false;
 
-        // å°†é—®å·æ›¿æ¢ä¸ºæ¶¨è·Œç™¾åˆ†æ¯”
+        // ½«ÎÊºÅÌæ»»ÎªÕÇµø°Ù·Ö±È
         TMP_Text label = b.GetComponentInChildren<TMP_Text>();
 
         if (label != null) label.text = FormatPercent(percent);
-        // åªæœ‰ä¸šåŠ¡ç¿»ç‰ŒæˆåŠŸæ‰æ’­æ”¾ç¿»é¢ï¼Œå¤±è´¥ä¸èƒ½åªç¿»å¤–è§‚ã€‚
+        // Ö»ÓĞÒµÎñ·­ÅÆ³É¹¦²Å²¥·Å·­Ãæ£¬Ê§°Ü²»ÄÜÖ»·­Íâ¹Û¡£
         b.GetComponent<GH.Game.UI.CardFaceFlip>()?.RevealAfterCommit();
         if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlip();
 
-        // é€šçŸ¥å…¶ä»–ç³»ç»Ÿæœ¬æ¬¡ç¿»ç‰Œçš„æ¶¨è·Œç»“æœ
+        // Í¨ÖªÆäËûÏµÍ³±¾´Î·­ÅÆµÄÕÇµø½á¹û
         CardRevealed?.Invoke(percent);
+        if (GameSession.IsOver || GameResultPanel.AnyShown)
+            return;
         if (marketEvents && marketEvents.isActiveAndEnabled)
             marketEvents.AfterSuccessfulFlip();
 
 
-        // å…ˆé€šçŸ¥è‚¡ç¥¨æ¶¨è·Œï¼Œå†é€šçŸ¥æ—¥ç»ˆ
+        // ÏÈÍ¨Öª¹ÉÆ±ÕÇµø£¬ÔÙÍ¨ÖªÈÕÖÕ
         if (timeController.Remaining == 0) RequestEndDay();
     }
 
-    // å°†æ¶¨è·Œæ•°å€¼è½¬æ¢ä¸ºç™¾åˆ†æ¯”æ–‡å­—
+    // ½«ÕÇµøÊıÖµ×ª»»Îª°Ù·Ö±ÈÎÄ×Ö
     private static string FormatPercent(float p)
     {
         return p > 0 ? $"+{p:0.#}%" : $"{p:0.#}%";
     }
 
-    // é”å®šç‰Œé˜µï¼Œç¦æ­¢ç»§ç»­ç¿»ç‰Œ
+    // Ëø¶¨ÅÆÕó£¬½ûÖ¹¼ÌĞø·­ÅÆ
     public void LockBoard()
     {
         locked = true;
 
-        // ç¦ç”¨æ‰€æœ‰å¡ç‰ŒæŒ‰é’®
+        // ½ûÓÃËùÓĞ¿¨ÅÆ°´Å¥
         foreach (Button b in buttons)
             if (b != null) b.interactable = false;
     }
 
-    // è¯·æ±‚ç»“æŸå½“å¤©
+    // ÇëÇó½áÊøµ±Ìì
     public void RequestEndDay()
     {
-        // é˜²æ­¢é‡å¤å‘é€ç»“æŸè¯·æ±‚
+        if (GameSession.IsOver || GameResultPanel.AnyShown)
+            return;
+        // ·ÀÖ¹ÖØ¸´·¢ËÍ½áÊøÇëÇó
         if (dayEndSent) return;
 
         dayEndSent = true;
 
-        // å…ˆé”å®šæ‰€æœ‰å¡ç‰Œ
+        // ÏÈËø¶¨ËùÓĞ¿¨ÅÆ
         LockBoard();
 
-        // é€šçŸ¥å…¶ä»–ç³»ç»Ÿæ‰§è¡Œæ¯æ—¥ç»“ç®—
+        // Í¨ÖªÆäËûÏµÍ³Ö´ĞĞÃ¿ÈÕ½áËã
         DayEndRequested?.Invoke();
 
 

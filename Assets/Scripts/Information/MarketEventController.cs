@@ -32,7 +32,8 @@ public partial class MarketEventController : MonoBehaviour
     }
     private readonly List<Live> live = new List<Live>();
 
-    // 记录本局已经触发过的事件
+    // 记录当前轮次已经触发的事件。
+    // 7天模式只有一轮，长周期模式允许循环。
     private readonly HashSet<string> triggeredEvents =
         new HashSet<string>();
 
@@ -141,13 +142,38 @@ public partial class MarketEventController : MonoBehaviour
             if (data.allModeOnly && !Kurumi.Core.GameMode.IsAllIn) continue;
 
             // 排除当前正在运行的事件
-            if (live.Exists(x => x.data == data)) continue;
+            if (live.Exists(x => x.data.eventId == data.eventId))
+                continue;
 
             // 排除本局已经触发过的事件
             if (triggeredEvents.Contains(data.eventId)) continue;
 
             if (System.Array.Exists(data.nodes, n => n != null && n.parentId == 0))
                 options.Add(data);
+        }
+
+        // 长周期模式下，当前事件池耗尽后允许循环抽取。
+        if (options.Count == 0 &&
+            Kurumi.Core.GameMode.Selected != 7)
+        {
+            foreach (var data in pool)
+            {
+                if (!data || data.nodes == null || options.Contains(data))
+                    continue;
+
+                // 不允许重复抽取仍在运行的事件。
+                if (live.Exists(x => x.data.eventId == data.eventId))
+                    continue;
+
+                // 确保事件具有合法的根节点。
+                if (System.Array.Exists(data.nodes,
+                        n => n != null && n.parentId == 0))
+                    options.Add(data);
+            }
+
+            // 仅重置当前事件池中可以重新抽取的事件标记。
+            foreach (var data in options)
+                triggeredEvents.Remove(data.eventId);
         }
 
         if (options.Count == 0) return false;
@@ -200,14 +226,23 @@ public partial class MarketEventController : MonoBehaviour
 
         if (Kurumi.Core.GameMode.ShowsTrueOdds)
         {
-            string note = "\n\n【宝宝模式】" +
+            string note = "\n\n【事件影响】" +
                 (run.data.isTrueEvent ? "这是真消息。" : "这是假消息，别当真。") +
                 "它本次让上涨概率 " + (node.upChancePoints >= 0 ? "+" : "") +
                 node.upChancePoints.ToString("0") + " 点，" +
                 "叠加后当前整体上涨概率约 " + EffectiveUpChance.ToString("0") + "%，幅度不变。";
 
             for (int i = 0; i < texts.Length; i++)
-                texts[i] = (texts[i] ?? string.Empty) + note;
+            {
+                // 跳过没有实际正文的信息渠道。
+                if (string.IsNullOrWhiteSpace(texts[i]) ||
+                    texts[i].Trim() == "0" ||
+                    texts[i].Trim() == "—")
+                    continue;
+
+                // 仅为有效消息添加事件影响说明。
+                texts[i] += note;
+            }
         }
 
         readers.Publish(day, id, GetPublicTitle(run.data, node),
