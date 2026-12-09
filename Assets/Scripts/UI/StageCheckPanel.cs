@@ -89,8 +89,8 @@ namespace Kurumi.UI
                     Kurumi.Economy.CreditEconomy.InterestCap + "）";
             }
 
-            if (resultText != null)
-                resultText.text = ok ? "当前资产已达标，可以直接校验。" : "当前资产不足，继续赚钱吧。";
+            if (bodyText != null)
+                bodyText.text += ok ? "\n\n当前资产已达标，可以直接校验。" : "\n\n当前资产不足，继续赚钱吧。";
 
             if (checkButton != null)
             {
@@ -132,7 +132,7 @@ namespace Kurumi.UI
             var bridge = UnityEngine.Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
             int day = bridge != null ? bridge.CurrentDay : 1;
             var result = Kurumi.Economy.CreditEconomy.RunCheck(CurrentAsset(), day);
-            if (resultText != null) resultText.text = result.Describe();
+            if (bodyText != null) bodyText.text += "\n\n" + result.Describe();
             if (checkButton != null) checkButton.interactable = false;
 
             var cb = onChecked;
