@@ -20,6 +20,7 @@ namespace Kurumi.UI
         [SerializeField] private TMP_Text resultText;
         [SerializeField] private Button checkButton;
         [SerializeField] private Button closeButton;
+        [SerializeField] private GameObject entryButton;
 
         [Header("文案")]
         [SerializeField] private string checkedButtonLabel = "校验";
@@ -30,6 +31,7 @@ namespace Kurumi.UI
         {
             Instance = this;
             if (visibleRoot != null) visibleRoot.SetActive(false);
+            if (entryButton != null) entryButton.SetActive(Kurumi.Economy.CreditEconomy.Enabled);
         }
 
         public static void ShowPanel(Action onDone = null)
@@ -102,6 +104,7 @@ namespace Kurumi.UI
         public void Close()
         {
             if (visibleRoot != null) visibleRoot.SetActive(false);
+            if (entryButton != null) entryButton.SetActive(Kurumi.Economy.CreditEconomy.Enabled);
         }
     }
 }
