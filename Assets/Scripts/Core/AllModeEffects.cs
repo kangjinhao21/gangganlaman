@@ -35,7 +35,9 @@ namespace Kurumi.Core
         NextDayForcedFlip,   // 直接结束今天，换明天第一次翻牌必涨/必跌 param%
         WorkPermanentBonus,  // 打工收益永久 +param%（按层数累加）
         NextFlipPositive,    // 下一次翻牌必涨，幅度取 10~16 区间
-        ClearEvents          // 立刻清空当天所有事件
+        ClearEvents,         // 立刻清空当天所有事件
+        GenerateItems,       // 随机获得 2 件商店道具
+        RandomEvent          // 立刻插入一个随机事件
     }
 
     /// <summary>
@@ -333,6 +335,30 @@ namespace Kurumi.Core
                     {
                         var events = UnityEngine.Object.FindAnyObjectByType<MarketEventController>();
                         if (events != null) events.ClearAllActive();
+                    }
+                    break;
+                case AllEffect.GenerateItems:
+                    {
+                        var bag = UnityEngine.Object.FindAnyObjectByType<BackpackController>();
+                        var dic = ItemsDic.Instance;
+                        if (bag == null || dic == null || dic.itemsList == null) break;
+
+                        var pool = new System.Collections.Generic.List<ItemData>();
+                        foreach (var data in dic.itemsList)
+                            if (data != null && data.shopWeight > 0) pool.Add(data);
+
+                        for (int i = 0; i < 2 && pool.Count > 0; i++)
+                        {
+                            var pick = pool[UnityEngine.Random.Range(0, pool.Count)];
+                            pool.Remove(pick);
+                            bag.AddItem(new BackpackItemData(pick));
+                        }
+                    }
+                    break;
+                case AllEffect.RandomEvent:
+                    {
+                        var events = UnityEngine.Object.FindAnyObjectByType<MarketEventController>();
+                        if (events != null) events.TryInsertRandomEvent();
                     }
                     break;
                 case AllEffect.RefillToday:

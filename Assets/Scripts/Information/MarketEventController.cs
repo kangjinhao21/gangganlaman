@@ -319,6 +319,13 @@ public partial class MarketEventController : MonoBehaviour
         return true;
     }
     // 根据实际消耗的行动格数推进事件。
+    /// <summary>「神秘抽卡」用：立刻插入一个随机事件。</summary>
+    public bool TryInsertRandomEvent()
+    {
+        if (Draw(insertPool, Kurumi.Core.GameMode.IsAllIn)) return true;
+        return Draw(morningPool);
+    }
+
     /// <summary>「无懈可击」用：清空当前所有进行中的事件。</summary>
     public void ClearAllActive()
     {
