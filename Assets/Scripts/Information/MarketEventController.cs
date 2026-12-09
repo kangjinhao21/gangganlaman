@@ -356,7 +356,7 @@ public partial class MarketEventController : MonoBehaviour
     /// <summary>「神秘抽卡」用：立刻插入一个随机事件。</summary>
     public bool TryInsertRandomEvent()
     {
-        if (Draw(insertPool, false, true)) return true;
+        if (Draw(insertPool, true, true)) return true;
         return Draw(morningPool, false, true);
     }
 

@@ -1,27 +1,27 @@
-using Kurumi.Core;
+ï»¿using Kurumi.Core;
 using TMPro;
 using UnityEngine;
 
 namespace Kurumi.UI
 {
     /// <summary>
-    /// ALL IN Ä£Ê½µÄÍæ·¨²ã£º
-    /// 1) ÆÁÄ»¶¥²¿ 5 Ãëµ¹¼ÆÊ±£¬¹éÁã×Ô¶¯¿Û 1 ¸ñÊ±¼ä£»
-    /// 2) Ã¿ 0.5 Ãë¹ÉÆ±×Ô¼ºËæ»úÕÇµø ¡À5%£¬ÁíÓĞĞ¡¸ÅÂÊ´¥·¢ 20%~50% µÄ´óÌø¶¯£»
-    /// 3) ·­ÅÆ/´ò¹¤ºóµ¹¼ÆÊ±ÖØÖÃ£¬²¢Á¢¿Ì²¹£¨Ê£ÓàÃëÊı ¡Á2£©Ìø£»
-    /// 4) ½áËãÌáÊ¾ Toast ¼ä¸ôµ¯³öÁ½¾äÌ¨´Ê¡£
-    /// Ö»ÔÚ GameMode.IsAllIn Ê±¹¤×÷£¬ÆäËüÄ£Ê½Õû¸ö½Å±¾²»²åÊÖ¡£
+    /// ALL IN Ä£Ê½ï¿½ï¿½ï¿½æ·¨ï¿½ã£º
+    /// 1) ï¿½ï¿½Ä»ï¿½ï¿½ï¿½ï¿½ 5 ï¿½ëµ¹ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ 1 ï¿½ï¿½Ê±ï¿½ä£»
+    /// 2) Ã¿ 0.5 ï¿½ï¿½ï¿½Æ±ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½ï¿½Çµï¿½ ï¿½ï¿½5%ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ¡ï¿½ï¿½ï¿½Ê´ï¿½ï¿½ï¿½ 20%~50% ï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    /// 3) ï¿½ï¿½ï¿½ï¿½/ï¿½ò¹¤ºóµ¹¼ï¿½Ê±ï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì²ï¿½ï¿½ï¿½Ê£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½2ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    /// 4) ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ Toast ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½Ê¡ï¿½
+    /// Ö»ï¿½ï¿½ GameMode.IsAllIn Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½Å±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¡ï¿½
     /// </summary>
     public class AllInMode : MonoBehaviour
     {
-        [Header("µ¹¼ÆÊ±£¨Ãë£©")]
+        [Header("ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ë£©")]
         [SerializeField] private float countdownSeconds = 5f;
 
-        [Header("¹ÉÆ±×Ô¶¯Ìø¶¯")]
+        [Header("ï¿½ï¿½Æ±ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½")]
         [SerializeField] private float tickInterval = 0.5f;
         [SerializeField] private float normalRangePercent = 5f;
 
-        /// <summary>³£Ì¬ÕÇµø·ù¶È£¨ÕôÕôÈÕÉÏµÈĞ§¹ûÒª¶ÁËü£©¡£</summary>
+        /// <summary>ï¿½ï¿½Ì¬ï¿½Çµï¿½ï¿½ï¿½ï¿½È£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ïµï¿½Ğ§ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½</summary>
         public static float NormalRangePercent
         {
             get
@@ -31,22 +31,22 @@ namespace Kurumi.UI
             }
         }
 
-        [Tooltip("Ã¿´ÎÌø¶¯´¥·¢´ó·ù²¨¶¯µÄ¸ÅÂÊ£¬¿ÉÔÚ Inspector µ÷Õû")]
+        [Tooltip("Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¸ï¿½ï¿½Ê£ï¿½ï¿½ï¿½ï¿½ï¿½ Inspector ï¿½ï¿½ï¿½ï¿½")]
         [Range(0f, 1f)]
         [SerializeField] private float rareChance = 0.005f;
 
         [SerializeField] private float rareMinPercent = 20f;
         [SerializeField] private float rareMaxPercent = 50f;
 
-        [Header("Ì¨´Ê")]
+        [Header("Ì¨ï¿½ï¿½")]
         [SerializeField] private float toastInterval = 12f;
         [SerializeField] private string[] lines =
         {
-            "Ö»ÓĞÅ×È´ÀíĞÔ²ÅÊÇÕæÕıµÄ²©ŞÄ¡­¡­",
-            "ËùÓĞ£¬»òÒ»ÎŞËùÓĞ£¡",
+            "Ö»ï¿½ï¿½ï¿½ï¿½È´ï¿½ï¿½ï¿½Ô²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä²ï¿½ï¿½Ä¡ï¿½ï¿½ï¿½",
+            "ï¿½ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Ğ£ï¿½",
         };
 
-        [Header("½çÃæ")]
+        [Header("ï¿½ï¿½ï¿½ï¿½")]
         [SerializeField] private TMP_Text countdownLabel;
         [SerializeField] private GameObject countdownRoot;
         [SerializeField] private AInteractionGate interactionGate;
@@ -61,7 +61,7 @@ namespace Kurumi.UI
         private TimeController clock;
         private WorkController work;
         private bool hooked;
-        // ALL IN Ä£Ê½ĞèÒª±£´æµÄÔËĞĞ×´Ì¬¡£
+        // ALL IN Ä£Ê½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×´Ì¬ï¿½ï¿½
         [System.Serializable]
         public class State
         {
@@ -71,7 +71,7 @@ namespace Kurumi.UI
             public int lineIndex;
         }
 
-        // »ñÈ¡µ±Ç° ALL IN Ä£Ê½µÄÔËĞĞ×´Ì¬¡£
+        // ï¿½ï¿½È¡ï¿½ï¿½Ç° ALL IN Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×´Ì¬ï¿½ï¿½
         public State CaptureState()
         {
             return new State
@@ -83,7 +83,7 @@ namespace Kurumi.UI
             };
         }
 
-        // ¼ì²é¼ÆÊ±Êı¾İÊÇ·ñÎªÓĞĞ§µÄ·Ç¸ºÊı¡£
+        // ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½Îªï¿½ï¿½Ğ§ï¿½Ä·Ç¸ï¿½ï¿½ï¿½ï¿½ï¿½
         private static bool ValidTimer(float value)
         {
             return !float.IsNaN(value) &&
@@ -91,7 +91,7 @@ namespace Kurumi.UI
                 value >= 0f;
         }
 
-        // ¼ì²é ALL IN ´æµµÊı¾İÊÇ·ñºÏ·¨¡£
+        // ï¿½ï¿½ï¿½ ALL IN ï¿½æµµï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½Ï·ï¿½ï¿½ï¿½
         public bool ValidateState(State state)
         {
             return state != null &&
@@ -102,31 +102,31 @@ namespace Kurumi.UI
         }
 
 
-        // Ö±½Ó»Ö¸´ ALL IN ÔËĞĞ×´Ì¬£¬²»ÖØĞÂÖ´ĞĞÓÎÏ·ĞĞÎª¡£
+        // Ö±ï¿½Ó»Ö¸ï¿½ ALL IN ï¿½ï¿½ï¿½ï¿½×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½Ï·ï¿½ï¿½Îªï¿½ï¿½
         public void RestoreState(State state)
         {
             if (!ValidateState(state))
                 throw new System.ArgumentException(
-                    "ALL IN ¿ìÕÕÎŞĞ§¡£");
+                    "ALL IN ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ§ï¿½ï¿½");
 
             countdown = state.countdown;
             tickTimer = state.tickTimer;
             toastTimer = state.toastTimer;
             lineIndex = state.lineIndex;
 
-            // Õı³£´æµµ²»°üº¬ÒÑ¾­±¬²ÖµÄÓÎÏ·¡£
+            // ï¿½ï¿½ï¿½ï¿½ï¿½æµµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¾ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½Ï·ï¿½ï¿½
             bustedShown = false;
 
-            // Í¬²½µ±Ç°´ò¹¤´ÎÊı£¬±ÜÃâ¶Áµµºó´íÎó´¥·¢ĞĞÇé²¹Ìø¡£
+            // Í¬ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ò¹¤´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ó´¥·ï¿½ï¿½ï¿½ï¿½é²¹ï¿½ï¿½ï¿½ï¿½
             lastWorkCount = work != null
                 ? work.WorkCount
                 : -1;
 
-            // Ë¢ĞÂµ¹¼ÆÊ±ÎÄ×Ö¡£
+            // Ë¢ï¿½Âµï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ö¡ï¿½
             if (countdownLabel != null)
             {
                 countdownLabel.text =
-                    "ALL IN µ¹¼ÆÊ± " +
+                    "ALL IN ï¿½ï¿½ï¿½ï¿½Ê± " +
                     countdown.ToString("0.0") + "s";
             }
 
@@ -150,13 +150,13 @@ namespace Kurumi.UI
 
         private void OnEnable()
 {
-    // ÎŞÂÛµ±Ç°ÊÇÊ²Ã´Ä£Ê½£¬¶¼ÏÈ°ÑÒıÓÃ½ÓºÃ£ºÄ£Ê½¿ÉÄÜÔÚ³¡¾°¼ÓÔØºó²ÅÇĞ»»£¬
-    // Ö»°´µ±Ê±×´Ì¬ Hook »áÈÃ interactionGate Ò»Ö±ÊÇ null£¬CanRunGameplay ºãÎª false¡£
+    // ï¿½ï¿½ï¿½Ûµï¿½Ç°ï¿½ï¿½Ê²Ã´Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½È°ï¿½ï¿½ï¿½ï¿½Ã½ÓºÃ£ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½Ú³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Øºï¿½ï¿½ï¿½Ğ»ï¿½ï¿½ï¿½
+    // Ö»ï¿½ï¿½ï¿½ï¿½Ê±×´Ì¬ Hook ï¿½ï¿½ï¿½ï¿½ interactionGate Ò»Ö±ï¿½ï¿½ nullï¿½ï¿½CanRunGameplay ï¿½ï¿½Îª falseï¿½ï¿½
     Hook();
 
     if (!GameMode.IsAllIn)
     {
-        // ²»ÒªÔÚÕâÀï enabled = false£ºÒ»´ÎĞÔ¹Øµôºó¾ÍÔÙÒ²Ã»»ú»á´ò¿ª¡£
+        // ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ enabled = falseï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ô¹Øµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò²Ã»ï¿½ï¿½ï¿½ï¿½ò¿ª¡ï¿½
         if (countdownRoot != null)
             countdownRoot.SetActive(false);
 
@@ -210,6 +210,9 @@ namespace Kurumi.UI
             hooked = true;
         }
 
+        // ç ¸ç“¦é²å¤šï¼šå‰©ä½™æš‚åœç§’æ•°
+        [System.NonSerialized] public float freezeLeft;
+
         private void Update()
         {
             if (GameMode.IsAllIn && !hooked)
@@ -222,28 +225,44 @@ namespace Kurumi.UI
             float freeze = Kurumi.Core.AllInClock.TakePending();
 
             if (freeze > 0f)
-                countdown += freeze;
+                freezeLeft += freeze;
 
             TickPrice();
 
             if (!CanRunGameplay) return;
 
-            TickCountdown();
+            if (freezeLeft > 0f)
+            {
+                freezeLeft -= Time.unscaledDeltaTime;
+                if (countdownLabel != null) countdownLabel.text = "ALL IN æš‚åœ " + Mathf.Max(0f, freezeLeft).ToString("0.0") + "s";
+                return;
+            }
+
+            // ä»»ä½•é¢æ¿æ‰“å¼€æ—¶å€’è®¡æ—¶æš‚åœ
+            if (!HasOpenWindow())
+                TickCountdown();
 
             if (!CanRunGameplay) return;
 
             TickToast();
         }
 
-        // ¼ì²éµ±Ç°ÊÇ·ñ´æÔÚ´ò¿ªµÄ´°¿Ú¡£
+        // ï¿½ï¿½éµ±Ç°ï¿½Ç·ï¿½ï¿½ï¿½Ú´ò¿ªµÄ´ï¿½ï¿½Ú¡ï¿½
         private bool HasOpenWindow()
         {
             if (interactionGate == null) return true;
 
-            // ¼ì²é´°¿Ú¹ÜÀíÆ÷ÒÑµÇ¼ÇµÄ´°¿Ú¡£
+            // ï¿½ï¿½é´°ï¿½Ú¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÑµÇ¼ÇµÄ´ï¿½ï¿½Ú¡ï¿½
             if (interactionGate.AnyWindowOpen) return true;
 
-            // ¼ì²é¶îÍâµÇ¼ÇµÄ´°¿Ú¡£
+            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç¼ÇµÄ´ï¿½ï¿½Ú¡ï¿½
+            // å¸¸è§é¢æ¿å…œåº•ï¼šåªè¦æ˜¾ç¤ºå±‚å¤„äºæ¿€æ´»çŠ¶æ€å°±ç®—æ‰“å¼€
+            if (AnyRootOpen("ShopPanel") || AnyRootOpen("BackpackPanel(èƒŒåŒ…ç•Œé¢)") ||
+                AnyRootOpen("LoanPanelRoot") || AnyRootOpen("LeveragePanelRoot") ||
+                AnyRootOpen("StatusPanelRoot") || AnyRootOpen("LeverageHelpRoot") ||
+                AnyRootOpen("TutorialPanelRoot"))
+                return true;
+
             if (extraPanels != null)
             {
                 foreach (var panel in extraPanels)
@@ -256,6 +275,16 @@ namespace Kurumi.UI
             return false;
         }
 
+
+        private bool AnyRootOpen(string rootName)
+        {
+            var go = GameObject.Find(rootName);
+            if (go == null) return false;
+            var vis = go.transform.Find("æ˜¾ç¤ºå±‚");
+            if (vis != null) return vis.gameObject.activeInHierarchy;
+            return go.activeInHierarchy;
+        }
+
         private void LateUpdate()
         {
             RefreshCountdownVisibility();
@@ -265,15 +294,15 @@ namespace Kurumi.UI
         {
             if (countdownRoot == null) return;
 
-            // Ö»ÓĞÓÎÏ·Õı³£ÔËĞĞÇÒÃ»ÓĞ´ò¿ª´°¿ÚÊ±£¬
-            // ²ÅÏÔÊ¾ÍêÕûµ¹¼ÆÊ±Ìõ¡£
+            // Ö»ï¿½ï¿½ï¿½ï¿½Ï·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½Ğ´ò¿ª´ï¿½ï¿½ï¿½Ê±ï¿½ï¿½
+            // ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½
             bool visible = CanRunGameplay && !HasOpenWindow();
 
             if (countdownRoot.activeSelf != visible)
                 countdownRoot.SetActive(visible);
         }
 
-        // ---------- ¼Û¸ñ×Ô¶¯Ìø¶¯ ----------
+        // ---------- ï¿½Û¸ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ ----------
 
         private void TickPrice()
         {
@@ -308,11 +337,11 @@ namespace Kurumi.UI
                 percent = Random.Range(-normalRangePercent, normalRangePercent);
             }
 
-            // ×ß¼Û¸ñ±ä¶¯½Ó¿Ú£¬Í¶×ÊÀàµÀ¾ßµÄĞŞÕıÒÀ¾ÉÉúĞ§
+            // ï¿½ß¼Û¸ï¿½ä¶¯ï¿½Ó¿Ú£ï¿½Í¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ßµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ§
             economy.ApplyPriceChangePercent(percent);
             if (!CanRunGameplay) return;
 
-            // ¼Û¸ñ¶¯ÁËÖ®ºóÁ¢¿Ì¶¢ÊĞ£¬µøÆÆÆ½²ÖÏß¾Í±¬²Ö
+            // ï¿½Û¸ï¿½ï¿½ï¿½Ö®ï¿½ï¿½ï¿½ï¿½ï¿½Ì¶ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½Æ½ï¿½ï¿½ï¿½ß¾Í±ï¿½ï¿½ï¿½
             var margin = Kurumi.Economy.MarginAccount.Instance;
             if (margin != null && margin.LeverOpen && margin.CheckLiquidation())
                 ShowBusted(margin);
@@ -333,23 +362,23 @@ namespace Kurumi.UI
             {
                 result.ShowEnding(
                     GameResultPanel.EndingKind.Bankruptcy,
-                    "±¬²ÖÁË¡­¡­",
-                    "Î¬³Öµ£±£±ÈÀıµøÆÆÆ½²ÖÏß£¬" + margin.Multiplier +
-                    " ±¶¸Ü¸ËµÄ³Ö²Ö±»Ç¿ÖÆÂô³ö¡£\n" +
-                    "Ê£ÏÂµÄÇ®ÏÈ»¹½è¿î£¬ÕâÒ»ÂÖµ½´ËÎªÖ¹¡£",
+                    "ï¿½ï¿½ï¿½ï¿½ï¿½Ë¡ï¿½ï¿½ï¿½",
+                    "Î¬ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ½ï¿½ï¿½ï¿½ß£ï¿½" + margin.Multiplier +
+                    " ï¿½ï¿½ï¿½Ü¸ËµÄ³Ö²Ö±ï¿½Ç¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½\n" +
+                    "Ê£ï¿½Âµï¿½Ç®ï¿½È»ï¿½ï¿½ï¿½î£¬ï¿½ï¿½Ò»ï¿½Öµï¿½ï¿½ï¿½ÎªÖ¹ï¿½ï¿½",
                     new Color(0.86f, 0.36f, 0.34f, 1f));
             }
             else
             {
                 GameSession.SetOver("Bankruptcy");
                 interactionGate?.SetGameOver(true);
-                Debug.LogError("[A] È±ÉÙ½á¾ÖÃæ°å");
+                Debug.LogError("[A] È±ï¿½Ù½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
         }
 
-        // ---------- µ¹¼ÆÊ± ----------
+        // ---------- ï¿½ï¿½ï¿½ï¿½Ê± ----------
 
-        /// <summary>ÔÒÍßÂ³¶à£ºµ¹¼ÆÊ±ÔİÍ££¬Ö±µ½Íæ¼ÒÏÂÒ»´Îµã»÷¡£</summary>
+        /// <summary>ï¿½ï¿½ï¿½ï¿½Â³ï¿½à£ºï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Í£ï¿½ï¿½Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½Îµï¿½ï¿½ï¿½ï¿½</summary>
         public static bool PausedUntilAction { get; private set; }
         private static float pausedAt;
 
@@ -371,7 +400,7 @@ namespace Kurumi.UI
                 }
 
                 if (countdownLabel != null)
-                    countdownLabel.text = "ALL IN ÒÑÔİÍ£";
+                    countdownLabel.text = "ALL IN ï¿½ï¿½ï¿½ï¿½Í£";
 
                 if (PausedUntilAction) return;
             }
@@ -380,7 +409,7 @@ namespace Kurumi.UI
 
             if (countdownLabel != null && !Kurumi.Core.AllModeEffects.JiaHaoActive)
             {
-                countdownLabel.text = "ALL IN µ¹¼ÆÊ± " +
+                countdownLabel.text = "ALL IN ï¿½ï¿½ï¿½ï¿½Ê± " +
                     Mathf.Max(0f, countdown).ToString("0.0") +
                     "s";
             }
@@ -415,7 +444,7 @@ namespace Kurumi.UI
             tickTimer = 0f;
         }
 
-        // ---------- ·­ÅÆ / ´ò¹¤£ºÖØÖÃ²¢²¹Ìø ----------
+        // ---------- ï¿½ï¿½ï¿½ï¿½ / ï¿½ò¹¤£ï¿½ï¿½ï¿½ï¿½Ã²ï¿½ï¿½ï¿½ï¿½ï¿½ ----------
 
         private void HandleCardRevealed(float percent)
         {
@@ -424,7 +453,7 @@ namespace Kurumi.UI
             Burst();
         }
 
-        /// <summary>Ã¿ÈÕ½áËãÊ±Ò²±ÄÒ»¾äÌ¨´Ê£¨ºÍ¶¨Ê±µ¯³ö½»ÌæÍÆ½ø£©¡£</summary>
+        /// <summary>Ã¿ï¿½Õ½ï¿½ï¿½ï¿½Ê±Ò²ï¿½ï¿½Ò»ï¿½ï¿½Ì¨ï¿½Ê£ï¿½ï¿½Í¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ½ï¿½ï¿½ï¿½ï¿½ï¿½</summary>
         private void HandleDayEnd()
         {
             if (!CanRunGameplay) return;
@@ -449,7 +478,7 @@ namespace Kurumi.UI
             Burst();
         }
 
-        /// <summary>°´µ±Ç°Ê£Óàµ¹¼ÆÊ±·Å´ó£ºÊ£ 3.2 Ãë¾Í²¹ 6 Ìø¡£</summary>
+        /// <summary>ï¿½ï¿½ï¿½ï¿½Ç°Ê£ï¿½àµ¹ï¿½ï¿½Ê±ï¿½Å´ï¿½Ê£ 3.2 ï¿½ï¿½Í²ï¿½ 6 ï¿½ï¿½ï¿½ï¿½</summary>
         private void Burst()
         {
             if (!CanRunGameplay) return;
@@ -467,7 +496,7 @@ namespace Kurumi.UI
             ResetCountdown();
         }
 
-        // ---------- Ì¨´Ê ----------
+        // ---------- Ì¨ï¿½ï¿½ ----------
 
         private void ShowNextLine()
         {
