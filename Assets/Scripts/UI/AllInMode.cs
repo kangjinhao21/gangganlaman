@@ -140,19 +140,25 @@ namespace Kurumi.UI
 
         private void OnEnable()
 {
+    // 无论当前是什么模式，都先把引用接好：模式可能在场景加载后才切换，
+    // 只按当时状态 Hook 会让 interactionGate 一直是 null，CanRunGameplay 恒为 false。
+    Hook();
+
     if (!GameMode.IsAllIn)
     {
+        // 不要在这里 enabled = false：一次性关掉后就再也没机会打开。
         if (countdownRoot != null)
             countdownRoot.SetActive(false);
 
-        enabled = false;
+        if (countdownLabel != null)
+            countdownLabel.gameObject.SetActive(false);
+
         return;
     }
 
     if (countdownLabel != null)
         countdownLabel.gameObject.SetActive(true);
 
-    Hook();
     ResetCountdown();
     RefreshCountdownVisibility();
 }
@@ -172,6 +178,9 @@ namespace Kurumi.UI
 
         private void Hook()
         {
+            if (hooked) return;
+
+            interactionGate = FindAnyObjectByType<AInteractionGate>(FindObjectsInactive.Include);
             board = FindAnyObjectByType<CardBoardController>();
             clock = FindAnyObjectByType<TimeController>();
             work = FindAnyObjectByType<WorkController>();
@@ -193,6 +202,9 @@ namespace Kurumi.UI
 
         private void Update()
         {
+            if (GameMode.IsAllIn && !hooked)
+                Hook();
+
             if (!CanRunGameplay ||
                 (board != null && board.IsDayEnded))
                 return;

@@ -19,10 +19,28 @@ namespace Kurumi.UI
             get
             {
                 if (cachedFont != null) return cachedFont;
+
+                // 优先拿中文字体：场景里混着 LiberationSans（拉丁字体），
+                // 随便取第一个会取到它，中文就变成方框。
                 foreach (var text in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
                 {
-                    if (text.font != null) { cachedFont = text.font; return cachedFont; }
+                    var f = text.font;
+                    if (f != null && f.name.StartsWith("Noto"))
+                    {
+                        cachedFont = f;
+                        return cachedFont;
+                    }
                 }
+
+                foreach (var text in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
+                {
+                    if (text.font != null)
+                    {
+                        cachedFont = text.font;
+                        return cachedFont;
+                    }
+                }
+
                 cachedFont = TMP_Settings.defaultFontAsset;
                 return cachedFont;
             }
