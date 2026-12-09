@@ -126,6 +126,21 @@ public partial class MarketEventController : MonoBehaviour
         if (drawn)
         {
             inserted++;
+
+            if (allIn)
+            {
+                string desc = DescribeActiveEvents(true);
+                string last = "";
+                if (!string.IsNullOrEmpty(desc))
+                {
+                    string[] lines = desc.Split('\n');
+                    for (int i = lines.Length - 1; i >= 0; i--)
+                    {
+                        if (lines[i].Trim().Length > 0) { last = lines[i].Trim(); break; }
+                    }
+                }
+                global::SettlementToast.Notify("ALL IN 新事件 " + last + " ｜详情已刷新在「消息面板」与右侧事件栏", true);
+            }
             Debug.Log($"[事件插入] 第{day}天 今日插入={inserted}/{maxInserts}");
         }
     }
