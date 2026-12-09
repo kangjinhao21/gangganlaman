@@ -29,6 +29,7 @@ public class GameRoot : MonoBehaviour
         if (!Kurumi.Save.SaveSystem.PendingRestore)
         {
             Kurumi.Core.AllModeEffects.ResetForNewGame();
+            Kurumi.Economy.CreditEconomy.ResetForNewGame();
             Kurumi.Core.AllInClock.ResetForNewGame();
         }
 

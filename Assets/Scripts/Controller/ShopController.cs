@@ -177,6 +177,11 @@ public class ShopController : MonoBehaviour
     {
         if (data == null) return 0m;
         decimal price = (decimal)data.price;
+
+        // ALL 长周期模式：商品定价压到原价 1%，最低 1 信用点
+        if (Kurumi.Economy.CreditEconomy.Enabled)
+            price = Mathf.Max(1, Mathf.RoundToInt((float)price * 0.01f));
+
         if (Kurumi.Core.AllModeEffects.ShopFreeToday) return 0m;
         if (Kurumi.Core.AllModeEffects.ShopHalfToday) return decimal.Round(price * 0.5m, 2);
         return price;
@@ -211,7 +216,23 @@ public class ShopController : MonoBehaviour
         }
 
         decimal price = ShopPrice(item.itemData);
-        if (price < 0m || stock.Money < price)
+        bool useCredits = Kurumi.Economy.CreditEconomy.Enabled;
+
+        if (price < 0m)
+        {
+            Debug.LogWarning($"[Shop] 价格异常：{price}");
+            return false;
+        }
+
+        if (useCredits)
+        {
+            if (Kurumi.Economy.CreditEconomy.Credits < price)
+            {
+                Debug.LogWarning($"[Shop] 信用点不足：持有={Kurumi.Economy.CreditEconomy.Credits}，价格={price}");
+                return false;
+            }
+        }
+        else if (stock.Money < price)
         {
             Debug.LogWarning($"[Shop] 余额不足：现金={stock.Money}，价格={price}");
             return false;
@@ -224,8 +245,16 @@ public class ShopController : MonoBehaviour
             return false;
         }
 
-        stock.Money -= price;
-        Debug.Log($"[Shop] 购买成功：{item.itemData.itemName}，花费 {price}，余额 {stock.Money}");
+        if (useCredits)
+        {
+            Kurumi.Economy.CreditEconomy.TrySpend(Mathf.RoundToInt((float)price));
+            Debug.Log($"[Shop] 购买成功（信用点）：{item.itemData.itemName}，花费 {price}，余额 {Kurumi.Economy.CreditEconomy.Credits}");
+        }
+        else
+        {
+            stock.Money -= price;
+            Debug.Log($"[Shop] 购买成功：{item.itemData.itemName}，花费 {price}，余额 {stock.Money}");
+        }
         return true;
     }
 }
