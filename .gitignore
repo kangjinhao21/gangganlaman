@@ -114,3 +114,8 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]ceneDependencyCache*
 Assets/_Recovery/
 Assets/Resources/PerformanceTestRun*
+
+# 包体不进仓库（A 侧同步会卡索引锁），只在最终交付时单独发
+/拟股喵喵_win64.zip
+/*_win64.zip
+/*_Build.zip
