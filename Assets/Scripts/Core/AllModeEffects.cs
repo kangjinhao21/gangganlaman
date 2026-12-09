@@ -134,6 +134,7 @@ namespace Kurumi.Core
             forcedLeft = 0;
             forcedDelta = 0f;
             luckyWall = false;
+            wallUnits = 0;
             curseToday = false;
             rampLeft = 0;
             rampN = 1;
@@ -183,8 +184,24 @@ namespace Kurumi.Core
                 volatilityMultiplier = 1f;
         }
 
+        // 幸运壁垒：每经过一个时间单位（翻一次牌）自毁概率 +1%（基础 1%）
+        static int wallUnits;
+        public static int LuckyWallUnits => wallUnits;
+
         public static void OnFlip(float percent)
         {
+            if (luckyWall)
+            {
+                float chance = 0.01f * wallUnits;
+                wallUnits++;
+                if (UnityEngine.Random.value < chance)
+                {
+                    luckyWall = false;
+                    wallUnits = 0;
+                    SettlementToast.Notify("幸运壁垒碎了：碎玻璃声，这次没挡住。", false);
+                }
+            }
+
             lastFlipPercent = percent;
             hasLastFlip = true;
             if (percent < 0f && grudgeFactor > 0f)
