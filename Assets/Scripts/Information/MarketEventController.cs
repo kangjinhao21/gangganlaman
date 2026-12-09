@@ -114,9 +114,16 @@ public partial class MarketEventController : MonoBehaviour
     // 成功翻牌后，按每日上限和插入概率判定。
     public void AfterSuccessfulFlip()
     {
-        if (inserted >= maxInserts || !Chance(insertChance)) return;
+        // ALL IN 模式里事件插得更勤，而且优先抽 ALL 专属事件
+        bool allIn = Kurumi.Core.GameMode.IsAllIn;
+        int cap = allIn ? Mathf.Max(maxInserts, 2) : maxInserts;
+        if (inserted >= cap) return;
+        if (!Chance(allIn ? Mathf.Max(insertChance, 45f) : insertChance)) return;
 
-        if (Draw(insertPool))
+        bool drawn = allIn && Draw(insertPool, true);
+        if (!drawn) drawn = Draw(insertPool);
+
+        if (drawn)
         {
             inserted++;
             Debug.Log($"[事件插入] 第{day}天 今日插入={inserted}/{maxInserts}");
@@ -127,7 +134,7 @@ public partial class MarketEventController : MonoBehaviour
         return pct >= 100 || (pct > 0 && Random.value * 100 < pct);
     }
     // 从有根节点、本局未触发且当前未运行的候选事件中抽取一个。
-    private bool Draw(MarketEventDefinition[] pool)
+    private bool Draw(MarketEventDefinition[] pool, bool allOnly = false)
     {
         if (pool == null || live.Count >= maxActive ||
             created >= maxNewPerDay) return false;
@@ -140,6 +147,9 @@ public partial class MarketEventController : MonoBehaviour
 
             // ALL IN 专属事件只在 ALL IN 模式里抽
             if (data.allModeOnly && !Kurumi.Core.GameMode.IsAllIn) continue;
+
+            // 只抽 ALL IN 专属池时，跳过普通事件
+            if (allOnly && !data.allModeOnly) continue;
 
             // 排除当前正在运行的事件
             if (live.Exists(x => x.data.eventId == data.eventId))

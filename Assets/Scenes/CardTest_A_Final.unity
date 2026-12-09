@@ -10538,7 +10538,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 29.3
+  m_fontSize: 29.55
   m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -13753,7 +13753,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &772033572
 RectTransform:
   m_ObjectHideFlags: 0
@@ -22400,14 +22400,14 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u7B2C 1 \u5929\u7ED3\u7B97\u3000\u6536\u76D8 \xA5100.00\u3000\u6E05\u4ED3 0 \u80A1\u3000\u751F\u6D3B\u8D39 -\xA540\u3000\u7ED3\u4F59 \xA5960.00"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 1ebcd280a5920e141bd028ce4ec76bff, type: 2}
   m_sharedMaterial: {fileID: -7083922635606383072, guid: eff965c8f5e45264a93f7f4785f06d25, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4291618803
+    rgba: 4292345852
   m_fontColor: {r: 0.988, g: 1, b: 0.843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -22467,7 +22467,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
+  m_hasFontAssetChanged: 1
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &1341644719
@@ -37379,7 +37379,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2665782120600793128, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -14.314331
+      value: -14.314148
       objectReference: {fileID: 0}
     - target: {fileID: 2711230859727786714, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_IsActive
@@ -43666,6 +43666,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2f8a98739a116904687f3a59044ea6dc, type: 2}
   - {fileID: 11400000, guid: 2a19ee70e01ac2a4f901ee1a54c4b932, type: 2}
   - {fileID: 11400000, guid: 159d29c5b4c030a44bdfdc282834d465, type: 2}
+  - {fileID: 11400000, guid: 0dbe2f03227e4d80ae18b2883d83233b, type: 2}
+  - {fileID: 11400000, guid: 1197d43c7a4140be90d6e23838d961b2, type: 2}
+  - {fileID: 11400000, guid: 73b3ff2aacac4923a0307709271e819b, type: 2}
   morningCount: 1
   maxInserts: 1
   maxActive: 2
