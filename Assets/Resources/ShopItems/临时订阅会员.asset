@@ -14,12 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: "\u4E34\u65F6\u8BA2\u9605\u4F1A\u5458"
   ItemType: 1
-  icon: {fileID: 21300000, guid: f5302446d6d7706459adc610482aeee5, type: 3}
+  icon: {fileID: 21300000, guid: 8a202584fd3eee94989d01d2c4960679, type: 3}
   timely: 1
   canUse: 1
   size: 1
   price: 20
   unlockDay: 1
   shopWeight: 100
+  allModeOnly: 0
+  dailyUseLimit: 0
+  runUseLimit: 0
   effect: 5
   text: "\u5F00\u901A\u671F\u95F4\u6BCF\u6B21\u9605\u8BFB\u4FE1\u606F\u5C11\u82B1 1 \u683C\uFF0C\u6700\u591A\u751F\u6548 2 \u6B21\u3002"

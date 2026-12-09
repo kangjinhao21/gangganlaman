@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: "\u5B64\u6CE8\u4E00\u63B7"
   ItemType: 3
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d81a8d73d0b05f042b335e0d0a6e8220, type: 3}
   timely: 0
   canUse: 1
   size: 1
