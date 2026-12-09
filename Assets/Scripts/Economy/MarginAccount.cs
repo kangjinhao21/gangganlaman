@@ -397,11 +397,34 @@ namespace Kurumi.Economy
             return payout;
         }
 
+        /// <summary>「遍历死地而后生」：把贷款债务整体抹掉，玩家带着现有现金继续。</summary>
+        public void ClearDebtForSurvival()
+        {
+            normalDebt = 0m;
+            usuryDebt = 0m;
+            borrowed = 0m;
+            leverOpen = false;
+            leverShares = 0;
+            marginCash = 0m;
+            openMargin = 0m;
+            Notify();
+        }
+
         /// <summary>每次价格跳动后调用：跌破平仓线就爆仓。</summary>
         public bool CheckLiquidation()
         {
             if (!leverOpen) return false;
             if (Ratio >= (decimal)liquidationRatio) return false;
+
+            // 屹立不倒：爆仓前把资产拉回警戒线（50%），本次不强平。
+            if (Kurumi.Core.AllModeEffects.TryConsumeLiquidationFloor())
+            {
+                decimal need = openMargin * 0.5m - Equity;
+                if (need > 0m) borrowed = System.Math.Max(0m, borrowed - need);
+                Notify();
+                global::SettlementToast.Notify("屹立不倒：把资产拉回了警戒线。", true);
+                return false;
+            }
 
             ForceLiquidate();
             return true;

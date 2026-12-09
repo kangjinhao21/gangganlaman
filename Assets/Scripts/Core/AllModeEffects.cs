@@ -213,6 +213,22 @@ namespace Kurumi.Core
                 : "孤注一掷：输了，只剩四分之一。", win);
         }
 
+        /// <summary>「屹立不倒」：爆仓前消费一次，返回是否还有护身符。</summary>
+        public static bool TryConsumeLiquidationFloor()
+        {
+            if (!Enabled || !liquidationFloor || rescueUsed) return false;
+            rescueUsed = true;
+            return true;
+        }
+
+        /// <summary>「遍历死地而后生」：真破产前消费一次。</summary>
+        public static bool TryConsumeBankruptcyClear()
+        {
+            if (!Enabled || !bankruptcyClear || rescueUsed) return false;
+            rescueUsed = true;
+            return true;
+        }
+
         /// <summary>亏损后可能触发平仓/破产时调用，返回被抬到的现金值。</summary>
         public static void RescueLiquidation(ref decimal money)
         {

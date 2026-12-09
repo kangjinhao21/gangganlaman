@@ -107,7 +107,20 @@ namespace Kurumi.Integration
                 if (margin != null && Kurumi.Core.GameMode.IsAllIn)
                 {
                     margin.AccrueDailyInterest();
-                    if (margin.IsDebtCrushing()) debtCrushed = true;
+
+                    if (margin.IsDebtCrushing())
+                    {
+                        // 遍历死地而后生：破产前把债务一笔勾销，本局继续。
+                        if (Kurumi.Core.AllModeEffects.TryConsumeBankruptcyClear())
+                        {
+                            margin.ClearDebtForSurvival();
+                            global::SettlementToast.Notify("遍历死地而后生：债务一笔勾销。", true);
+                        }
+                        else
+                        {
+                            debtCrushed = true;
+                        }
+                    }
                 }
 
                 LastSettlement = new IntegrationSettlementSnapshot(
