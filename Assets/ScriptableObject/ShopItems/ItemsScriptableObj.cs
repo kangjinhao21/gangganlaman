@@ -33,7 +33,19 @@ public enum ItemEffect
     AllGrudge,           // 强者思维：长期，上次跌多少，下次涨幅加成 5%
     AllDeadWood,         // 棍木：没有效果
     AllWeakMind,         // 弱者思维：今天不能翻牌买卖，但打工 0.5% 资产，最少 100
-    AllRevive            // 遍历死地而后生：破产保本金清债，至少 5000
+    AllRevive,           // 遍历死地而后生：破产保本金清债，至少 5000
+
+    // ===== 后续补充的 ALL IN 道具 =====
+    AllTT4,              // 每天时间上限 +2
+    AllTT2,              // 立刻回满今天时间
+    AllLuckyWall,        // 持有期间跌幅翻成涨幅
+    AllBindKing,         // 满时间使用：结束今天，明天首翻 +100%
+    AllPerseverance,     // 打工收益永久 +5%
+    AllHajia,            // 下一次翻牌必涨
+    AllClearEvents,      // 清空当天事件
+    AllGenerateItems,    // 随机获得两件道具
+    AllRandomEvent,      // 随机触发一个事件
+    AllPauseAtAction     // 倒计时暂停到下次点击
 }
 
 

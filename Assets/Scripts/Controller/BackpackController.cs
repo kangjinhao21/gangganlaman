@@ -522,6 +522,16 @@ public class BackpackController : MonoBehaviour
             case ItemEffect.AllDeadWood:
             case ItemEffect.AllWeakMind:
             case ItemEffect.AllRevive:
+            case ItemEffect.AllTT4:
+            case ItemEffect.AllTT2:
+            case ItemEffect.AllLuckyWall:
+            case ItemEffect.AllBindKing:
+            case ItemEffect.AllPerseverance:
+            case ItemEffect.AllHajia:
+            case ItemEffect.AllClearEvents:
+            case ItemEffect.AllGenerateItems:
+            case ItemEffect.AllRandomEvent:
+            case ItemEffect.AllPauseAtAction:
                 return true;
             default:
                 return false;
@@ -566,6 +576,36 @@ public class BackpackController : MonoBehaviour
                 break;
             case ItemEffect.AllRevive:
                 Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.BankruptcyClear, 0f, data.itemName);
+                break;
+            case ItemEffect.AllTT4:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.DailyMaxPlus, 2f, data.itemName);
+                break;
+            case ItemEffect.AllTT2:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.RefillToday, 0f, data.itemName);
+                break;
+            case ItemEffect.AllLuckyWall:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.LuckyWall, 0f, data.itemName);
+                break;
+            case ItemEffect.AllBindKing:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.NextDayForcedFlip, 100f, data.itemName);
+                break;
+            case ItemEffect.AllPerseverance:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.WorkPermanentBonus, 5f, data.itemName);
+                break;
+            case ItemEffect.AllHajia:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.NextFlipPositive, 0f, data.itemName);
+                break;
+            case ItemEffect.AllClearEvents:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.ClearEvents, 0f, data.itemName);
+                break;
+            case ItemEffect.AllGenerateItems:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.GenerateItems, 0f, data.itemName);
+                break;
+            case ItemEffect.AllRandomEvent:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.RandomEvent, 0f, data.itemName);
+                break;
+            case ItemEffect.AllPauseAtAction:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.PauseAtAction, 0f, data.itemName);
                 break;
         }
     }

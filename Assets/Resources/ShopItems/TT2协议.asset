@@ -22,5 +22,5 @@ MonoBehaviour:
   unlockDay: 1
   shopWeight: 55
   allModeOnly: 1
-  effect: 25
+  effect: 20
   text: "\u7ACB\u523B\u56DE\u6EE1\u4ECA\u5929\u7684\u5269\u4F59\u65F6\u95F4\uFF0C\u4EC5\u9650\u4E00\u6B21\u3002"
