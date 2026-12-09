@@ -374,7 +374,7 @@ namespace Kurumi.UI
                 if (PausedUntilAction) return;
             }
 
-            countdown -= Time.deltaTime;
+            countdown -= Time.deltaTime * Kurumi.Core.AllModeEffects.CountdownSpeed;
 
             if (countdownLabel != null)
             {

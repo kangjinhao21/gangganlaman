@@ -40,7 +40,8 @@ namespace Kurumi.Core
         RandomEvent,         // 立刻插入一个随机事件
         PauseAtAction,       // 倒计时暂停到玩家下一次点击
         Soaring,             // 蒸蒸日上：N 秒内每次跳动都必涨
-        Tendinitis           // 腱鞘炎：除暂停菜单外，所有按钮要连点 3 下
+        Tendinitis,          // 腱鞘炎：除暂停菜单外，所有按钮要连点 3 下
+        MadeInHeaven         // 天堂制造：ALL 倒计时递减速度 xN
     }
 
     /// <summary>
@@ -79,6 +80,10 @@ namespace Kurumi.Core
         static bool nextFlipPositive;
         static float nextFlipForcedPercent;
         static float permanentWorkBonus;
+
+        // 天堂制造：倒计时递减倍率（1 = 正常）
+        static float countdownSpeed = 1f;
+        public static float CountdownSpeed => countdownSpeed;
 
         // 蒸蒸日上：窗口期内每个跳动都强制上涨
         static float soaringUntil = -1f;
@@ -130,6 +135,7 @@ namespace Kurumi.Core
             forcedDelta = 0f;
             forcedLeft = 0;
             timeDriftMultiplier = 1f;
+            countdownSpeed = 1f;
             workAssetPercent = 0f;
             workAssetMinimum = 0f;
 
@@ -261,6 +267,10 @@ namespace Kurumi.Core
         {
             switch (effect)
             {
+                case AllEffect.MadeInHeaven:
+                    countdownSpeed = param <= 0f ? 2f : Mathf.Max(1f, param);
+                    UnityEngine.Debug.Log($"[ALLIN] 天堂制造：倒计时速度 x{countdownSpeed:0.##}");
+                    break;
                 case AllEffect.Tendinitis:
                     EnableTendinitis(param <= 0f ? 3 : Mathf.RoundToInt(param));
                     break;
