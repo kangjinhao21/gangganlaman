@@ -38,7 +38,8 @@ namespace Kurumi.Core
         ClearEvents,         // 立刻清空当天所有事件
         GenerateItems,       // 随机获得 2 件商店道具
         RandomEvent,         // 立刻插入一个随机事件
-        PauseAtAction        // 倒计时暂停到玩家下一次点击
+        PauseAtAction,       // 倒计时暂停到玩家下一次点击
+        Soaring              // 蒸蒸日上：N 秒内每次跳动都必涨
     }
 
     /// <summary>
@@ -78,6 +79,9 @@ namespace Kurumi.Core
         static float nextFlipForcedPercent;
         static float permanentWorkBonus;
 
+        // 蒸蒸日上：窗口期内每个跳动都强制上涨
+        static float soaringUntil = -1f;
+
         // 上一次翻牌结果，供「强者思维 / 弱者思维」判断
         static float lastFlipPercent;
         static bool hasLastFlip;
@@ -99,12 +103,14 @@ namespace Kurumi.Core
             nextFlipPositive = false;
             permanentWorkBonus = 0f;
             nextMagnitudeBonus = 0f;
+            soaringUntil = -1f;
         }
 
         public static bool Enabled => GameMode.IsAllIn;
         public static float VolatilityMultiplier => Enabled ? volatilityMultiplier : 1f;
         public static float TimeDriftMultiplier => Enabled ? timeDriftMultiplier : 1f;
         public static bool BuyAllToday => Enabled && buyAllToday;
+        public static bool Soaring => Enabled && UnityEngine.Time.time < soaringUntil;
         public static bool InvertPositiveResults => Enabled && (luckyWall ^ curseToday);
         public static float UpMagnitudeBonus => Enabled ? upMagnitudeBonus : 0f;
         public static float DownMagnitudeBonus => Enabled ? downMagnitudeBonus : 0f;
@@ -147,6 +153,13 @@ namespace Kurumi.Core
         public static float AdjustFlipPercent(float percent)
         {
             if (!Enabled) return percent;
+
+            // 蒸蒸日上：窗口期内不许跌，幅度取常态区间
+            if (Soaring)
+            {
+                float normal = Kurumi.UI.AllInMode.NormalRangePercent;
+                return UnityEngine.Random.Range(Mathf.Max(0.1f, normal), 50f);
+            }
 
             if (nextFlipForced)
             {
@@ -230,6 +243,10 @@ namespace Kurumi.Core
         {
             switch (effect)
             {
+                case AllEffect.Soaring:
+                    soaringUntil = UnityEngine.Time.time + Mathf.Max(0.2f, param);
+                    UnityEngine.Debug.Log($"[ALLIN] 蒸蒸日上：{param:0.#} 秒内必涨");
+                    break;
                 case AllEffect.WorkOnly:
                     workOnlyToday = true;
                     workMultiplier = Mathf.Max(1f, param);

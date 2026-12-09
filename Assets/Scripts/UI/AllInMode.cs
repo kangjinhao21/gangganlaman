@@ -21,6 +21,16 @@ namespace Kurumi.UI
         [SerializeField] private float tickInterval = 0.5f;
         [SerializeField] private float normalRangePercent = 5f;
 
+        /// <summary>常态涨跌幅度（蒸蒸日上等效果要读它）。</summary>
+        public static float NormalRangePercent
+        {
+            get
+            {
+                var inst = FindAnyObjectByType<AllInMode>(FindObjectsInactive.Include);
+                return inst != null ? inst.normalRangePercent : 5f;
+            }
+        }
+
         [Tooltip("每次跳动触发大幅波动的概率，可在 Inspector 调整")]
         [Range(0f, 1f)]
         [SerializeField] private float rareChance = 0.005f;
