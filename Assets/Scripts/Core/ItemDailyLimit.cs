@@ -52,7 +52,8 @@ namespace Kurumi.Core
         {
             if (subscribed) return;
             subscribed = true;
-            ApplyReset();
+            usedToday.Clear();
+            usedTotal.Clear();
             var clock = Object.FindAnyObjectByType<TimeController>(FindObjectsInactive.Include);
             if (clock != null) clock.DayStarted += ResetToday;
         }
