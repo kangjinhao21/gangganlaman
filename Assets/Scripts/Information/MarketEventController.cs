@@ -108,6 +108,9 @@ public partial class MarketEventController : MonoBehaviour
     // 从晨间事件池抽取指定数量的事件。
     private void DrawMorning()
     {
+            // ALL 模式没有晨间事件，开局/换日都不刷
+            if (Kurumi.Core.GameMode.IsAllIn) return;
+
         for (int i = 0; i < morningCount; i++)
             if (!Draw(morningPool)) break;
     }
