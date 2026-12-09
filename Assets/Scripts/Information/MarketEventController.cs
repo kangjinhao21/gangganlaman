@@ -1,20 +1,20 @@
-using UnityEngine.UI;
+ï»¿using UnityEngine.UI;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-// ¸ºÔğ³éÈ¡ÊÂ¼ş¡¢ÍÆ½ø½Úµã£¬²¢¼ÆËãÏÂÒ»´Î·­ÅÆµÄÕÇµø¡£
+// è´Ÿè´£æŠ½å–äº‹ä»¶ã€æ¨è¿›èŠ‚ç‚¹ï¼Œå¹¶è®¡ç®—ä¸‹ä¸€æ¬¡ç¿»ç‰Œçš„æ¶¨è·Œã€‚
 public partial class MarketEventController : MonoBehaviour
 {
     [SerializeField] private TimeController clock;
     [SerializeField] private InformationWindowController readers;
     [SerializeField] private TMP_Text bulletin;
-    // Õû¸öÊÂ¼şÃæ°åµÄµã»÷×é¼ş¡£
+    // æ•´ä¸ªäº‹ä»¶é¢æ¿çš„ç‚¹å‡»ç»„ä»¶ã€‚
     [SerializeField] private Button eventPanelButton;
 
-    // µ±Ç°ÊÂ¼şµÄÒ³ÂëÎÄ×Ö¡£
+    // å½“å‰äº‹ä»¶çš„é¡µç æ–‡å­—ã€‚
     [SerializeField] private TMP_Text eventPageText;
-    // Ôç³¿´Ó³¿¼ä³Ø³éÈ¡£¬³É¹¦·­ÅÆºó²ÅÓĞ»ú»á´Ó²åÈë³Ø³éÈ¡¡£
+    // æ—©æ™¨ä»æ™¨é—´æ± æŠ½å–ï¼ŒæˆåŠŸç¿»ç‰Œåæ‰æœ‰æœºä¼šä»æ’å…¥æ± æŠ½å–ã€‚
     [SerializeField] private MarketEventDefinition[] morningPool, insertPool;
     [Min(0)] public int morningCount = 1, maxInserts = 1;
     [Min(1)] public int maxActive = 2, maxNewPerDay = 2;
@@ -22,7 +22,7 @@ public partial class MarketEventController : MonoBehaviour
     public Vector2 upRange = new Vector2(10, 16);
     public Vector2 downRange = new Vector2(8, 14);
 
-    // ¼ÇÂ¼½øĞĞÖĞµÄÊÂ¼ş¡¢µ±Ç°½Úµã¼°Ê£Óà¸ñÊı¡£
+    // è®°å½•è¿›è¡Œä¸­çš„äº‹ä»¶ã€å½“å‰èŠ‚ç‚¹åŠå‰©ä½™æ ¼æ•°ã€‚
     private class Live
     {
         public MarketEventDefinition data;
@@ -32,12 +32,12 @@ public partial class MarketEventController : MonoBehaviour
     }
     private readonly List<Live> live = new List<Live>();
 
-    // ¼ÇÂ¼µ±Ç°ÂÖ´ÎÒÑ¾­´¥·¢µÄÊÂ¼ş¡£
-    // 7ÌìÄ£Ê½Ö»ÓĞÒ»ÂÖ£¬³¤ÖÜÆÚÄ£Ê½ÔÊĞíÑ­»·¡£
+    // è®°å½•å½“å‰è½®æ¬¡å·²ç»è§¦å‘çš„äº‹ä»¶ã€‚
+    // 7å¤©æ¨¡å¼åªæœ‰ä¸€è½®ï¼Œé•¿å‘¨æœŸæ¨¡å¼å…è®¸å¾ªç¯ã€‚
     private readonly HashSet<string> triggeredEvents =
         new HashSet<string>();
 
-    // ±£´æÍæ¼Òµ±Ç°²é¿´µÄ»î¶¯ÊÂ¼ş¡£
+    // ä¿å­˜ç©å®¶å½“å‰æŸ¥çœ‹çš„æ´»åŠ¨äº‹ä»¶ã€‚
     private Live selectedEvent;
     private int day = 1, created, inserted;
     private bool bound;
@@ -53,7 +53,7 @@ public partial class MarketEventController : MonoBehaviour
             enabled = false;
         }
     }
-    // ¼àÌıÊµ¼Ê¿ÛÊ±ºÍ»»ÈÕ£¬Á½Õß·Ö±ğÇı¶¯½ÚµãºÍ³¿¼ä³éÈ¡¡£
+    // ç›‘å¬å®é™…æ‰£æ—¶å’Œæ¢æ—¥ï¼Œä¸¤è€…åˆ†åˆ«é©±åŠ¨èŠ‚ç‚¹å’Œæ™¨é—´æŠ½å–ã€‚
     private void OnEnable()
     {
         if (!clock || !readers || !bulletin) return;
@@ -64,7 +64,7 @@ public partial class MarketEventController : MonoBehaviour
 
         RefreshBulletin();
     }
-    // Ê×ÈÕ³éÈ¡³¿¼äÊÂ¼ş²¢Ë¢ĞÂÃæ°å¡£
+    // é¦–æ—¥æŠ½å–æ™¨é—´äº‹ä»¶å¹¶åˆ·æ–°é¢æ¿ã€‚
     private void Start()
     {
         DrawMorning();
@@ -88,7 +88,7 @@ public partial class MarketEventController : MonoBehaviour
         if (eventPanelButton)
             eventPanelButton.interactable = false;
     }
-    // »»ÈÕÊ±Çå³ı¶ÌÊÂ¼ş£¬±£Áô¿çÈÕ³¤ÊÂ¼ş¡£
+    // æ¢æ—¥æ—¶æ¸…é™¤çŸ­äº‹ä»¶ï¼Œä¿ç•™è·¨æ—¥é•¿äº‹ä»¶ã€‚
     private void NextMorning()
     {
         day++;
@@ -96,25 +96,25 @@ public partial class MarketEventController : MonoBehaviour
 
         live.RemoveAll(x => !x.data.crossesDays);
 
-        // ÖØÖÃÃ¿ÈÕ¶ÀÁ¢ÊÂ¼ş³éÈ¡¶î¶È¡£
+        // é‡ç½®æ¯æ—¥ç‹¬ç«‹äº‹ä»¶æŠ½å–é¢åº¦ã€‚
         created = inserted = 0;
 
-        // ³éÈ¡³¿¼äĞÂÊÂ¼ş¡£
+        // æŠ½å–æ™¨é—´æ–°äº‹ä»¶ã€‚
         DrawMorning();
 
         RefreshBulletin();
     }
 
-    // ´Ó³¿¼äÊÂ¼ş³Ø³éÈ¡Ö¸¶¨ÊıÁ¿µÄÊÂ¼ş¡£
+    // ä»æ™¨é—´äº‹ä»¶æ± æŠ½å–æŒ‡å®šæ•°é‡çš„äº‹ä»¶ã€‚
     private void DrawMorning()
     {
         for (int i = 0; i < morningCount; i++)
             if (!Draw(morningPool)) break;
     }
-    // ³É¹¦·­ÅÆºó£¬°´Ã¿ÈÕÉÏÏŞºÍ²åÈë¸ÅÂÊÅĞ¶¨¡£
+    // æˆåŠŸç¿»ç‰Œåï¼ŒæŒ‰æ¯æ—¥ä¸Šé™å’Œæ’å…¥æ¦‚ç‡åˆ¤å®šã€‚
     public void AfterSuccessfulFlip()
     {
-        // ALL IN Ä£Ê½ÀïÊÂ¼ş²åµÃ¸üÇÚ£¬¶øÇÒÓÅÏÈ³é ALL ×¨ÊôÊÂ¼ş
+        // ALL IN æ¨¡å¼é‡Œäº‹ä»¶æ’å¾—æ›´å‹¤ï¼Œè€Œä¸”ä¼˜å…ˆæŠ½ ALL ä¸“å±äº‹ä»¶
         bool allIn = Kurumi.Core.GameMode.IsAllIn;
         int cap = allIn ? Mathf.Max(maxInserts, 2) : maxInserts;
         if (inserted >= cap) return;
@@ -139,18 +139,34 @@ public partial class MarketEventController : MonoBehaviour
                         if (lines[i].Trim().Length > 0) { last = lines[i].Trim(); break; }
                     }
                 }
-                global::SettlementToast.Notify("ALL IN ĞÂÊÂ¼ş " + last + " £üÏêÇéÒÑË¢ĞÂÔÚ¡¸ÏûÏ¢Ãæ°å¡¹ÓëÓÒ²àÊÂ¼şÀ¸", true);
+                global::SettlementToast.Notify("ALL IN æ–°äº‹ä»¶ " + last + " ï½œè¯¦æƒ…å·²åˆ·æ–°åœ¨ã€Œæ¶ˆæ¯é¢æ¿ã€ä¸å³ä¾§äº‹ä»¶æ ", true);
             }
-            Debug.Log($"[ÊÂ¼ş²åÈë] µÚ{day}Ìì ½ñÈÕ²åÈë={inserted}/{maxInserts}");
+            Debug.Log($"[äº‹ä»¶æ’å…¥] ç¬¬{day}å¤© ä»Šæ—¥æ’å…¥={inserted}/{maxInserts}");
         }
     }
     private static bool Chance(float pct)
     {
         return pct >= 100 || (pct > 0 && Random.value * 100 < pct);
     }
-    // ´ÓÓĞ¸ù½Úµã¡¢±¾¾ÖÎ´´¥·¢ÇÒµ±Ç°Î´ÔËĞĞµÄºòÑ¡ÊÂ¼şÖĞ³éÈ¡Ò»¸ö¡£
+    // ä»æœ‰æ ¹èŠ‚ç‚¹ã€æœ¬å±€æœªè§¦å‘ä¸”å½“å‰æœªè¿è¡Œçš„å€™é€‰äº‹ä»¶ä¸­æŠ½å–ä¸€ä¸ªã€‚
     private bool Draw(MarketEventDefinition[] pool, bool allOnly = false, bool ignoreLimits = false)
     {
+            // ALL æ¨¡å¼ï¼šä»»ä½•æ™®é€šäº‹ä»¶éƒ½ä¸å…è®¸ç•™åœ¨æ± å­é‡Œï¼ˆå«è¯»æ¡£å¸¦è¿›æ¥çš„ï¼‰
+            if (Kurumi.Core.GameMode.IsAllIn)
+            {
+                int purged = 0;
+                for (int i = live.Count - 1; i >= 0; i--)
+                {
+                    Live e = live[i];
+                    if (e != null && e.data != null && !e.data.allModeOnly)
+                    {
+                        live.RemoveAt(i);
+                        purged++;
+                    }
+                }
+                if (purged > 0) Debug.Log("[MarketEvent] ALL æ¨¡å¼æ¸…æ‰æ™®é€šäº‹ä»¶ " + purged + " ä¸ª");
+            }
+
         if (pool == null) return false;
         if (!ignoreLimits && (live.Count >= maxActive || created >= maxNewPerDay)) return false;
 
@@ -160,27 +176,27 @@ public partial class MarketEventController : MonoBehaviour
         {
             if (!data || data.nodes == null || options.Contains(data)) continue;
 
-            // ALL IN ×¨ÊôÊÂ¼şÖ»ÔÚ ALL IN Ä£Ê½Àï³é
+            // ALL IN ä¸“å±äº‹ä»¶åªåœ¨ ALL IN æ¨¡å¼é‡ŒæŠ½
             if (data.allModeOnly && !Kurumi.Core.GameMode.IsAllIn) continue;
 
-            // Ö»³é ALL IN ×¨Êô³ØÊ±£¬Ìø¹ıÆÕÍ¨ÊÂ¼ş
+            // åªæŠ½ ALL IN ä¸“å±æ± æ—¶ï¼Œè·³è¿‡æ™®é€šäº‹ä»¶
             if ((allOnly || Kurumi.Core.GameMode.IsAllIn) && !data.allModeOnly) continue;
 
-            // Ò¹¼ä×¨ÊôÊÂ¼ş£¨Íß¶ûÆÕ¼ªË¹Ö®Ò¹£©°×Ìì²»³é
+            // å¤œé—´ä¸“å±äº‹ä»¶ï¼ˆç“¦å°”æ™®å‰æ–¯ä¹‹å¤œï¼‰ç™½å¤©ä¸æŠ½
             if (data.nightOnly && !DayNightTheme.IsNight) continue;
 
-            // ÅÅ³ıµ±Ç°ÕıÔÚÔËĞĞµÄÊÂ¼ş
+            // æ’é™¤å½“å‰æ­£åœ¨è¿è¡Œçš„äº‹ä»¶
             if (live.Exists(x => x.data.eventId == data.eventId))
                 continue;
 
-            // ÅÅ³ı±¾¾ÖÒÑ¾­´¥·¢¹ıµÄÊÂ¼ş
+            // æ’é™¤æœ¬å±€å·²ç»è§¦å‘è¿‡çš„äº‹ä»¶
             if (!ignoreLimits && triggeredEvents.Contains(data.eventId)) continue;
 
             if (System.Array.Exists(data.nodes, n => n != null && n.parentId == 0))
                 options.Add(data);
         }
 
-        // ³¤ÖÜÆÚÄ£Ê½ÏÂ£¬µ±Ç°ÊÂ¼ş³ØºÄ¾¡ºóÔÊĞíÑ­»·³éÈ¡¡£
+        // é•¿å‘¨æœŸæ¨¡å¼ä¸‹ï¼Œå½“å‰äº‹ä»¶æ± è€—å°½åå…è®¸å¾ªç¯æŠ½å–ã€‚
         if (options.Count == 0 &&
             Kurumi.Core.GameMode.Selected != 7)
         {
@@ -189,17 +205,17 @@ public partial class MarketEventController : MonoBehaviour
                 if (!data || data.nodes == null || options.Contains(data))
                     continue;
 
-                // ²»ÔÊĞíÖØ¸´³éÈ¡ÈÔÔÚÔËĞĞµÄÊÂ¼ş¡£
+                // ä¸å…è®¸é‡å¤æŠ½å–ä»åœ¨è¿è¡Œçš„äº‹ä»¶ã€‚
                 if (live.Exists(x => x.data.eventId == data.eventId))
                     continue;
 
-                // È·±£ÊÂ¼ş¾ßÓĞºÏ·¨µÄ¸ù½Úµã¡£
+                // ç¡®ä¿äº‹ä»¶å…·æœ‰åˆæ³•çš„æ ¹èŠ‚ç‚¹ã€‚
                 if (System.Array.Exists(data.nodes,
                         n => n != null && n.parentId == 0))
                     options.Add(data);
             }
 
-            // ½öÖØÖÃµ±Ç°ÊÂ¼ş³ØÖĞ¿ÉÒÔÖØĞÂ³éÈ¡µÄÊÂ¼ş±ê¼Ç¡£
+            // ä»…é‡ç½®å½“å‰äº‹ä»¶æ± ä¸­å¯ä»¥é‡æ–°æŠ½å–çš„äº‹ä»¶æ ‡è®°ã€‚
             foreach (var data in options)
                 triggeredEvents.Remove(data.eventId);
         }
@@ -209,7 +225,7 @@ public partial class MarketEventController : MonoBehaviour
         MarketEventDefinition chosen;
         if (Kurumi.Core.GameMode.IsAllIn)
         {
-            // ALL Ä£Ê½ÏÂ ALL ¶ÀÓĞÊÂ¼şÈ¨ÖØ x3£¬ÆÕÍ¨ÊÂ¼şÈ¨ÖØ x1
+            // ALL æ¨¡å¼ä¸‹ ALL ç‹¬æœ‰äº‹ä»¶æƒé‡ x3ï¼Œæ™®é€šäº‹ä»¶æƒé‡ x1
             var weighted = new List<MarketEventDefinition>();
             foreach (var o in options)
             {
@@ -227,16 +243,16 @@ public partial class MarketEventController : MonoBehaviour
 
         live.Add(run);
 
-        // ¼ÇÂ¼±¾´Î´¥·¢µÄÊÂ¼ş
+        // è®°å½•æœ¬æ¬¡è§¦å‘çš„äº‹ä»¶
         triggeredEvents.Add(chosen.eventId);
 
         created++;
 
         Debug.Log(
-    $"[ÊÂ¼ş³éÈ¡] µÚ{day}Ìì " +
-    $"À´Ô´={(pool == morningPool ? "³¿¼ä" : "²åÈë")} " +
-    $"ÊÂ¼ş={chosen.eventId} " +
-    $"½ñÈÕĞÂÔö={created}/{maxNewPerDay}"
+    $"[äº‹ä»¶æŠ½å–] ç¬¬{day}å¤© " +
+    $"æ¥æº={(pool == morningPool ? "æ™¨é—´" : "æ’å…¥")} " +
+    $"äº‹ä»¶={chosen.eventId} " +
+    $"ä»Šæ—¥æ–°å¢={created}/{maxNewPerDay}"
 );
 
         Enter(run, PickChild(chosen, 0));
@@ -244,7 +260,7 @@ public partial class MarketEventController : MonoBehaviour
 
         return true;
     }
-    // Ö»ÔÚÍ¬Ò»¸¸½ÚµãµÄÖ±½Ó×Ó½ÚµãÖĞËæ»úÑ¡Ò»¸ö¡£
+    // åªåœ¨åŒä¸€çˆ¶èŠ‚ç‚¹çš„ç›´æ¥å­èŠ‚ç‚¹ä¸­éšæœºé€‰ä¸€ä¸ªã€‚
     private MarketEventDefinition.Node PickChild(MarketEventDefinition data,
                                                  int parentId)
     {
@@ -253,7 +269,7 @@ public partial class MarketEventController : MonoBehaviour
         if (choices.Length == 0) return null;
         return choices[Random.Range(0, choices.Length)];
     }
-    // ½øÈëĞÂ½ÚµãÊ±£¬ÖØÉèÊ£Óà¸ñÊı²¢·¢²¼ÏûÏ¢¡£
+    // è¿›å…¥æ–°èŠ‚ç‚¹æ—¶ï¼Œé‡è®¾å‰©ä½™æ ¼æ•°å¹¶å‘å¸ƒæ¶ˆæ¯ã€‚
     private void Enter(Live run, MarketEventDefinition.Node node)
     {
         run.node = node;
@@ -263,28 +279,28 @@ public partial class MarketEventController : MonoBehaviour
         if (Kurumi.Core.GameMode.IsAllIn && node.allEffect != Kurumi.Core.AllEffect.None)
             Kurumi.Core.AllModeEffects.Apply(node.allEffect, node.allParam, node.headline);
 
-        // ÎªÊµ¼Ê´¥·¢µÄÊÂ¼ş½ÚµãÉú³ÉÎ¨Ò»ÏûÏ¢±êÊ¶£¬±ÜÃâÖØ¸´·¢²¼¡£
+        // ä¸ºå®é™…è§¦å‘çš„äº‹ä»¶èŠ‚ç‚¹ç”Ÿæˆå”¯ä¸€æ¶ˆæ¯æ ‡è¯†ï¼Œé¿å…é‡å¤å‘å¸ƒã€‚
         string id = run.data.eventId + "/run/" + run.runId + "/node/" + node.id;
-        // ±¦±¦Ä£Ê½£ºÖ±½ÓÔÚÃ¿ÌõÏûÏ¢Ä©Î²²¹ÉÏ¡¸Õæ¼Ù + Ó°Ïì¶àÉÙ¸ÅÂÊ¡¹£¬ÆÕÍ¨Ä£Ê½±£³ÖÔ­Ñù¡£
+        // å®å®æ¨¡å¼ï¼šç›´æ¥åœ¨æ¯æ¡æ¶ˆæ¯æœ«å°¾è¡¥ä¸Šã€ŒçœŸå‡ + å½±å“å¤šå°‘æ¦‚ç‡ã€ï¼Œæ™®é€šæ¨¡å¼ä¿æŒåŸæ ·ã€‚
         var texts = new[] { node.news, node.chat, node.mail, node.dm };
 
         if (Kurumi.Core.GameMode.ShowsTrueOdds)
         {
-            string note = "\n\n¡¾ÊÂ¼şÓ°Ïì¡¿" +
-                (run.data.isTrueEvent ? "ÕâÊÇÕæÏûÏ¢¡£" : "ÕâÊÇ¼ÙÏûÏ¢£¬±ğµ±Õæ¡£") +
-                "Ëü±¾´ÎÈÃÉÏÕÇ¸ÅÂÊ " + (node.upChancePoints >= 0 ? "+" : "") +
-                node.upChancePoints.ToString("0") + " µã£¬" +
-                "µş¼Óºóµ±Ç°ÕûÌåÉÏÕÇ¸ÅÂÊÔ¼ " + EffectiveUpChance.ToString("0") + "%£¬·ù¶È²»±ä¡£";
+            string note = "\n\nã€äº‹ä»¶å½±å“ã€‘" +
+                (run.data.isTrueEvent ? "è¿™æ˜¯çœŸæ¶ˆæ¯ã€‚" : "è¿™æ˜¯å‡æ¶ˆæ¯ï¼Œåˆ«å½“çœŸã€‚") +
+                "å®ƒæœ¬æ¬¡è®©ä¸Šæ¶¨æ¦‚ç‡ " + (node.upChancePoints >= 0 ? "+" : "") +
+                node.upChancePoints.ToString("0") + " ç‚¹ï¼Œ" +
+                "å åŠ åå½“å‰æ•´ä½“ä¸Šæ¶¨æ¦‚ç‡çº¦ " + EffectiveUpChance.ToString("0") + "%ï¼Œå¹…åº¦ä¸å˜ã€‚";
 
             for (int i = 0; i < texts.Length; i++)
             {
-                // Ìø¹ıÃ»ÓĞÊµ¼ÊÕıÎÄµÄĞÅÏ¢ÇşµÀ¡£
+                // è·³è¿‡æ²¡æœ‰å®é™…æ­£æ–‡çš„ä¿¡æ¯æ¸ é“ã€‚
                 if (string.IsNullOrWhiteSpace(texts[i]) ||
                     texts[i].Trim() == "0" ||
-                    texts[i].Trim() == "¡ª")
+                    texts[i].Trim() == "â€”")
                     continue;
 
-                // ½öÎªÓĞĞ§ÏûÏ¢Ìí¼ÓÊÂ¼şÓ°ÏìËµÃ÷¡£
+                // ä»…ä¸ºæœ‰æ•ˆæ¶ˆæ¯æ·»åŠ äº‹ä»¶å½±å“è¯´æ˜ã€‚
                 texts[i] += note;
             }
         }
@@ -295,7 +311,7 @@ public partial class MarketEventController : MonoBehaviour
     presentationCatalog ? presentationCatalog.Find(run.data.eventId, node.id) : null);
     }
 
-    // »ñÈ¡Íæ¼Ò¿É¼ûµÄ¹«¿ª±êÌâ£¬±ÜÃâĞ¹Â¶ÄÚ²¿ÊÂ¼ş½áÂÛ¡£
+    // è·å–ç©å®¶å¯è§çš„å…¬å¼€æ ‡é¢˜ï¼Œé¿å…æ³„éœ²å†…éƒ¨äº‹ä»¶ç»“è®ºã€‚
     private string GetPublicTitle(
         MarketEventDefinition data,
         MarketEventDefinition.Node node)
@@ -306,10 +322,10 @@ public partial class MarketEventController : MonoBehaviour
 
         return !string.IsNullOrWhiteSpace(extra?.publicTitle)
             ? extra.publicTitle
-            : "ÊÂ¼ş¶¯Ì¬";
+            : "äº‹ä»¶åŠ¨æ€";
     }
 
-    // ¸ù¾İµ±Ç°»î¶¯ÊÂ¼şË¢ĞÂÃæ°å¡£
+    // æ ¹æ®å½“å‰æ´»åŠ¨äº‹ä»¶åˆ·æ–°é¢æ¿ã€‚
     private void RefreshBulletin()
     {
         if (!live.Contains(selectedEvent))
@@ -317,20 +333,20 @@ public partial class MarketEventController : MonoBehaviour
         var node = selectedEvent?.node;
         var extra = node == null || !presentationCatalog ? null :
             presentationCatalog.Find(selectedEvent.data.eventId, node.id);
-        // Íâ²ãÖ»ÏÔÊ¾¸ÅÀ¨£¬²»ÔÙÈûÈëÈ«²¿ÕıÎÄ¡£
-        if (bulletin) bulletin.text = node == null ? "ÔİÎŞÊÂ¼ş" :
+        // å¤–å±‚åªæ˜¾ç¤ºæ¦‚æ‹¬ï¼Œä¸å†å¡å…¥å…¨éƒ¨æ­£æ–‡ã€‚
+        if (bulletin) bulletin.text = node == null ? "æš‚æ— äº‹ä»¶" :
     string.IsNullOrWhiteSpace(extra?.shortSummary)
         ? GetPublicTitle(selectedEvent.data, node)
         : GetPublicTitle(selectedEvent.data, node)
             + "\n" + extra.shortSummary;
         if (eventPageText) eventPageText.text = live.Count == 0 ? "" :
-            $"{live.Count} ¸ö»î¶¯ÊÂ¼ş\nµã»÷²é¿´ÏêÇé";
+            $"{live.Count} ä¸ªæ´»åŠ¨äº‹ä»¶\nç‚¹å‡»æŸ¥çœ‹è¯¦æƒ…";
         if (eventPanelButton) eventPanelButton.interactable = live.Count > 0;
         DisplayChanged?.Invoke();
     }
     public int EventCount => live.Count;
     public int SelectedIndex => live.IndexOf(selectedEvent);
-    // Ö»¹©ÏêÇéÒ³µÄÉÏÒ»Ò³/ÏÂÒ»Ò³Ê¹ÓÃ£¬²»´¥·¢ÈÎºÎÍæ·¨¶¯×÷¡£
+    // åªä¾›è¯¦æƒ…é¡µçš„ä¸Šä¸€é¡µ/ä¸‹ä¸€é¡µä½¿ç”¨ï¼Œä¸è§¦å‘ä»»ä½•ç©æ³•åŠ¨ä½œã€‚
     public void MoveSelected(int direction)
     {
         if (!isActiveAndEnabled || live.Count < 2) return;
@@ -338,7 +354,7 @@ public partial class MarketEventController : MonoBehaviour
         selectedEvent = live[(index + direction + live.Count) % live.Count];
         RefreshBulletin();
     }
-    public void NextEvent() { MoveSelected(1); } // ±£Áô¾É API£¬µ«ÒÆ³ıÍâ²ã°´Å¥°ó¶¨¡£
+    public void NextEvent() { MoveSelected(1); } // ä¿ç•™æ—§ APIï¼Œä½†ç§»é™¤å¤–å±‚æŒ‰é’®ç»‘å®šã€‚
     public bool TryGetDetail(out string title, out string body, out Sprite picture)
     {
         title = body = ""; picture = null;
@@ -352,15 +368,15 @@ public partial class MarketEventController : MonoBehaviour
         if (Kurumi.Core.GameMode.ShowsTrueOdds) body += BabySuffixForSelected();
         return true;
     }
-    // ¸ù¾İÊµ¼ÊÏûºÄµÄĞĞ¶¯¸ñÊıÍÆ½øÊÂ¼ş¡£
-    /// <summary>¡¸ÉñÃØ³é¿¨¡¹ÓÃ£ºÁ¢¿Ì²åÈëÒ»¸öËæ»úÊÂ¼ş¡£</summary>
+    // æ ¹æ®å®é™…æ¶ˆè€—çš„è¡ŒåŠ¨æ ¼æ•°æ¨è¿›äº‹ä»¶ã€‚
+    /// <summary>ã€Œç¥ç§˜æŠ½å¡ã€ç”¨ï¼šç«‹åˆ»æ’å…¥ä¸€ä¸ªéšæœºäº‹ä»¶ã€‚</summary>
     public bool TryInsertRandomEvent()
     {
         if (Draw(insertPool, true, true)) return true;
         return Draw(morningPool, false, true);
     }
 
-    /// <summary>¡¸ÎŞĞ¸¿É»÷¡¹ÓÃ£ºÇå¿Õµ±Ç°ËùÓĞ½øĞĞÖĞµÄÊÂ¼ş¡£</summary>
+    /// <summary>ã€Œæ— æ‡ˆå¯å‡»ã€ç”¨ï¼šæ¸…ç©ºå½“å‰æ‰€æœ‰è¿›è¡Œä¸­çš„äº‹ä»¶ã€‚</summary>
     public void ClearAllActive()
     {
         live.Clear();
@@ -372,39 +388,39 @@ public partial class MarketEventController : MonoBehaviour
     {
         for (int tick = 0; tick < cost; tick++)
         {
-            // ÍÆ½øµÈ´ıÖĞµÄÓÊ¼ş¡£
+            // æ¨è¿›ç­‰å¾…ä¸­çš„é‚®ä»¶ã€‚
             readers.AdvanceWaitingMail(1);
 
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 Live run = live[i];
 
-                // ¿Û³ıµ±Ç°½ÚµãµÄÊ£ÓàĞĞ¶¯¸ñÊı¡£
+                // æ‰£é™¤å½“å‰èŠ‚ç‚¹çš„å‰©ä½™è¡ŒåŠ¨æ ¼æ•°ã€‚
                 if (run.left > 0)
                     run.left--;
 
-                // µ±Ç°½ÚµãÉĞÎ´½áÊø¡£
+                // å½“å‰èŠ‚ç‚¹å°šæœªç»“æŸã€‚
                 if (run.left > 0)
                     continue;
 
-                // ³éÈ¡µ±Ç°½ÚµãµÄºóĞø½Úµã¡£
+                // æŠ½å–å½“å‰èŠ‚ç‚¹çš„åç»­èŠ‚ç‚¹ã€‚
                 var next = PickChild(run.data, run.node.id);
 
-                // Ã»ÓĞºóĞø½Úµã£¬½áÊøÕû¸öÊÂ¼ş¡£
+                // æ²¡æœ‰åç»­èŠ‚ç‚¹ï¼Œç»“æŸæ•´ä¸ªäº‹ä»¶ã€‚
                 if (next == null)
                 {
                     live.RemoveAt(i);
                     continue;
                 }
 
-                // ×Ó½ÚµãÊôÓÚÒÑÓĞÊÂ¼ş£¬²»Õ¼Ã¿ÈÕĞÂÔöÊÂ¼ş¶î¶È¡£
+                // å­èŠ‚ç‚¹å±äºå·²æœ‰äº‹ä»¶ï¼Œä¸å æ¯æ—¥æ–°å¢äº‹ä»¶é¢åº¦ã€‚
                 Enter(run, next);
 
                 Debug.Log(
-                    $"[×ÓÊÂ¼ş´¥·¢] µÚ{day}Ìì " +
-                    $"ÊÂ¼ş={run.data.eventId} " +
-                    $"½Úµã={next.id} " +
-                    $"Ê£Óà³ÖĞøÊ±¼ä={run.left}"
+                    $"[å­äº‹ä»¶è§¦å‘] ç¬¬{day}å¤© " +
+                    $"äº‹ä»¶={run.data.eventId} " +
+                    $"èŠ‚ç‚¹={next.id} " +
+                    $"å‰©ä½™æŒç»­æ—¶é—´={run.left}"
                 );
             }
         }
@@ -413,13 +429,13 @@ public partial class MarketEventController : MonoBehaviour
     }
 
 
-    // Ö»µş¼ÓÕæÊµÊÂ¼şµÄĞŞÕı£¬È»ºó³éÈ¡ÕÇµø·½ÏòºÍ·ù¶È¡£
+    // åªå åŠ çœŸå®äº‹ä»¶çš„ä¿®æ­£ï¼Œç„¶åæŠ½å–æ¶¨è·Œæ–¹å‘å’Œå¹…åº¦ã€‚
     public float RollPercent()
     {
         float chance = baseUpChance, up = 0f, down = 0f;
         foreach (var run in live)
         {
-            // µÈ´ıºóĞø½ÚµãÆÚ¼ä£¬¾É½Úµã²»ÔÙÓ°ÏìÊĞ³¡¡£
+            // ç­‰å¾…åç»­èŠ‚ç‚¹æœŸé—´ï¼Œæ—§èŠ‚ç‚¹ä¸å†å½±å“å¸‚åœºã€‚
             if (run.left <= 0) continue;
             if (!run.data.isTrueEvent) continue;
             chance += run.node.upChancePoints;
