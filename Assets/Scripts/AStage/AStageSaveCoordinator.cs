@@ -3,7 +3,7 @@ using UnityEngine;
 using Kurumi.Core;
 using Kurumi.UI;
 
-// A 负责游戏状态快照，实际存档文件读写由 B 负责。
+// 负责 A 模块状态快照、校验、恢复及异常回滚。
 public sealed class AStageSaveCoordinator : MonoBehaviour
 {
     [SerializeField] private TimeController clock;
@@ -14,11 +14,8 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
     [SerializeField] private EventDetailWindow details;
     [SerializeField] private AInteractionGate gate;
     [SerializeField] private GameObject workPanel;
-
-    // 新增 ALL IN 模式控制器引用。
     [SerializeField] private AllInMode allIn;
 
-    // A 侧快照版本。
     private const int SnapshotVersion = 4;
 
     // 恢复及回滚均失败时，禁止继续游戏。
@@ -36,9 +33,7 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
         public MarketEventController.State market;
         public InformationWindowController.State readers;
 
-        // 标记当前快照是否包含 ALL IN 状态。
         public bool hasAllIn;
-
         public AllInMode.State allIn;
     }
 
@@ -118,9 +113,12 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
             clock && board && market && readers &&
 
             // 检查各模块的内部状态。
-            clock.ValidateState(state.time) &&
+            clock.ValidateState(state.time, style) &&
             board.ValidateState(state.board) &&
-            market.ValidateState(state.market, modeDays) &&
+
+            // 市场事件同时依据天数及玩法模式校验。
+            market.ValidateState(state.market, modeDays, style) &&
+
             readers.ValidateState(state.readers, modeDays) &&
 
             // 检查模块之间的日期一致性。
@@ -131,9 +129,10 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
             state.readers.dayEnded == state.board.dayEndSent &&
 
             // 时间耗尽时必须已经发送日终请求。
-            (state.time.remaining > 0 || state.board.dayEndSent) &&
+            (state.time.remaining > 0 ||
+                state.board.dayEndSent) &&
 
-            // ALL IN 模式必须具有对应运行快照。
+            // ALL IN 模式必须包含对应运行快照。
             (style == GameMode.Style.AllIn
                 ? state.hasAllIn &&
                   allIn != null &&
@@ -141,7 +140,7 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
                 : !state.hasAllIn);
     }
 
-    // 新版校验接口：显式传入存档所属模式。
+    // 显式传入存档所属的天数及玩法模式。
     public bool ValidateJson(
         string json,
         int expectedDay,
@@ -162,7 +161,7 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
         }
     }
 
-    // 兼容旧版 B 存档系统。
+    // 保留原有双参数接口。
     public bool ValidateJson(string json, int expectedDay)
     {
         return ValidateJson(
@@ -174,7 +173,6 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
 
     // ================= 日终状态校验 =================
 
-    // 检查 A 侧日终状态是否与 B 的 settled 一致。
     public bool ValidateDayEnd(string json, bool settled)
     {
         try
@@ -199,16 +197,21 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
     // 直接恢复数据，不重新执行游戏行为。
     private void ApplySnapshot(
         Snapshot snapshot,
-        int modeDays)
+        int modeDays,
+        GameMode.Style style)
     {
         // 关闭阅读及事件详情窗口。
         details.Close();
         readers.CloseForRestore();
 
-        // 恢复各个模块的实际数据。
-        clock.RestoreState(snapshot.time);
+        // 恢复时间状态。
+        clock.RestoreState(snapshot.time, style);
 
-        market.RestoreState(snapshot.market, modeDays);
+        // 使用存档所属模式恢复市场事件。
+        market.RestoreState(
+            snapshot.market,
+            modeDays,
+            style);
 
         readers.RestoreState(snapshot.readers, modeDays);
 
@@ -265,7 +268,7 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
                 workPanel.activeInHierarchy)
                 return false;
 
-            // 捕获恢复之前的完整 A 状态。
+            // 捕获恢复之前的完整状态。
             var current = CaptureSnapshot();
 
             // 使用 JSON 深拷贝创建独立备份。
@@ -288,7 +291,7 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
             return false;
         }
 
-        // 保留 B 外层原有恢复锁状态。
+        // 保留外层原有恢复锁状态。
         bool previous = gate.IsRestoring;
 
         try
@@ -296,9 +299,9 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
             // 禁止恢复期间执行正常游戏行为。
             gate.SetRestoring(true);
 
-            ApplySnapshot(snapshot, modeDays);
+            // 传入完整模式参数恢复目标快照。
+            ApplySnapshot(snapshot, modeDays, style);
 
-            // 恢复进入方法之前的锁定状态。
             gate.SetRestoring(previous);
 
             return true;
@@ -312,8 +315,8 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
                 // 恢复失败时继续保持锁定。
                 gate.SetRestoring(true);
 
-                // 回滚到读档之前的状态。
-                ApplySnapshot(backup, modeDays);
+                // 使用相同模式规则回滚备份。
+                ApplySnapshot(backup, modeDays, style);
 
                 gate.SetRestoring(previous);
 
@@ -342,7 +345,7 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
         }
     }
 
-    // 兼容旧版 B 存档系统。
+    // 保留原有双参数恢复接口。
     public bool TryRestoreJson(string json, int expectedDay)
     {
         return TryRestoreJson(

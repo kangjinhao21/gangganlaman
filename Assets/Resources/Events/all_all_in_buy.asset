@@ -16,11 +16,12 @@ MonoBehaviour:
   isTrueEvent: 1
   crossesDays: 0
   allModeOnly: 1
+  nightOnly: 0
   nodes:
   - id: 1
     parentId: 0
     duration: 1
-    allEffect: 23
+    allEffect: 20
     allParam: 0
     upChancePoints: 0
     upMagnitudePoints: 0

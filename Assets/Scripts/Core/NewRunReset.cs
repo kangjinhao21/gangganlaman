@@ -2,22 +2,23 @@ using UnityEngine;
 
 namespace Kurumi.Core
 {
-    /// <summary>
-    /// æ–°å¼€ä¸€å±€æ—¶æ¸…æ‰ã€Œä¸éšåœºæ™¯é‡è½½ã€çš„é™æ€çŠ¶æ€ã€‚
-    /// ç”± MainMenu.BeginRun ç½®ä½ GameMode.PendingNewRunï¼Œè¿™é‡Œåœ¨æ¸¸æˆåœºæ™¯åŠ è½½å‰æ¶ˆè´¹ä¸€æ¬¡ã€‚
-    /// </summary>
     public static class NewRunReset
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void OnBeforeSceneLoad()
+        public static void PrepareNewRun()
         {
-            if (!GameMode.PendingNewRun)
-                return;
-
-            GameMode.PendingNewRun = false;
-
+            // Çå³ıÉÏÒ»¾ÖµÄÌØÊâĞ§¹û¡£
             AllModeEffects.ResetForNewGame();
             AllInClock.ResetForNewGame();
+
+            // Çå³ıµÀ¾ßÊ¹ÓÃ´ÎÊı¼°ÀúÊ·Ì¨ÕË¡£
+            ItemDailyLimit.ResetAll();
+            ItemUsageLog.Clear();
+
+            // Çå³ıÌØÊâ½»»¥×´Ì¬¡£
+            Kurumi.UI.AllInMode.ResumeAfterAction();
+            Kurumi.UI.ClickGateOverlay.Close();
+
+            GameMode.PendingNewRun = false;
         }
     }
 }

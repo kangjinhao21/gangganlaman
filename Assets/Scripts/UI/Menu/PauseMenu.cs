@@ -100,6 +100,13 @@ public class PauseMenu : MonoBehaviour
 
     public void Resume()
     {
+        var gate = FindAnyObjectByType<AInteractionGate>();
+
+        if (gate != null && gate.IsRestoring)
+        {
+            SetHint("游戏状态异常，请返回主菜单");
+            return;
+        }
         slotMode = SlotMode.None;
         pendingOverwrite = 0;
         isOpen = false;
@@ -239,7 +246,8 @@ public class PauseMenu : MonoBehaviour
 
     private void LoadSlot(int slot)
     {
-        if (!SaveSystem.Exists(slot)) return;
+        if (!SaveSystem.Exists(slot))
+            return;
 
         if (!SaveSystem.CanLoad(slot, out string error))
         {
@@ -247,22 +255,35 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
-        Time.timeScale = 1f;
-        pendingSlot = slot;
-        SceneManager.sceneLoaded += OnSceneLoadedAfterLoad;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        var data = SaveSystem.Peek(slot);
+
+        if (data == null)
+        {
+            SetHint("无法读取存档");
+            return;
+        }
+
+        // 不同模式需要重新初始化场景。
+        if (data.modeDays != Kurumi.Core.GameMode.Selected ||
+            data.style != (int)Kurumi.Core.GameMode.CurrentStyle)
+        {
+            SetHint("不同模式的存档请返回主菜单读取");
+            return;
+        }
+
+        // 保持暂停状态，直接执行读档事务。
+        if (SaveSystem.Load(slot))
+        {
+            Resume();
+        }
+        else
+        {
+            SetHint(
+                "读取失败：" +
+                (SaveSystem.LastError ?? "未知错误"));
+        }
     }
 
-    private static int pendingSlot;
-
-    private static void OnSceneLoadedAfterLoad(Scene scene, LoadSceneMode mode)
-    {
-        SceneManager.sceneLoaded -= OnSceneLoadedAfterLoad;
-        if (pendingSlot <= 0) return;
-
-        SaveSystem.LoadDeferred(pendingSlot);
-        pendingSlot = 0;
-    }
 
     private void BackToMainMenu()
     {

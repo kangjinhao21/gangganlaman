@@ -72,11 +72,34 @@ public class BackpackController : MonoBehaviour
         }
     }
 
+    private bool RejectUse(string reason)
+    {
+        Raise(reason);
+
+        global::SettlementToast.Notify(reason, false);
+
+        return false;
+    }
+
     public bool UseItem(BackpackItems itemView)
     {
         if (itemView == null || itemView.itemData == null) return false;
 
         var data = itemView.itemData;
+
+        var owned = playerModel.GetItem(data.itemName);
+
+        if (owned == null || owned.count <= 0)
+            return RejectUse("背包里没有这个道具");
+
+        if (!data.canUse)
+            return RejectUse("该道具不能主动使用");
+
+        var gate = UnityEngine.Object
+            .FindAnyObjectByType<AInteractionGate>();
+
+        if (gate == null || !gate.CanAct)
+            return RejectUse("当前状态不能使用道具");
 
         // 每日 / 整局使用上限（0 = 不限）
         if (!Kurumi.Core.ItemDailyLimit.CanUse(data.itemName, data.dailyUseLimit, true, data.runUseLimit))
@@ -100,8 +123,10 @@ public class BackpackController : MonoBehaviour
 
         if (handled)
         {
-            Debug.LogWarning($"[Item] 无法使用“{data.itemName}”：{stageReason}");
-            return false;
+            return RejectUse(
+                string.IsNullOrEmpty(stageReason)
+                    ? "道具使用失败"
+                    : stageReason);
         }
 
         // ①.5 ALL IN 专属道具：统一交给 AllModeEffects 执行
@@ -109,20 +134,37 @@ public class BackpackController : MonoBehaviour
         {
             if (!Kurumi.Core.GameMode.IsAllIn)
             {
-                Debug.LogWarning($"[Item] “{data.itemName}” 只在 ALL IN 模式可用");
+                return RejectUse(
+                    data.itemName + " 只在 ALL IN 模式可用");
+            }
+
+            // 先执行效果，执行失败则保留道具。
+            if (!ApplyAllModeItem(data))
+            {
+                return RejectUse(
+                    data.itemName + " 未满足使用条件");
+            }
+
+            // 效果成功后扣除库存。
+            if (!playerModel.ItemSubtract(data.itemName))
+            {
+                Debug.LogError(
+                    "[Item] 效果已执行，但扣除库存失败：" +
+                    data.itemName);
+
                 return false;
             }
 
-            if (!playerModel.ItemSubtract(data.itemName)) return false;
-
-            ApplyAllModeItem(data);
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
             Kurumi.Core.ItemUsageLog.Add(
                 data.itemName,
                 data.itemName + " 已使用",
-                "ALL IN 专属效果：" + Kurumi.Core.AllModeEffects.Describe());
+                "ALL IN 专属效果：" +
+                Kurumi.Core.AllModeEffects.Describe());
+
             MarkUsed(data.itemName);
+
             Raise(data.itemName + " 已使用");
+
             return true;
         }
 
@@ -153,7 +195,9 @@ public class BackpackController : MonoBehaviour
                 ? "单次翻牌只允许一件投资道具生效，下次翻牌时结算"
                 : "效果已生效",
             0m,
-            investment);
+investment);
+
+        MarkUsed(data.itemName);
 
         return true;
     }
@@ -266,38 +310,42 @@ public class BackpackController : MonoBehaviour
         {
             handled = true;
 
-            var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
-            if (info == null) { reason = "场景里没有 InformationWindowController"; return false; }
-            if (playerModel.GetItem(data.itemName) == null) { reason = "背包里没有这个道具"; return false; }
+            var info = UnityEngine.Object
+                .FindAnyObjectByType<InformationWindowController>();
+
+            if (info == null)
+            {
+                reason = "信息系统未初始化";
+                return false;
+            }
+
+            if (playerModel.GetItem(data.itemName) == null)
+            {
+                reason = "背包里没有这个道具";
+                return false;
+            }
 
             if (!info.CanShowMarketReport())
             {
-                // A 没配报告规则时，用 B 自己的行情快照兜底，保证这件道具永远能用
-                var market = StockController.Instance;
-                if (market == null) { reason = "场景里没有 StockController"; return false; }
-
-                decimal price = market.Stock != null ? market.Stock.price : 0m;
-                int held = market.Stock != null ? market.Stock.has : 0;
-                string local = "《行情分析报告》当前股价 ¥" + price.ToString("0.00")
-                             + "，持股 " + held + " 股，可用现金 ¥" + market.Money.ToString("0.00") + "。";
-                if (held > 0)
-                    local += "持仓市值 ¥" + (price * held).ToString("0.00") + "。";
-
-                playerModel.ItemSubtract(data.itemName);
-                Raise(local);
-                Debug.Log("[Item] 使用“行情分析报告”（B 兜底报告）：" + local);
-                return true;
+                reason = "当前无法生成行情分析报告";
+                return false;
             }
 
-            if (!info.TryShowMarketReport(out string report) || string.IsNullOrEmpty(report))
+            if (!info.TryShowMarketReport(out string report) ||
+                string.IsNullOrWhiteSpace(report))
             {
                 reason = "行情报告生成失败";
                 return false;
             }
 
-            playerModel.ItemSubtract(data.itemName);
+            if (!playerModel.ItemSubtract(data.itemName))
+            {
+                reason = "背包库存异常";
+                return false;
+            }
+
             Raise(report);
-            Debug.Log("[Item] 使用“行情分析报告”：" + report);
+
             return true;
         }
 
@@ -496,11 +544,36 @@ public class BackpackController : MonoBehaviour
     /// <summary>直接把“速溶咖啡”用掉换时间（不经过背包 UI）。</summary>
     public bool TryUseCoffee()
     {
-        if (playerModel.GetItem("速溶咖啡") == null) return false;
-        if (!playerModel.ItemSubtract("速溶咖啡")) return false;
+        var owned = playerModel.GetItem("速溶咖啡");
 
-        if (TimeController.Instance != null) TimeController.Instance.GainTime(itemTimeGain);
-        Debug.Log($"[Item] 使用“速溶咖啡”，时间 +{itemTimeGain} 格。");
+        if (owned == null ||
+            owned.itemData == null ||
+            owned.count <= 0)
+        {
+            return false;
+        }
+
+        var data = owned.itemData;
+
+        if (!Kurumi.Core.ItemDailyLimit.CanUse(
+            data.itemName,
+            data.dailyUseLimit,
+            true,
+            data.runUseLimit))
+        {
+            return false;
+        }
+
+        var clock = TimeController.Instance;
+
+        if (clock == null || !clock.TryUseCoffee())
+            return false;
+
+        if (!playerModel.ItemSubtract(data.itemName))
+            return false;
+
+        MarkUsed(data.itemName);
+
         return true;
     }
 
@@ -579,90 +652,118 @@ public class BackpackController : MonoBehaviour
         }
     }
 
-    private void ApplyAllModeItem(ItemData data)
+    private bool ApplyAllModeItem(ItemData data)
     {
         switch (data.effect)
         {
             case ItemEffect.AllVolatility:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.VolatilityMultiplier, 3f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.VolatilityMultiplier, 3f, data.itemName);
+
             case ItemEffect.AllWorkAsset:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.WorkAssetPercent, 0.01f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.WorkAssetPercent, 0.01f, data.itemName);
+
             case ItemEffect.AllGamble:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.GambleAssets, 0f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.GambleAssets, 0f, data.itemName);
+
             case ItemEffect.AllLiquidationFloor:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.LiquidationFloor, 0f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.LiquidationFloor, 0f, data.itemName);
+
             case ItemEffect.AllBagSlot:
                 BackpackCapacity += 1;
                 Raise("背包容量 +1");
-                break;
+                return true;
+
             case ItemEffect.AllOrNothing:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.AllOrNothing, 15f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.AllOrNothing, 15f, data.itemName);
+
             case ItemEffect.AllMagnitudeUp:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.MagnitudeUpUpgrade, 1f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.MagnitudeUpUpgrade, 1f, data.itemName);
+
             case ItemEffect.AllMagnitudeSwing:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.MagnitudeSwing, 2f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.MagnitudeSwing, 2f, data.itemName);
+
             case ItemEffect.AllShopSlot:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.ShopSlot, 1f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.ShopSlot, 1f, data.itemName);
+
             case ItemEffect.AllFreezeTimer:
                 Kurumi.Core.AllInClock.Freeze(10f);
                 Raise("ALL IN 倒计时暂停 10 秒");
-                break;
+                return true;
+
             case ItemEffect.AllGrudge:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.GrudgeMagnitude, 0.05f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.GrudgeMagnitude, 0.05f, data.itemName);
+
             case ItemEffect.AllDeadWood:
                 Raise("……什么也没发生");
-                break;
+                return true;
+
             case ItemEffect.AllWeakMind:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.WeakMind, 0.005f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.WeakMind, 0.005f, data.itemName);
+
             case ItemEffect.AllRevive:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.BankruptcyClear, 0f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.BankruptcyClear, 0f, data.itemName);
+
             case ItemEffect.AllTT4:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.DailyMaxPlus, 2f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.DailyMaxPlus, 2f, data.itemName);
+
             case ItemEffect.AllTT2:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.RefillToday, 0f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.RefillToday, 0f, data.itemName);
+
             case ItemEffect.AllLuckyWall:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.LuckyWall, 0f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.LuckyWall, 0f, data.itemName);
+
             case ItemEffect.AllBindKing:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.NextDayForcedFlip, 100f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.NextDayForcedFlip, 100f, data.itemName);
+
             case ItemEffect.AllPerseverance:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.WorkPermanentBonus, 5f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.WorkPermanentBonus, 5f, data.itemName);
+
             case ItemEffect.AllHajia:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.NextFlipPositive, 0f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.NextFlipPositive, 0f, data.itemName);
+
             case ItemEffect.AllClearEvents:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.ClearEvents, 0f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.ClearEvents, 0f, data.itemName);
+
             case ItemEffect.AllGenerateItems:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.GenerateItems, 0f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.GenerateItems, 0f, data.itemName);
+
             case ItemEffect.AllRandomEvent:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.RandomEvent, 0f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.RandomEvent, 0f, data.itemName);
+
             case ItemEffect.AllPauseAtAction:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.PauseAtAction, 0f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.PauseAtAction, 0f, data.itemName);
+
             case ItemEffect.AllSoaring:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.Soaring, 2f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.Soaring, 2f, data.itemName);
+
             case ItemEffect.AllCountdownBonus:
-                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.CountdownBonus, 5f, data.itemName);
-                break;
+                return Kurumi.Core.AllModeEffects.TryApply(
+                    Kurumi.Core.AllEffect.CountdownBonus, 5f, data.itemName);
+
+            default:
+                return false;
         }
     }
 

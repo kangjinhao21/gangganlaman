@@ -16,7 +16,7 @@ namespace Kurumi.Save
         // v3：每日12格行动时间、新版事件数据及推进规则。
         // v4：记录天数模式 / 玩法风格，以及 ALL IN 的贷款、杠杆、道具效果、待生效投资道具。
         // v5：背包容量与实际占用、道具使用台账、ALL IN 长期效果（幸运壁垒 / 涨幅升级 / 每日标记）全部入档。
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         public int version = CurrentVersion;
         public string savedAt = "";
@@ -68,7 +68,8 @@ namespace Kurumi.Save
 
         /// <summary>道具使用台账（小久状态面板里的历史列表）。</summary>
         public string itemLogState = "";
-
+        // 道具每日及整局使用次数。
+        public string itemLimitState = "";
         public void AddBackpack(string itemName, int count)
         {
             backpack.Add(itemName + "|" + count);

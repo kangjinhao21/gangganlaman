@@ -46,10 +46,20 @@ public partial class TimeController : MonoBehaviour
     // 尝试消耗指定数量的行动时间。
     public bool TrySpend(int cost)
     {
-        if (!isActiveAndEnabled || !interactionGate || !interactionGate.CanAct || cost <= 0 || Remaining < cost)
+        if (!isActiveAndEnabled ||
+            !interactionGate ||
+            !interactionGate.CanAct ||
+            cost <= 0 ||
+            Remaining < cost)
+        {
             return false;
+        }
 
         Remaining -= cost;
+
+        // 成功消耗行动时间后解除暂停。
+        if (Kurumi.Core.GameMode.IsAllIn)
+            Kurumi.UI.AllInMode.ResumeAfterAction();
 
         TimeChanged?.Invoke(Remaining);
         TimeSpent?.Invoke(cost);
@@ -119,6 +129,8 @@ public partial class TimeController : MonoBehaviour
         Remaining = DailyMax;
 
         coffeeAddedToday = 0;
+
+        Kurumi.UI.AllInMode.ResumeAfterAction();
 
         DayStarted?.Invoke();
         TimeChanged?.Invoke(Remaining);

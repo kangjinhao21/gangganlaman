@@ -1,4 +1,4 @@
-ï»¿using System;
+using System;
 using Kurumi.UI;
 using UnityEngine;
 using UnityEngine.Events;
@@ -6,71 +6,71 @@ using UnityEngine.Events;
 namespace Kurumi.Economy
 {
     /// <summary>
-    /// ALL IN æ¨¡å¼çš„é’±åŒ…æ‰©å±•ï¼šè´·æ¬¾ + æ æ†è´¦æˆ·ã€‚
-    /// åªåœ¨è¿™ä¸ªæ¨¡å¼é‡Œè¢«æŒ‰é’®å’Œä»·æ ¼è·³åŠ¨é©±åŠ¨ï¼Œæ™®é€šæ¨¡å¼ä¸ç¢°å®ƒã€‚
+    /// ALL IN Ä£Ê½µÄÇ®°üÀ©Õ¹£º´û¿î + ¸Ü¸ËÕË»§¡£
+    /// Ö»ÔÚÕâ¸öÄ£Ê½Àï±»°´Å¥ºÍ¼Û¸ñÌø¶¯Çı¶¯£¬ÆÕÍ¨Ä£Ê½²»ÅöËü¡£
     /// </summary>
     public class MarginAccount : MonoBehaviour
     {
         public enum LoanKind
         {
-            Normal = 0,   // æ™®é€šè´·æ¬¾
-            Usury = 1,    // é«˜åˆ©è´·
+            Normal = 0,   // ÆÕÍ¨´û¿î
+            Usury = 1,    // ¸ßÀû´û
         }
 
         [Serializable]
         public class LoanProduct
         {
-            public string name = "æ™®é€šè´·æ¬¾";
+            public string name = "ÆÕÍ¨´û¿î";
             public decimal limit = 3000m;
-            [Tooltip("æ¯ä¸ªç»“ç®—æ—¥æ”¶å–çš„åˆ©æ¯æ¯”ä¾‹")]
+            [Tooltip("Ã¿¸ö½áËãÈÕÊÕÈ¡µÄÀûÏ¢±ÈÀı")]
             public float dailyRate = 0.05f;
-            [Tooltip("è¯´æ˜æ–‡å­—")]
+            [Tooltip("ËµÃ÷ÎÄ×Ö")]
             public string description = "";
         }
 
-        [Header("è´·æ¬¾äº§å“")]
+        [Header("´û¿î²úÆ·")]
         [SerializeField] private LoanProduct normalLoan = new LoanProduct
         {
-            name = "æ™®é€šè´·æ¬¾",
+            name = "ÆÕÍ¨´û¿î",
             limit = 3000m,
             dailyRate = 0.05f,
-            description = "é¢åº¦ 3000ï¼Œæ¯å¤©ç»“ç®—æ”¶ 5% åˆ©æ¯ã€‚è¿˜ä¸ä¸Šæ—¶ä¼šè¢«å¼ºåˆ¶æ”¶èµ°å…¨éƒ¨èµ„äº§ã€‚",
+            description = "¶î¶È 3000£¬Ã¿Ìì½áËãÊÕ 5% ÀûÏ¢¡£»¹²»ÉÏÊ±»á±»Ç¿ÖÆÊÕ×ßÈ«²¿×Ê²ú¡£",
         };
 
         [SerializeField] private LoanProduct usuryLoan = new LoanProduct
         {
-            name = "é«˜åˆ©è´·",
+            name = "¸ßÀû´û",
             limit = 2000m,
             dailyRate = 0.2f,
-            description = "é¢åº¦ 2000ï¼Œæ¯å¤©ç»“ç®—æ”¶ 20% åˆ©æ¯ã€‚æ¥å¾—å¿«ï¼Œæ­»å¾—ä¹Ÿå¿«ã€‚",
+            description = "¶î¶È 2000£¬Ã¿Ìì½áËãÊÕ 20% ÀûÏ¢¡£À´µÃ¿ì£¬ËÀµÃÒ²¿ì¡£",
         };
 
-        [Header("æ æ†å‚æ•°")]
+        [Header("¸Ü¸Ë²ÎÊı")]
         [SerializeField] private int minMultiplier = 1;
         [SerializeField] private int maxMultiplier = 100;
 
-        [Tooltip("ä¿è¯é‡‘äºåˆ°è¿™ä¸ªæ¯”ä¾‹ä»¥ä¸‹å°±å¼ºåˆ¶å¹³ä»“ï¼ˆ0.3 = åªå‰© 30% ä¿è¯é‡‘ï¼‰")]
+        [Tooltip("±£Ö¤½ğ¿÷µ½Õâ¸ö±ÈÀıÒÔÏÂ¾ÍÇ¿ÖÆÆ½²Ö£¨0.3 = Ö»Ê£ 30% ±£Ö¤½ğ£©")]
         [SerializeField] private float liquidationRatio = 0.3f;
 
-        [Tooltip("ä¿è¯é‡‘äºåˆ°è¿™ä¸ªæ¯”ä¾‹ä»¥ä¸‹æç¤ºè¿½ä¿")]
+        [Tooltip("±£Ö¤½ğ¿÷µ½Õâ¸ö±ÈÀıÒÔÏÂÌáÊ¾×·±£")]
         [SerializeField] private float callRatio = 0.5f;
 
-        [Tooltip("ä¿è¯é‡‘äºåˆ°è¿™ä¸ªæ¯”ä¾‹ä»¥ä¸‹è¿›å…¥è­¦æˆ’")]
+        [Tooltip("±£Ö¤½ğ¿÷µ½Õâ¸ö±ÈÀıÒÔÏÂ½øÈë¾¯½ä")]
         [SerializeField] private float warnRatio = 0.7f;
 
         public static MarginAccount Instance { get; private set; }
 
         public event UnityAction OnChanged;
 
-        // è´·æ¬¾
+        // ´û¿î
         private decimal normalDebt;
         private decimal usuryDebt;
 
-        // æ æ†
+        // ¸Ü¸Ë
         private int multiplier = 1;
-        private decimal marginCash;      // ä¿è¯é‡‘ï¼ˆå ç”¨ä¸­çš„ç°é‡‘ï¼‰
-        private decimal openMargin;      // å¼€ä»“æ—¶çš„ä¿è¯é‡‘ï¼Œç”¨æ¥ç®—ç»´æŒæ‹…ä¿æ¯”ä¾‹
-        private decimal borrowed;        // å€Ÿæ¥çš„é’±ï¼ˆæŒä»“æˆæœ¬é‡Œä¸å«ä¿è¯é‡‘çš„éƒ¨åˆ†ï¼‰
+        private decimal marginCash;      // ±£Ö¤½ğ£¨Õ¼ÓÃÖĞµÄÏÖ½ğ£©
+        private decimal openMargin;      // ¿ª²ÖÊ±µÄ±£Ö¤½ğ£¬ÓÃÀ´ËãÎ¬³Öµ£±£±ÈÀı
+        private decimal borrowed;        // ½èÀ´µÄÇ®£¨³Ö²Ö³É±¾Àï²»º¬±£Ö¤½ğµÄ²¿·Ö£©
         private int leverShares;
         private bool leverOpen;
 
@@ -95,7 +95,7 @@ namespace Kurumi.Economy
         public LoanProduct NormalLoan => normalLoan;
         public LoanProduct UsuryLoan => usuryLoan;
 
-        /// <summary>æŒä»“å¸‚å€¼ + ä¿è¯é‡‘ç°é‡‘ã€‚</summary>
+        /// <summary>³Ö²ÖÊĞÖµ + ±£Ö¤½ğÏÖ½ğ¡£</summary>
         public decimal Collateral
         {
             get
@@ -105,7 +105,7 @@ namespace Kurumi.Economy
             }
         }
 
-        /// <summary>ç»´æŒæ‹…ä¿æ¯”ä¾‹ï¼šæ‹…ä¿ç‰© Ã· è´Ÿå€ºã€‚æ²¡æœ‰è´Ÿå€ºæ—¶è¿”å› 99 è¡¨ç¤ºå®‰å…¨ã€‚</summary>
+        /// <summary>Î¬³Öµ£±£±ÈÀı£ºµ£±£Îï ¡Â ¸ºÕ®¡£Ã»ÓĞ¸ºÕ®Ê±·µ»Ø 99 ±íÊ¾°²È«¡£</summary>
         public decimal Ratio
         {
             get
@@ -116,7 +116,7 @@ namespace Kurumi.Economy
             }
         }
 
-        /// <summary>æ æ†è´¦æˆ·çš„å‡€èµ„äº§ï¼ˆç”¨äºå±•ç¤ºæ”¶ç›Šï¼‰ã€‚</summary>
+        /// <summary>¸Ü¸ËÕË»§µÄ¾»×Ê²ú£¨ÓÃÓÚÕ¹Ê¾ÊÕÒæ£©¡£</summary>
         public decimal Equity
         {
             get
@@ -130,7 +130,7 @@ namespace Kurumi.Economy
         {
             Instance = this;
 
-            // è€å­˜æ¡£/æ—§åœºæ™¯é‡Œå¯èƒ½è¿˜å­˜ç€ 1.x çš„æ¯”å€¼ï¼Œç»Ÿä¸€çº æ­£æˆä¿è¯é‡‘å£å¾„
+            // ÀÏ´æµµ/¾É³¡¾°Àï¿ÉÄÜ»¹´æ×Å 1.x µÄ±ÈÖµ£¬Í³Ò»¾ÀÕı³É±£Ö¤½ğ¿Ú¾¶
             if (liquidationRatio > 1f) liquidationRatio = 0.3f;
             if (callRatio > 1f) callRatio = 0.5f;
             if (warnRatio > 1f) warnRatio = 0.7f;
@@ -143,9 +143,9 @@ namespace Kurumi.Economy
 
         private void Notify() => OnChanged?.Invoke();
 
-        // ================= è´·æ¬¾ =================
+        // ================= ´û¿î =================
 
-        /// <summary>æ€»èµ„äº§ = ç°é‡‘ + æ™®é€šæŒä»“å¸‚å€¼ï¼Œè´·æ¬¾é¢åº¦æŒ‰å®ƒæŠ˜ç®—ã€‚</summary>
+        /// <summary>×Ü×Ê²ú = ÏÖ½ğ + ÆÕÍ¨³Ö²ÖÊĞÖµ£¬´û¿î¶î¶È°´ËüÕÛËã¡£</summary>
         public decimal TotalAssets
         {
             get
@@ -158,7 +158,7 @@ namespace Kurumi.Economy
             }
         }
 
-        /// <summary>è´·å‰æœ¬é‡‘ = æ€»èµ„äº§ âˆ’ å…¨éƒ¨è´Ÿå€ºï¼›å€Ÿåˆ°çš„é’±ä¸ç®—æœ¬é‡‘ï¼Œé¿å…ç”¨è´·æ¥çš„é’±ç»§ç»­è´·ã€‚</summary>
+        /// <summary>´ûÇ°±¾½ğ = ×Ü×Ê²ú ? È«²¿¸ºÕ®£»½èµ½µÄÇ®²»Ëã±¾½ğ£¬±ÜÃâÓÃ´ûÀ´µÄÇ®¼ÌĞø´û¡£</summary>
         public decimal LoanBase
         {
             get
@@ -168,7 +168,7 @@ namespace Kurumi.Economy
             }
         }
 
-        /// <summary>æ™®é€šè´·æ¬¾æœ€å¤šå€Ÿåˆ°æœ¬é‡‘çš„ 100%ï¼ˆ1 å€ï¼‰ï¼Œé«˜åˆ©è´· 1000%ï¼ˆ10 å€ï¼‰ã€‚</summary>
+        /// <summary>ÆÕÍ¨´û¿î×î¶à½èµ½±¾½ğµÄ 100%£¨1 ±¶£©£¬¸ßÀû´û 1000%£¨10 ±¶£©¡£</summary>
         public decimal LoanLimit(LoanKind kind)
         {
             decimal basis = LoanBase;
@@ -180,13 +180,13 @@ namespace Kurumi.Economy
         public bool CanBorrow(LoanKind kind, decimal amount, out string reason)
         {
             reason = null;
-            if (amount <= 0m) { reason = "é‡‘é¢å¿…é¡»å¤§äº 0"; return false; }
-            if (StockController.Instance == null) { reason = "ç»æµç³»ç»Ÿæœªå°±ç»ª"; return false; }
+            if (amount <= 0m) { reason = "½ğ¶î±ØĞë´óÓÚ 0"; return false; }
+            if (StockController.Instance == null) { reason = "¾­¼ÃÏµÍ³Î´¾ÍĞ÷"; return false; }
 
             decimal left = LoanLimit(kind) - LoanDebt(kind);
             if (amount > left)
             {
-                reason = "è¶…å‡ºé¢åº¦ï¼Œè¿˜èƒ½å€Ÿ " + Kurumi.UI.MoneyText.WithSymbol(left);
+                reason = "³¬³ö¶î¶È£¬»¹ÄÜ½è " + Kurumi.UI.MoneyText.WithSymbol(left);
                 return false;
             }
             return true;
@@ -200,7 +200,7 @@ namespace Kurumi.Economy
             else usuryDebt += amount;
 
             StockController.Instance.Money += amount;
-            Debug.Log("[Margin] å€Ÿå…¥ " + (kind == LoanKind.Normal ? "æ™®é€šè´·æ¬¾" : "é«˜åˆ©è´·") + " " + amount.ToString("0") + "ï¼Œå½“å‰æ€»è´Ÿå€º " + TotalDebt.ToString("0"));
+            Debug.Log("[Margin] ½èÈë " + (kind == LoanKind.Normal ? "ÆÕÍ¨´û¿î" : "¸ßÀû´û") + " " + amount.ToString("0") + "£¬µ±Ç°×Ü¸ºÕ® " + TotalDebt.ToString("0"));
             Notify();
             return true;
         }
@@ -223,7 +223,7 @@ namespace Kurumi.Economy
             return true;
         }
 
-        /// <summary>ç»“ç®—æ—¥ï¼šè´·æ¬¾è®¡æ¯ï¼›è´Ÿå€ºè¶…è¿‡å…¨éƒ¨èµ„äº§å°±ç®—è¢«å¼ºåˆ¶æ”¶èµ°ï¼ˆå¤±è´¥ï¼‰ã€‚</summary>
+        /// <summary>½áËãÈÕ£º´û¿î¼ÆÏ¢£»¸ºÕ®³¬¹ıÈ«²¿×Ê²ú¾ÍËã±»Ç¿ÖÆÊÕ×ß£¨Ê§°Ü£©¡£</summary>
         public bool AccrueDailyInterest()
         {
             bool changed = false;
@@ -241,13 +241,13 @@ namespace Kurumi.Economy
             return changed;
         }
 
-        /// <summary>è´Ÿå€ºæ˜¯å¦å·²ç»åƒç©¿å…¨éƒ¨èµ„äº§ï¼ˆè´·æ¬¾å¯¼è‡´çš„å¤±è´¥çº¿ï¼‰ã€‚</summary>
+        /// <summary>¸ºÕ®ÊÇ·ñÒÑ¾­³Ô´©È«²¿×Ê²ú£¨´û¿îµ¼ÖÂµÄÊ§°ÜÏß£©¡£</summary>
         public bool IsDebtCrushing()
         {
             if (StockController.Instance == null) return false;
 
-            // å£å¾„ï¼šç°é‡‘ + æ™®é€šæŒä»“ + æ æ†å‡€èµ„äº§ã€‚æ æ†ä»“ä½é‡Œçš„ä¿è¯é‡‘å’Œæµ®ç›ˆäºéƒ½ç®—ç©å®¶çš„é’±ï¼Œ
-            // æ¼æ‰å®ƒä¼šå‡ºç°ã€Œæ æ†çˆ†èµšå´è¢«åˆ¤å®šè¢«åˆ©æ¯åƒç©¿ã€ã€‚
+            // ¿Ú¾¶£ºÏÖ½ğ + ÆÕÍ¨³Ö²Ö + ¸Ü¸Ë¾»×Ê²ú¡£¸Ü¸Ë²ÖÎ»ÀïµÄ±£Ö¤½ğºÍ¸¡Ó¯¿÷¶¼ËãÍæ¼ÒµÄÇ®£¬
+            // Â©µôËü»á³öÏÖ¡¸¸Ü¸Ë±¬×¬È´±»ÅĞ¶¨±»ÀûÏ¢³Ô´©¡¹¡£
             decimal wealth = StockController.Instance.Money +
                              (StockController.Instance.Stock != null
                                  ? StockController.Instance.Stock.has * StockController.Instance.Stock.price
@@ -256,7 +256,7 @@ namespace Kurumi.Economy
             return TotalDebt > 0m && TotalDebt >= wealth;
         }
 
-        // ================= å­˜æ¡£ =================
+        // ================= ´æµµ =================
 
         [System.Serializable]
         public class AccountState
@@ -283,19 +283,74 @@ namespace Kurumi.Economy
             leverOpen = leverOpen
         });
 
-        public static bool ValidateState(string json)
+        private static bool ValidAccountAmount(float value)
         {
-            if (string.IsNullOrEmpty(json)) return true;   // æ²¡å­˜è¿‡å°±æ˜¯å¹²å‡€çš„
+            if (float.IsNaN(value) ||
+                float.IsInfinity(value) ||
+                value < 0f)
+            {
+                return false;
+            }
+
             try
             {
-                AccountState s = JsonUtility.FromJson<AccountState>(json);
-                if (s == null) return false;
-                if (s.normalDebt < 0f || s.usuryDebt < 0f) return false;
-                if (s.marginCash < 0f || s.borrowed < 0f) return false;
-                if (s.leverShares < 0 || s.multiplier < 0) return false;
-                return true;
+                decimal amount = (decimal)value;
+
+                return amount >= 0m;
             }
-            catch { return false; }
+            catch (OverflowException)
+            {
+                return false;
+            }
+        }
+
+        public static bool ValidateState(string json)
+        {
+            // ·Ç ALL IN Ä£Ê½ÔÊĞíÃ»ÓĞ´û¿î×´Ì¬¡£
+            if (string.IsNullOrEmpty(json))
+                return true;
+
+            try
+            {
+                AccountState s =
+                    JsonUtility.FromJson<AccountState>(json);
+
+                if (s == null)
+                    return false;
+
+                if (!ValidAccountAmount(s.normalDebt) ||
+                    !ValidAccountAmount(s.usuryDebt) ||
+                    !ValidAccountAmount(s.marginCash) ||
+                    !ValidAccountAmount(s.openMargin) ||
+                    !ValidAccountAmount(s.borrowed))
+                {
+                    return false;
+                }
+
+                if (s.multiplier < 1 ||
+                    s.leverShares < 0)
+                {
+                    return false;
+                }
+
+                // ÒÑ¿ª²Ö±ØĞëÓĞÓĞĞ§³Ö²Ö¼°±£Ö¤½ğ¡£
+                if (s.leverOpen)
+                {
+                    return s.leverShares > 0 &&
+                        s.openMargin > 0f &&
+                        s.marginCash > 0f;
+                }
+
+                // Î´¿ª²ÖÊ±²»µÃ²ĞÁô¸Ü¸Ë²ÖÎ»¡£
+                return s.leverShares == 0 &&
+                    s.borrowed == 0f &&
+                    s.marginCash == 0f &&
+                    s.openMargin == 0f;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public bool RestoreState(string json)
@@ -316,7 +371,7 @@ namespace Kurumi.Economy
             return true;
         }
 
-        /// <summary>å¼€æ–°å±€ï¼šæ¸…ç©ºè´Ÿå€ºä¸æ æ†ä»“ä½ï¼ˆè·¨å±€æ®‹ç•™ä¼šæŠŠæ–°æ¡£ç›´æ¥å‹æ­»ï¼‰ã€‚</summary>
+        /// <summary>¿ªĞÂ¾Ö£ºÇå¿Õ¸ºÕ®Óë¸Ü¸Ë²ÖÎ»£¨¿ç¾Ö²ĞÁô»á°ÑĞÂµµÖ±½ÓÑ¹ËÀ£©¡£</summary>
         public void ResetForNewGame()
         {
             normalDebt = 0m;
@@ -330,24 +385,24 @@ namespace Kurumi.Economy
             Notify();
         }
 
-        // ================= æ æ† =================
+        // ================= ¸Ü¸Ë =================
 
         public bool CanOpenLeverage(decimal margin, out string reason)
         {
             reason = null;
-            if (StockController.Instance == null) { reason = "ç»æµç³»ç»Ÿæœªå°±ç»ª"; return false; }
-            if (leverOpen) { reason = "å·²æœ‰æŒä»“ï¼Œå…ˆå¹³ä»“"; return false; }
-            if (margin <= 0m) { reason = "ä¿è¯é‡‘å¿…é¡»å¤§äº 0"; return false; }
-            if (margin > StockController.Instance.Money) { reason = "ç°é‡‘ä¸è¶³"; return false; }
+            if (StockController.Instance == null) { reason = "¾­¼ÃÏµÍ³Î´¾ÍĞ÷"; return false; }
+            if (leverOpen) { reason = "ÒÑÓĞ³Ö²Ö£¬ÏÈÆ½²Ö"; return false; }
+            if (margin <= 0m) { reason = "±£Ö¤½ğ±ØĞë´óÓÚ 0"; return false; }
+            if (margin > StockController.Instance.Money) { reason = "ÏÖ½ğ²»×ã"; return false; }
             if (StockController.Instance.Stock == null || StockController.Instance.Stock.price <= 0m)
             {
-                reason = "è‚¡ä»·å¼‚å¸¸";
+                reason = "¹É¼ÛÒì³£";
                 return false;
             }
             return true;
         }
 
-        /// <summary>ç”¨ margin ç°é‡‘åšä¿è¯é‡‘ï¼ŒæŒ‰ multiplier å€èèµ„å¼€ä»“ã€‚</summary>
+        /// <summary>ÓÃ margin ÏÖ½ğ×ö±£Ö¤½ğ£¬°´ multiplier ±¶ÈÚ×Ê¿ª²Ö¡£</summary>
         public bool OpenLeverage(decimal margin, out string reason)
         {
             if (!CanOpenLeverage(margin, out reason)) return false;
@@ -358,7 +413,7 @@ namespace Kurumi.Economy
             int shares = (int)(total / stock.price);
             if (shares <= 0)
             {
-                reason = "èµ„é‡‘ä¸è¶³ä»¥ä¹°å…¥ 1 è‚¡";
+                reason = "×Ê½ğ²»×ãÒÔÂòÈë 1 ¹É";
                 return false;
             }
 
@@ -370,12 +425,12 @@ namespace Kurumi.Economy
             leverShares = shares;
             leverOpen = true;
 
-            Debug.Log("[Margin] å¼€ä»“ " + multiplier + "xï¼šä¿è¯é‡‘ " + margin.ToString("0") + "ï¼Œå€Ÿå…¥ " + borrowed.ToString("0") + "ï¼ŒæŒä»“ " + shares + " è‚¡");
+            Debug.Log("[Margin] ¿ª²Ö " + multiplier + "x£º±£Ö¤½ğ " + margin.ToString("0") + "£¬½èÈë " + borrowed.ToString("0") + "£¬³Ö²Ö " + shares + " ¹É");
             Notify();
             return true;
         }
 
-        /// <summary>å¹³ä»“ï¼šå–å‡ºæŒä»“ã€è¿˜æ‰å€Ÿæ¥çš„é’±ï¼Œå‰©ä½™å›ç°é‡‘ã€‚</summary>
+        /// <summary>Æ½²Ö£ºÂô³ö³Ö²Ö¡¢»¹µô½èÀ´µÄÇ®£¬Ê£Óà»ØÏÖ½ğ¡£</summary>
         public decimal CloseLeverage()
         {
             if (!leverOpen || StockController.Instance == null) return 0m;
@@ -392,12 +447,12 @@ namespace Kurumi.Economy
             marginCash = 0m;
             openMargin = 0m;
 
-            Debug.Log("[Margin] å¹³ä»“ï¼Œè¿”è¿˜ " + payout.ToString("0.00"));
+            Debug.Log("[Margin] Æ½²Ö£¬·µ»¹ " + payout.ToString("0.00"));
             Notify();
             return payout;
         }
 
-        /// <summary>ã€Œéå†æ­»åœ°è€Œåç”Ÿã€ï¼šæŠŠè´·æ¬¾å€ºåŠ¡æ•´ä½“æŠ¹æ‰ï¼Œç©å®¶å¸¦ç€ç°æœ‰ç°é‡‘ç»§ç»­ã€‚</summary>
+        /// <summary>¡¸±éÀúËÀµØ¶øºóÉú¡¹£º°Ñ´û¿îÕ®ÎñÕûÌåÄ¨µô£¬Íæ¼Ò´ø×ÅÏÖÓĞÏÖ½ğ¼ÌĞø¡£</summary>
         public void ClearDebtForSurvival()
         {
             normalDebt = 0m;
@@ -410,19 +465,19 @@ namespace Kurumi.Economy
             Notify();
         }
 
-        /// <summary>æ¯æ¬¡ä»·æ ¼è·³åŠ¨åè°ƒç”¨ï¼šè·Œç ´å¹³ä»“çº¿å°±çˆ†ä»“ã€‚</summary>
+        /// <summary>Ã¿´Î¼Û¸ñÌø¶¯ºóµ÷ÓÃ£ºµøÆÆÆ½²ÖÏß¾Í±¬²Ö¡£</summary>
         public bool CheckLiquidation()
         {
             if (!leverOpen) return false;
             if (Ratio >= (decimal)liquidationRatio) return false;
 
-            // å±¹ç«‹ä¸å€’ï¼šçˆ†ä»“å‰æŠŠèµ„äº§æ‹‰å›è­¦æˆ’çº¿ï¼ˆ50%ï¼‰ï¼Œæœ¬æ¬¡ä¸å¼ºå¹³ã€‚
+            // ÒÙÁ¢²»µ¹£º±¬²ÖÇ°°Ñ×Ê²úÀ­»Ø¾¯½äÏß£¨50%£©£¬±¾´Î²»Ç¿Æ½¡£
             if (Kurumi.Core.AllModeEffects.TryConsumeLiquidationFloor())
             {
                 decimal need = openMargin * 0.5m - Equity;
                 if (need > 0m) borrowed = System.Math.Max(0m, borrowed - need);
                 Notify();
-                global::SettlementToast.Notify("å±¹ç«‹ä¸å€’ï¼šæŠŠèµ„äº§æ‹‰å›äº†è­¦æˆ’çº¿ã€‚", true);
+                global::SettlementToast.Notify("ÒÙÁ¢²»µ¹£º°Ñ×Ê²úÀ­»ØÁË¾¯½äÏß¡£", true);
                 return false;
             }
 
@@ -430,7 +485,7 @@ namespace Kurumi.Economy
             return true;
         }
 
-        /// <summary>å¼ºå¹³ï¼šæŒä»“è¢«å¼ºåˆ¶å–å‡ºï¼Œå‰©ä¸‹çš„é’±å…ˆè¿˜å€Ÿæ¬¾ã€‚</summary>
+        /// <summary>Ç¿Æ½£º³Ö²Ö±»Ç¿ÖÆÂô³ö£¬Ê£ÏÂµÄÇ®ÏÈ»¹½è¿î¡£</summary>
         public void ForceLiquidate()
         {
             if (!leverOpen || StockController.Instance == null) return;
@@ -448,7 +503,7 @@ namespace Kurumi.Economy
             marginCash = 0m;
             openMargin = 0m;
 
-            Debug.LogWarning("[Margin] çˆ†ä»“ï¼šç»´æŒæ‹…ä¿æ¯”ä¾‹è·Œç ´ " + liquidationRatio + "ï¼Œå¼ºåˆ¶å¹³ä»“è¿”è¿˜ " + left.ToString("0.00"));
+            Debug.LogWarning("[Margin] ±¬²Ö£ºÎ¬³Öµ£±£±ÈÀıµøÆÆ " + liquidationRatio + "£¬Ç¿ÖÆÆ½²Ö·µ»¹ " + left.ToString("0.00"));
             Notify();
             Busted?.Invoke();
         }

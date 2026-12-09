@@ -4,10 +4,18 @@ using UnityEngine;
 
 public partial class MarketEventController
 {
-    public enum ReportRule { Unconfigured, FinalUpChanceComparedWithBase }
+    public enum ReportRule
+    {
+        Unconfigured,
+        FinalUpChanceComparedWithBase
+    }
+
     [SerializeField] private ReportRule reportRule = ReportRule.Unconfigured;
-    [Min(0)] [SerializeField] private float neutralBand;
-    public bool ReportRuleConfigured => reportRule != ReportRule.Unconfigured;
+    [Min(0)][SerializeField] private float neutralBand;
+
+    public bool ReportRuleConfigured =>
+        reportRule != ReportRule.Unconfigured;
+
     public string GetMarketReport()
     {
         // 仅统计尚未到期的真实事件。
@@ -28,12 +36,14 @@ public partial class MarketEventController
             ? "中性"
             : difference > 0 ? "利好" : "利空";
     }
+
     [Serializable]
     public class LiveState
     {
         public string eventId;
         public int nodeId, left, runId;
     }
+
     [Serializable]
     public class State
     {
@@ -44,6 +54,7 @@ public partial class MarketEventController
         // 保存当前轮次的事件抽取标记。
         public List<string> triggeredEventIds = new List<string>();
     }
+
     public State CaptureState()
     {
         var state = new State
@@ -68,41 +79,69 @@ public partial class MarketEventController
             });
         }
 
-        // 保存整局事件触发历史。
+        // 保存当前轮次的事件抽取标记。
         state.triggeredEventIds.AddRange(triggeredEvents);
 
         return state;
     }
+
     private MarketEventDefinition FindDefinition(string id)
     {
         MarketEventDefinition found = null;
         var seen = new HashSet<MarketEventDefinition>();
+
         foreach (var pool in new[] { morningPool, insertPool })
         {
             if (pool == null) continue;
+
             foreach (var item in pool)
             {
-                if (!item || item.eventId != id || !seen.Add(item)) continue;
-                if (found) return null; // 不同资源不能共用 Event Id。
+                if (!item || item.eventId != id || !seen.Add(item))
+                    continue;
+
+                // 不同资源不能共用 Event Id。
+                if (found) return null;
+
                 found = item;
             }
         }
+
         return found;
     }
 
+    // ================= 状态校验 =================
+
+    // 兼容原有单参数调用。
     public bool ValidateState(State state)
     {
         return ValidateState(
-            state, Kurumi.Core.GameMode.Selected);
+            state,
+            Kurumi.Core.GameMode.Selected);
     }
 
+    // 兼容原有双参数调用。
     public bool ValidateState(State state, int modeDays)
     {
-        // 检查基础状态与每日事件额度。
+        return ValidateState(
+            state,
+            modeDays,
+            Kurumi.Core.GameMode.CurrentStyle);
+    }
+
+    // 同时依据天数模式及玩法模式校验。
+    public bool ValidateState(
+        State state,
+        int modeDays,
+        Kurumi.Core.GameMode.Style style)
+    {
+        // 检查基础状态及每日事件额度。
         if (state == null ||
+            !AStageModeRules.IsValidMode(modeDays, style) ||
             !AStageModeRules.IsValidDay(state.day, modeDays) ||
-            state.created < 0 || state.created > maxNewPerDay ||
-            state.inserted < 0 || state.inserted > maxInserts ||
+            state.created < 0 ||
+            state.created > maxNewPerDay ||
+            state.inserted < 0 ||
+            state.inserted > GetInsertCap(style) ||
             state.inserted > state.created ||
             state.runSerial < 0 ||
             state.live == null ||
@@ -110,19 +149,27 @@ public partial class MarketEventController
             state.triggeredEventIds == null)
             return false;
 
-        // 检查整局事件触发历史。
+        // 检查事件触发历史。
         var history = new HashSet<string>();
 
         foreach (var eventId in state.triggeredEventIds)
         {
             if (string.IsNullOrEmpty(eventId) ||
-                !history.Add(eventId) ||
-                !FindDefinition(eventId))
+                !history.Add(eventId))
+                return false;
+
+            var data = FindDefinition(eventId);
+
+            if (!data) return false;
+
+            // 普通及宝宝模式不能存在 ALL IN 专属事件。
+            if (data.allModeOnly &&
+                style != Kurumi.Core.GameMode.Style.AllIn)
                 return false;
         }
 
-        // 7天模式不允许重复事件。
-        // 长周期模式允许循环，运行次数可以超过抽取标记数量。
+        // 7天模式禁止重复抽取。
+        // 长周期模式允许事件循环。
         if (modeDays == 7
             ? history.Count != state.runSerial
             : history.Count > state.runSerial)
@@ -131,6 +178,7 @@ public partial class MarketEventController
         var ids = new HashSet<int>();
         var events = new HashSet<string>();
 
+        // 检查所有活动事件。
         foreach (var saved in state.live)
         {
             if (saved == null ||
@@ -146,38 +194,61 @@ public partial class MarketEventController
             if (!data || data.nodes == null)
                 return false;
 
+            // 检查活动事件是否符合玩法模式。
+            if (data.allModeOnly &&
+                style != Kurumi.Core.GameMode.Style.AllIn)
+                return false;
+
             var node = Array.Find(
                 data.nodes,
-                n => n != null && n.id == saved.nodeId
-            );
+                n => n != null && n.id == saved.nodeId);
 
-            // 活动节点必须至少剩余1格，且不能超过节点初始时长。
+            // 使用与实际运行一致的事件持续时间规则。
             if (node == null ||
                 saved.left < 1 ||
-                saved.left > Mathf.Max(1, node.duration))
+                saved.left > NodeDuration(data, node, style))
                 return false;
         }
-            return state.selectedRunId == 0
+
+        // 检查当前选中的事件是否合法。
+        return state.selectedRunId == 0
             ? state.live.Count == 0
             : ids.Contains(state.selectedRunId);
     }
 
+    // ================= 状态恢复 =================
+
+    // 兼容原有单参数调用。
     public void RestoreState(State state)
     {
         RestoreState(
-            state, Kurumi.Core.GameMode.Selected);
+            state,
+            Kurumi.Core.GameMode.Selected);
     }
 
+    // 兼容原有双参数调用。
     public void RestoreState(State state, int modeDays)
     {
-        if (!ValidateState(state, modeDays))
+        RestoreState(
+            state,
+            modeDays,
+            Kurumi.Core.GameMode.CurrentStyle);
+    }
+
+    // 根据指定天数及玩法模式恢复状态。
+    public void RestoreState(
+        State state,
+        int modeDays,
+        Kurumi.Core.GameMode.Style style)
+    {
+        if (!ValidateState(state, modeDays, style))
             throw new ArgumentException("事件存档无效。");
 
         // 清除读档前的活动事件与触发历史。
         live.Clear();
         triggeredEvents.Clear();
 
-        // 恢复整局已经触发过的事件。
+        // 恢复事件抽取标记。
         foreach (var eventId in state.triggeredEventIds)
         {
             triggeredEvents.Add(eventId);
@@ -201,8 +272,7 @@ public partial class MarketEventController
                 data = data,
                 node = Array.Find(
                     data.nodes,
-                    n => n != null && n.id == saved.nodeId
-                ),
+                    n => n != null && n.id == saved.nodeId),
                 left = saved.left,
                 runId = saved.runId
             };
@@ -215,5 +285,9 @@ public partial class MarketEventController
 
         // 直接恢复状态，不重新触发事件或发布文章。
     }
-    public void RefreshAfterRestore() { RefreshBulletin(); }
+
+    public void RefreshAfterRestore()
+    {
+        RefreshBulletin();
+    }
 }
