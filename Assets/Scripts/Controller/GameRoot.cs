@@ -24,6 +24,14 @@ public class GameRoot : MonoBehaviour
 
     private void Start()
     {
+        // 进游戏场景 = 新开一局（读档除外）：清掉上一局残留的静态道具效果，
+        // 否则商店扩容/背包扩容之类的加成会跨局叠加（表现为「重开后还是 5 个商品」）。
+        if (!Kurumi.Save.SaveSystem.PendingRestore)
+        {
+            Kurumi.Core.AllModeEffects.ResetForNewGame();
+            Kurumi.Core.AllInClock.ResetForNewGame();
+        }
+
         if (StockController.Instance != null) StockController.Instance.InitPlayerModel(playerModel);
         if (WorkController.Instance != null) WorkController.Instance.InitPlayerModel(playerModel);
         if (BackpackController.Instance != null) BackpackController.Instance.InitPlayerModel(playerModel);

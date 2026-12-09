@@ -295,8 +295,12 @@ namespace Kurumi.Save
         /// 读档要等新场景所有 Start 跑完再写数据，否则会被 Start 里的初始化覆盖
         /// （例如 WorkController 在 Start 里把打工次数重置成上限）。
         /// </summary>
+        /// <summary>这次进游戏场景是读档，别把 A/B 静态状态当新局清掉。</summary>
+        public static bool PendingRestore;
+
         public static void LoadDeferred(int slot)
         {
+            PendingRestore = true;
             var go = new GameObject("[SaveLoader]");
             UnityEngine.Object.DontDestroyOnLoad(go);
             go.AddComponent<SaveLoaderHost>().slot = slot;
@@ -311,6 +315,7 @@ namespace Kurumi.Save
                 yield return null;
                 yield return null;
                 Load(slot);
+                PendingRestore = false;
                 UnityEngine.Object.Destroy(gameObject);
             }
         }
