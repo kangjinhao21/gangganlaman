@@ -164,7 +164,7 @@ public partial class MarketEventController : MonoBehaviour
             if (data.allModeOnly && !Kurumi.Core.GameMode.IsAllIn) continue;
 
             // 只抽 ALL IN 专属池时，跳过普通事件
-            if (allOnly && !data.allModeOnly) continue;
+            if ((allOnly || Kurumi.Core.GameMode.IsAllIn) && !data.allModeOnly) continue;
 
             // 夜间专属事件（瓦尔普吉斯之夜）白天不抽
             if (data.nightOnly && !DayNightTheme.IsNight) continue;

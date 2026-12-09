@@ -248,7 +248,7 @@ namespace Kurumi.UI
             if (freezeLeft > 0f)
             {
                 freezeLeft -= Time.unscaledDeltaTime;
-                if (countdownLabel != null) countdownLabel.text = "ALL IN ÊöÇÂÅú " + Mathf.Max(0f, freezeLeft).ToString("0.0") + "s";
+                if (countdownLabel != null) countdownLabel.text = "ALL IN ‘›Õ£ " + Mathf.Max(0f, freezeLeft).ToString("0.0") + "s";
                 return;
             }
 
