@@ -174,7 +174,8 @@ public class StockController : MonoBehaviour
         var stock = playerModel.Stock;
         // ALL IN：结算不自动清仓，股票留到第二天，只清走势
         if (stock != null && stock.has > 0 && !Kurumi.Core.GameMode.IsAllIn) SellStock(stock.has);
-        if (expense > 0m) playerModel.Money -= expense;
+        // 生活费最多扣到 0：负现金会被存档校验判为损坏，也会让 UI 显示成负数
+        if (expense > 0m) playerModel.Money = System.Math.Max(0m, playerModel.Money - expense);
 
         // 投资类道具当日内未用掉就失效（"已激活效果在日终清空"）
         if (InvestmentItemResolver.Instance != null) InvestmentItemResolver.Instance.ClearPending();

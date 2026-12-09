@@ -143,6 +143,7 @@ namespace Kurumi.UI
         private void BeginRun()
         {
             Kurumi.Core.GameMode.MarkPlayed();
+            Kurumi.Core.GameMode.PendingNewRun = true;
             MenuReturn.LoadGame();
         }
 

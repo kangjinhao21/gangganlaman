@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Kurumi.UI;
 using UnityEngine;
 using UnityEngine.Events;
@@ -246,11 +246,88 @@ namespace Kurumi.Economy
         {
             if (StockController.Instance == null) return false;
 
+            // 口径：现金 + 普通持仓 + 杠杆净资产。杠杆仓位里的保证金和浮盈亏都算玩家的钱，
+            // 漏掉它会出现「杠杆爆赚却被判定被利息吃穿」。
             decimal wealth = StockController.Instance.Money +
                              (StockController.Instance.Stock != null
                                  ? StockController.Instance.Stock.has * StockController.Instance.Stock.price
-                                 : 0m);
+                                 : 0m) +
+                             Equity;
             return TotalDebt > 0m && TotalDebt >= wealth;
+        }
+
+        // ================= 存档 =================
+
+        [System.Serializable]
+        public class AccountState
+        {
+            public float normalDebt;
+            public float usuryDebt;
+            public float marginCash;
+            public float openMargin;
+            public float borrowed;
+            public int multiplier;
+            public int leverShares;
+            public bool leverOpen;
+        }
+
+        public string CaptureState() => JsonUtility.ToJson(new AccountState
+        {
+            normalDebt = (float)normalDebt,
+            usuryDebt = (float)usuryDebt,
+            marginCash = (float)marginCash,
+            openMargin = (float)openMargin,
+            borrowed = (float)borrowed,
+            multiplier = multiplier,
+            leverShares = leverShares,
+            leverOpen = leverOpen
+        });
+
+        public static bool ValidateState(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return true;   // 没存过就是干净的
+            try
+            {
+                AccountState s = JsonUtility.FromJson<AccountState>(json);
+                if (s == null) return false;
+                if (s.normalDebt < 0f || s.usuryDebt < 0f) return false;
+                if (s.marginCash < 0f || s.borrowed < 0f) return false;
+                if (s.leverShares < 0 || s.multiplier < 0) return false;
+                return true;
+            }
+            catch { return false; }
+        }
+
+        public bool RestoreState(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return true;
+            if (!ValidateState(json)) return false;
+
+            AccountState s = JsonUtility.FromJson<AccountState>(json);
+            normalDebt = (decimal)s.normalDebt;
+            usuryDebt = (decimal)s.usuryDebt;
+            marginCash = (decimal)s.marginCash;
+            openMargin = (decimal)s.openMargin;
+            borrowed = (decimal)s.borrowed;
+            multiplier = s.multiplier;
+            leverShares = s.leverShares;
+            leverOpen = s.leverOpen;
+            Notify();
+            return true;
+        }
+
+        /// <summary>开新局：清空负债与杠杆仓位（跨局残留会把新档直接压死）。</summary>
+        public void ResetForNewGame()
+        {
+            normalDebt = 0m;
+            usuryDebt = 0m;
+            marginCash = 0m;
+            openMargin = 0m;
+            borrowed = 0m;
+            multiplier = 1;
+            leverShares = 0;
+            leverOpen = false;
+            Notify();
         }
 
         // ================= 杠杆 =================

@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -126,6 +126,17 @@ public class GameResultPanel : MonoBehaviour
 
         LastEnding = EndingKind.Bankruptcy;
         Show(bankruptTitle, string.Format(bankruptBodyFormat, day, debt), bankruptColor);
+    }
+
+    /// <summary>
+    /// I05：外部（例如利息吃穿、贷款失败）直接给结局时用这个。
+    /// 旧入口 Show() 依赖 LastEnding，默认值恰好是 NormalVictory，
+    /// 结果破产结局会走成"胜利"：解锁模式 + 播放胜利音效 + 换主菜单胜利背景。
+    /// </summary>
+    public void ShowEnding(EndingKind kind, string title, string body, Color titleColor)
+    {
+        LastEnding = kind;
+        Show(title, body, titleColor);
     }
 
     public void Show(string title, string body, Color titleColor)

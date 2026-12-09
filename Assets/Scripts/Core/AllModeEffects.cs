@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace Kurumi.Core
@@ -238,6 +238,107 @@ namespace Kurumi.Core
             return true;
         }
 
+        // ================= 存档 / 跨局复位 =================
+
+        [System.Serializable]
+        public class EffectState
+        {
+            public float workMultiplier;
+            public bool workOnlyToday;
+            public float volatilityMultiplier;
+            public bool flipLockedToday;
+            public bool buyLockedToday;
+            public float forcedDelta;
+            public int forcedLeft;
+            public float timeDriftMultiplier;
+            public float workAssetPercent;
+            public float workAssetMinimum;
+            public int bagBonus;
+            public int shopBonus;
+            public float grudgeFactor;
+            public bool liquidationFloor;
+            public bool bankruptcyClear;
+            public bool rescueUsed;
+            public float lastFlipPercent;
+            public bool hasLastFlip;
+            public float nextMagnitudeBonus;
+        }
+
+        public static string CaptureState() => JsonUtility.ToJson(new EffectState
+        {
+            workMultiplier = workMultiplier,
+            workOnlyToday = workOnlyToday,
+            volatilityMultiplier = volatilityMultiplier,
+            flipLockedToday = flipLockedToday,
+            buyLockedToday = buyLockedToday,
+            forcedDelta = forcedDelta,
+            forcedLeft = forcedLeft,
+            timeDriftMultiplier = timeDriftMultiplier,
+            workAssetPercent = workAssetPercent,
+            workAssetMinimum = workAssetMinimum,
+            bagBonus = BagBonus,
+            shopBonus = ShopBonus,
+            grudgeFactor = grudgeFactor,
+            liquidationFloor = liquidationFloor,
+            bankruptcyClear = bankruptcyClear,
+            rescueUsed = rescueUsed,
+            lastFlipPercent = lastFlipPercent,
+            hasLastFlip = hasLastFlip,
+            nextMagnitudeBonus = nextMagnitudeBonus
+        });
+
+        public static bool ValidateState(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return true;
+            try { return JsonUtility.FromJson<EffectState>(json) != null; }
+            catch { return false; }
+        }
+
+        public static void RestoreState(string json)
+        {
+            if (string.IsNullOrEmpty(json) || !ValidateState(json)) return;
+
+            EffectState s = JsonUtility.FromJson<EffectState>(json);
+            workMultiplier = s.workMultiplier <= 0f ? 1f : s.workMultiplier;
+            workOnlyToday = s.workOnlyToday;
+            volatilityMultiplier = s.volatilityMultiplier <= 0f ? 1f : s.volatilityMultiplier;
+            flipLockedToday = s.flipLockedToday;
+            buyLockedToday = s.buyLockedToday;
+            forcedDelta = s.forcedDelta;
+            forcedLeft = s.forcedLeft;
+            timeDriftMultiplier = s.timeDriftMultiplier <= 0f ? 1f : s.timeDriftMultiplier;
+            workAssetPercent = s.workAssetPercent;
+            workAssetMinimum = s.workAssetMinimum;
+            BagBonus = s.bagBonus;
+            ShopBonus = s.shopBonus;
+            grudgeFactor = s.grudgeFactor;
+            liquidationFloor = s.liquidationFloor;
+            bankruptcyClear = s.bankruptcyClear;
+            rescueUsed = s.rescueUsed;
+            lastFlipPercent = s.lastFlipPercent;
+            hasLastFlip = s.hasLastFlip;
+            nextMagnitudeBonus = s.nextMagnitudeBonus;
+        }
+
+        /// <summary>
+        /// 开新局 / 回主菜单时把长期道具效果也清掉。
+        /// 这些是静态字段，不清会像 GameResultPanel.AnyShown 那样残留到下一局。
+        /// </summary>
+        public static void ResetForNewGame()
+        {
+            OnNewDay();
+            BagBonus = 0;
+            ShopBonus = 0;
+            grudgeFactor = 0f;
+            liquidationFloor = false;
+            bankruptcyClear = false;
+            rescueUsed = false;
+            lastFlipPercent = 0f;
+            hasLastFlip = false;
+            nextMagnitudeBonus = 0f;
+            AllInClock.TakePending();
+        }
+
         public static string Describe()
         {
             var sb = new System.Text.StringBuilder();
@@ -263,6 +364,9 @@ namespace Kurumi.Core
         static float pending;
 
         public static void Freeze(float seconds) => pending += Mathf.Max(0f, seconds);
+
+        /// <summary>新开一局时清掉待冻结的时间（静态状态不会随场景重载复位）。</summary>
+        public static void ResetForNewGame() => pending = 0f;
 
         public static float TakePending()
         {

@@ -135,7 +135,7 @@ namespace Kurumi.Integration
                 var result = FindAnyObjectByType<GameResultPanel>();
                 if (result != null)
                 {
-                    result.Show("被利息吃穿了……",
+                    result.ShowEnding(GameResultPanel.EndingKind.Bankruptcy, "被利息吃穿了……",
                         "结算日的利息已经超过你全部资产，贷款方收走了剩下的东西。\n" +
                         "借得快，还得更快。",
                         new Color(0.86f, 0.36f, 0.34f, 1f));
@@ -156,6 +156,19 @@ namespace Kurumi.Integration
             Debug.Log($"[Integration] Settlement ready for display: day {LastSettlement.Day}.", this);
             // T00-T02 preserve existing UI; a settlement view can subscribe later.
             SettlementReadyForDisplay?.Invoke(LastSettlement);
+        }
+
+        /// <summary>
+        /// I03：读档时同步日号与阶段。只改状态、不重放结算，
+        /// 否则读档会把生活费再扣一次、把日初事件再触发一遍。
+        /// </summary>
+        public void RestoreDayState(int day, bool settled)
+        {
+            ledger.Restore(day, settled);
+            DayLocked = settled;
+            pendingPresentation = false;
+            RefreshControls();
+            NewDayStarted?.Invoke(CurrentDay);
         }
 
         public void StartNextDay() { TryStartNextDay(); }

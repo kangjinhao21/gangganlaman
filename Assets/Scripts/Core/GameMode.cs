@@ -121,6 +121,9 @@ namespace Kurumi.Core
         }
 
         /// <summary>宝宝模式：文案直接给出事件的涨跌影响与真假，状态面板也显示真实概率。</summary>
+        /// <summary>点了「新游戏」后置位；游戏场景启动时消费一次，用来清掉不随场景重载的静态状态。</summary>
+        public static bool PendingNewRun { get; set; }
+
         public static bool BabyUnlocked =>
             PlayedOnce || HasUnlockedBeyondDefault;
 
@@ -166,6 +169,36 @@ namespace Kurumi.Core
         }
 
         public static int ToDueDay(int days) => days == Infinite ? int.MaxValue : days;
+
+        /// <summary>I01：天数模式 + 玩法风格是否合法（读档/存档校验用）。</summary>
+        public static bool IsValidMode(int days, Style style)
+        {
+            return System.Array.IndexOf(Order, days) >= 0 &&
+                System.Enum.IsDefined(typeof(Style), style);
+        }
+
+        /// <summary>I01：某一天在该天数模式下是否合法。</summary>
+        public static bool IsValidDay(int day, int days)
+        {
+            return day >= 1 && System.Array.IndexOf(Order, days) >= 0 && day <= ToDueDay(days);
+        }
+
+        /// <summary>
+        /// I01：读档时直接恢复到存档里的模式。不做解锁检查——
+        /// 存档本身就是"玩家已经拥有这个模式"的证据，否则长周期存档在换机器后会读不开。
+        /// </summary>
+        public static bool TryRestoreRunMode(int days, Style style)
+        {
+            if (!IsValidMode(days, style)) return false;
+
+            selected = days;
+            PlayerPrefs.SetInt(SelectedKey, days);
+            PlayerPrefs.SetInt(StyleKey, (int)style);
+            PlayerPrefs.SetInt(BabyStyleKey, style == Style.Baby ? 1 : 0);
+            PlayerPrefs.SetInt(UnlockPrefix + days, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
 
         /// <summary>
         /// 各模式初始欠款。天数越长，总欠款越高，但摊到每一天反而更宽松，

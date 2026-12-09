@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -27,6 +27,36 @@ public class InvestmentItemResolver : MonoBehaviour
     ItemData pending;
 
     public bool HasPending => pending != null;
+
+    // ================= 存档 =================
+
+    /// <summary>待生效道具用名字存档，读档时再回查 ItemsDic（对象引用不能进 JSON）。</summary>
+    public string CaptureState() => pending != null ? pending.itemName : "";
+
+    public static bool ValidateState(string itemName) => true;
+
+    public bool TryRestoreState(string itemName)
+    {
+        if (string.IsNullOrEmpty(itemName))
+        {
+            pending = null;
+            return true;
+        }
+
+        ItemsDic dic = ItemsDic.Instance;
+        ItemData template = dic != null ? dic.GetItemByName(itemName) : null;
+        if (template == null)
+        {
+            Debug.LogWarning("[Investment] 存档里的待生效道具找不到：" + itemName);
+            return false;
+        }
+
+        pending = template;
+        return true;
+    }
+
+    /// <summary>开新局：清掉上一局没兑现的待生效道具。</summary>
+    public void ResetForNewGame() => pending = null;
     public string PendingName => pending != null ? pending.itemName : null;
 
     private void Awake()
@@ -106,14 +136,21 @@ public class InvestmentItemResolver : MonoBehaviour
         {
             case ItemEffect.StopLoss:
             {
-                // 只保护本金 1000 以内的部分：最大亏损 = 覆盖本金 × 8%
-                decimal maxLoss = covered * (decimal)(stopLossMaxDropPercent / 100f);
-                decimal loss = position * (decimal)(-percent / 100f);
-                if (percent < 0f && loss > maxLoss && position > 0m)
+                // 只保护本金 1000 以内的那部分：覆盖部分最多亏 8%，未覆盖部分按原跌幅照常亏。
+                if (percent < 0f && position > 0m)
                 {
-                    float cappedPercent = -(float)(maxLoss / position * 100m);
-                    Debug.Log($"[Investment] 止损协议生效：{percent:0.##}% 截断为 {cappedPercent:0.##}%（覆盖本金 ¥{covered:0.00}）");
-                    percent = cappedPercent;
+                    decimal lossPct = (decimal)(-percent / 100f);
+                    decimal capPct = (decimal)(stopLossMaxDropPercent / 100f);
+                    decimal uncovered = position - covered;
+                    decimal totalLoss = covered * System.Math.Min(lossPct, capPct) + uncovered * lossPct;
+                    decimal rawLoss = position * lossPct;
+                    bool capped = totalLoss < rawLoss;
+                    float cappedPercent = -(float)(totalLoss / position * 100m);
+                    if (capped)
+                    {
+                        Debug.Log($"[Investment] 止损协议生效：{percent:0.##}% 截断为 {cappedPercent:0.##}%（覆盖本金 ¥{covered:0.00}，未覆盖 ¥{uncovered:0.00}）");
+                        percent = cappedPercent;
+                    }
                 }
                 break;
             }

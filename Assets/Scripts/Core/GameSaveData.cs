@@ -14,12 +14,19 @@ namespace Kurumi.Save
         /// v2：加入 A 侧快照（时间 / 牌阵 / 市场事件 / 阅读器），与 B 数据写在同一个槽位。
         /// </summary>
         // v3：每日12格行动时间、新版事件数据及推进规则。
-        public const int CurrentVersion = 3;
+        // v4：记录天数模式 / 玩法风格，以及 ALL IN 的贷款、杠杆、道具效果、待生效投资道具。
+        public const int CurrentVersion = 4;
 
         public int version = CurrentVersion;
         public string savedAt = "";
 
         public int day = 1;
+
+        /// <summary>天数模式：7 / 21 / 60 / 365 / 0（无限期）。</summary>
+        public int modeDays = 7;
+
+        /// <summary>玩法风格：0 普通、1 宝宝、2 ALL IN。</summary>
+        public int style = 0;
         public int timeRemaining = 12;
         public int timeMax = 12;
         public int workCount = 2;
@@ -41,6 +48,18 @@ namespace Kurumi.Save
         /// 时间 / 牌阵 / 市场事件 / 阅读器 全在里面；B 不再自己推算这些状态。
         /// </summary>
         public string aState = "";
+
+        /// <summary>ALL IN 倒计时状态（AllInMode.CaptureState）。其他风格为空。</summary>
+        public string allInState = "";
+
+        /// <summary>贷款 / 杠杆账户（MarginAccount.CaptureState）。</summary>
+        public string marginState = "";
+
+        /// <summary>ALL IN 静态道具效果（AllModeEffects.CaptureState）。</summary>
+        public string allModeState = "";
+
+        /// <summary>已激活、等待翻牌生效的投资道具（InvestmentItemResolver.CaptureState）。</summary>
+        public string investmentState = "";
 
         public void AddBackpack(string itemName, int count)
         {

@@ -26903,13 +26903,9 @@ MonoBehaviour:
   - "\u53EA\u6709\u629B\u5374\u7406\u6027\u624D\u662F\u771F\u6B63\u7684\u535A\u5F08\u2026\u2026"
   - "\u6240\u6709\uFF0C\u6216\u4E00\u65E0\u6240\u6709\uFF01"
   countdownLabel: {fileID: 574564483}
-  countdownRoot: {fileID: 772033571}
-  interactionGate: {fileID: 24111487}
-  extraPanels:
-  - {fileID: 311051837}
-  - {fileID: 674742433}
-  - {fileID: 1952771164}
-  - {fileID: 189411223}
+  countdownRoot: {fileID: 0}
+  interactionGate: {fileID: 0}
+  extraPanels: []
 --- !u!1 &1619493036
 GameObject:
   m_ObjectHideFlags: 0
@@ -29838,7 +29834,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 23
+  m_fontSize: 23.05
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -37383,7 +37379,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2665782120600793128, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -14.314346
+      value: -14.314331
       objectReference: {fileID: 0}
     - target: {fileID: 2711230859727786714, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_IsActive

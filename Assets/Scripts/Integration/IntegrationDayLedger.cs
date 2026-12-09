@@ -1,4 +1,4 @@
-namespace Kurumi.Integration
+﻿namespace Kurumi.Integration
 {
     // Pure state guard: reserve each transition before calling legacy code.
     public sealed class IntegrationDayLedger
@@ -9,6 +9,18 @@ namespace Kurumi.Integration
         public int SettlementCount { get; private set; }
         public int AdvanceCount { get; private set; }
         public DayPhase Phase { get; private set; } = DayPhase.Active;
+
+        /// <summary>
+        /// I03：读档时直接恢复日号与阶段，不走 TryBegin* 那套状态机。
+        /// settled=true 表示这一天已经结算过、正等玩家点「进入次日」。
+        /// </summary>
+        public void Restore(int day, bool settled)
+        {
+            if (day < 1) throw new System.ArgumentOutOfRangeException(nameof(day));
+            Day = day;
+            SettlementCount = settled ? System.Math.Max(SettlementCount, 1) : SettlementCount;
+            Phase = settled ? DayPhase.Settled : DayPhase.Active;
+        }
 
         public bool TryBeginSettlement()
         {

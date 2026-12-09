@@ -105,13 +105,58 @@ namespace Kurumi.Save
             }
 
             data.aState = aJson;
+            data.modeDays = Kurumi.Core.GameMode.Selected;
+            data.style = (int)Kurumi.Core.GameMode.CurrentStyle;
+            CaptureSubsystems(data);
+
+            data.savedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            return WriteAtomic(slot, data);
+        }
+
+        /// <summary>
+        /// 读档前先问一句"这个槽能不能读"，用来在界面上禁用/标注旧版存档，
+        /// 避免先重载场景、再在加载器里静默失败（玩家只看到回到第一天的画面）。
+        /// </summary>
+        /// <summary>把 ALL IN 的运行状态一并拍进存档（Q01）。</summary>
+        private static void CaptureSubsystems(GameSaveData data)
+        {
+            var allIn = UnityEngine.Object.FindAnyObjectByType<Kurumi.UI.AllInMode>();
+            if (allIn != null && Kurumi.Core.GameMode.IsAllIn)
+                data.allInState = JsonUtility.ToJson(allIn.CaptureState());
+
+            var margin = Kurumi.Economy.MarginAccount.Instance;
+            if (margin != null) data.marginState = margin.CaptureState();
+
+            data.allModeState = Kurumi.Core.AllModeEffects.CaptureState();
+
+            InvestmentItemResolver invest = InvestmentItemResolver.Instance;
+            if (invest != null) data.investmentState = invest.CaptureState();
+        }
+
+        /// <summary>
+        /// Q12：先写临时文件 + 回读自检，再备份旧档、替换正式文件。
+        /// 直接覆盖写在断电/杀进程时会留下半截 JSON，那才是玩家真正会丢档的原因。
+        /// </summary>
+        private static bool WriteAtomic(int slot, GameSaveData data)
+        {
+            string json = JsonUtility.ToJson(data, true);
+
+            GameSaveData check = JsonUtility.FromJson<GameSaveData>(json);
+            if (check == null || !Validate(check))
+                return Fail("保存前自检没通过：" + (LastError ?? "数据不合法"));
 
             try
             {
                 Directory.CreateDirectory(Folder);
-                data.savedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-                File.WriteAllText(PathFor(slot), JsonUtility.ToJson(data, true), new System.Text.UTF8Encoding(false));
-                Debug.Log("[Save] 已保存到槽位 " + slot + "：" + PathFor(slot));
+                string path = PathFor(slot);
+                string tmp = path + ".tmp";
+                File.WriteAllText(tmp, json, new System.Text.UTF8Encoding(false));
+
+                if (File.Exists(path)) File.Copy(path, path + ".bak", true);
+                if (File.Exists(path)) File.Delete(path);
+                File.Move(tmp, path);
+
+                Debug.Log("[Save] 已保存到槽位 " + slot + "：" + path);
                 return true;
             }
             catch (Exception e)
@@ -121,10 +166,6 @@ namespace Kurumi.Save
             }
         }
 
-        /// <summary>
-        /// 读档前先问一句"这个槽能不能读"，用来在界面上禁用/标注旧版存档，
-        /// 避免先重载场景、再在加载器里静默失败（玩家只看到回到第一天的画面）。
-        /// </summary>
         public static bool CanLoad(int slot, out string error)
         {
             GameSaveData data = Peek(slot);
@@ -143,6 +184,18 @@ namespace Kurumi.Save
             if (string.IsNullOrEmpty(data.aState))
             {
                 error = "旧版存档不含 A 侧数据（v1），无法安全读取，请开新档";
+                return false;
+            }
+
+            if (!Kurumi.Economy.MarginAccount.ValidateState(data.marginState))
+            {
+                error = "存档里的贷款 / 杠杆状态已损坏";
+                return false;
+            }
+
+            if (!Kurumi.Core.AllModeEffects.ValidateState(data.allModeState))
+            {
+                error = "存档里的 ALL IN 道具状态已损坏";
                 return false;
             }
 
@@ -174,14 +227,19 @@ namespace Kurumi.Save
             if (data.version != GameSaveData.CurrentVersion)
                 return Fail("存档版本不兼容，请开启新游戏。");
 
-            if (data.day < 1 || data.day > 7) return Fail("天数 " + data.day + " 越界");
+            if (!Kurumi.Core.GameMode.IsValidMode(data.modeDays, (Kurumi.Core.GameMode.Style)data.style))
+                return Fail("存档模式非法：" + data.modeDays + " 天 / 风格 " + data.style);
+
+            if (!Kurumi.Core.GameMode.IsValidDay(data.day, data.modeDays))
+                return Fail("第 " + data.day + " 天超出 " + Kurumi.Core.GameMode.Label(data.modeDays) + " 模式的合法范围");
             if (data.timeMax != 12) return Fail("每日时间上限 " + data.timeMax + " 不符合要求");
             if (data.timeRemaining < 0 || data.timeRemaining > data.timeMax)
                 return Fail("剩余时间 " + data.timeRemaining + " 不在 0~" + data.timeMax + " 之间");
 
             if (data.money < 0f) return Fail("现金为负：" + data.money);
             if (data.debt < 0f) return Fail("债务为负：" + data.debt);
-            if (data.debtDay < 1 || data.debtDay > 7) return Fail("债务天数 " + data.debtDay + " 越界");
+            if (data.debtDay < 1 || data.debtDay > Kurumi.Core.GameMode.ToDueDay(data.modeDays))
+                return Fail("债务天数 " + data.debtDay + " 越界");
             if (data.workCount < 0 || data.workCount > 2) return Fail("打工次数 " + data.workCount + " 越界");
             if (data.stockPrice <= 0f) return Fail("股价 " + data.stockPrice + " 非正数");
             if (data.stockShares < 0) return Fail("持股数 " + data.stockShares + " 为负");
@@ -240,6 +298,7 @@ namespace Kurumi.Save
             {
                 string path = PathFor(i);
                 if (!File.Exists(path)) continue;
+                if (!CanLoad(i, out _)) continue;   // Q13：按修改时间挑到的可能是坏档/旧档
 
                 DateTime time = File.GetLastWriteTime(path);
                 if (time > bestTime)
@@ -316,6 +375,10 @@ namespace Kurumi.Save
         {
             if (!Validate(data)) return false;
 
+            // Q01：先把模式恢复回存档里的那一档，否则场景里的初始化会按当前选择跑
+            if (!Kurumi.Core.GameMode.TryRestoreRunMode(data.modeDays, (Kurumi.Core.GameMode.Style)data.style))
+                return Fail("存档里的模式无法恢复");
+
             PlayerModel player = GameRoot.CurrentPlayer;
             if (player == null)
             {
@@ -356,6 +419,9 @@ namespace Kurumi.Save
                     return false;
                 }
 
+                // 3. ALL IN 子系统（Q01 / Q10 / Q11）
+                ApplySubsystems(data);
+
                 Debug.Log("[Save] 已读档：第 " + data.day + " 天，现金 " + data.money.ToString("0.00"));
                 return true;
             }
@@ -365,13 +431,38 @@ namespace Kurumi.Save
             }
         }
 
+        private static void ApplySubsystems(GameSaveData data)
+        {
+            var margin = Kurumi.Economy.MarginAccount.Instance;
+            if (margin != null) margin.RestoreState(data.marginState);
+
+            Kurumi.Core.AllModeEffects.RestoreState(data.allModeState);
+
+            InvestmentItemResolver invest = InvestmentItemResolver.Instance;
+            if (invest != null) invest.TryRestoreState(data.investmentState);
+
+            var allIn = UnityEngine.Object.FindAnyObjectByType<Kurumi.UI.AllInMode>();
+            if (allIn != null && Kurumi.Core.GameMode.IsAllIn && !string.IsNullOrEmpty(data.allInState))
+            {
+                try
+                {
+                    var state = JsonUtility.FromJson<Kurumi.UI.AllInMode.State>(data.allInState);
+                    if (allIn.ValidateState(state)) allIn.RestoreState(state);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[Save] ALL IN 状态恢复失败：" + e.Message);
+                }
+            }
+        }
+
         /// <summary>
         /// 只恢复 B 自己负责的数据。刻意不碰 TimeController：
         /// 时间属于 A 快照，用 ResetDay/TrySpend 写会触发 DayStarted/TimeSpent，把日初和事件重演一遍。
         /// </summary>
         private static void ApplyOwn(GameSaveData data, PlayerModel player)
         {
-            ApplyDay(data.day);
+            ApplyDay(data.day, data.settled);
 
             player.Money = (decimal)data.money;
             player.Stock.price = (decimal)data.stockPrice;
@@ -437,8 +528,16 @@ namespace Kurumi.Save
         /// <summary>直接写 ledger.Day，然后手动发一次 NewDayStarted，让天数 UI 刷新。</summary>
         private static void ApplyDay(int day)
         {
+            ApplyDay(day, false);
+        }
+
+        private static void ApplyDay(int day, bool settled)
+        {
             var bridge = UnityEngine.Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
             if (bridge == null) return;
+
+            bridge.RestoreDayState(day, settled);
+            if (true) return;
 
             FieldInfo ledgerField = bridge.GetType().GetField("ledger", BindingFlags.Instance | BindingFlags.NonPublic);
             object ledger = ledgerField?.GetValue(bridge);
