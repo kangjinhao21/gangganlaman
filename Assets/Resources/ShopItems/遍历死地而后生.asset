@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -18,9 +18,9 @@ MonoBehaviour:
   timely: 0
   canUse: 1
   size: 1
-  price: 200
+  price: 2200
   unlockDay: 1
-  shopWeight: 100
+  shopWeight: 8
   allModeOnly: 1
   effect: 19
   text: "\u7834\u4EA7\u65F6\u89E6\u53D1\uFF1A\u4FDD\u4F4F\u672C\u91D1\u5E76\u6E05\u7A7A\u8D1F\u503A\uFF0C\u8D44\u4EA7\u81F3\u5C11 5000\u3002"
