@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be52e55b35d07d742804fee259d860fe, type: 3}
+  m_Name: all_work_boring
+  m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
+  eventId: all_work_boring
+  isTrueEvent: 1
+  crossesDays: 0
+  allModeOnly: 1
+  nodes:
+  - id: 1
+    parentId: 0
+    duration: 1
+    allEffect: 3
+    allParam: 2
+    upChancePoints: 0
+    upMagnitudePoints: 0
+    downMagnitudePoints: 0
+    headline: "\u8001\u5B9E\u8D5A\u94B1\u5F88\u67AF\u71E5\u5427"
+    bulletinBody: "\u4ECA\u5929\u4E0D\u6298\u817E\uFF0C\u53EA\u5B89\u5B89\u9759\u9759\u8D5A\u70B9\u94B1\u2014\u2014\u4F46\u5E02\u573A\u4F1A\u6298\u817E\u4F60\u3002"
+    news: "\u3010\u5E02\u573A\u63D0\u793A\u3011\u4ECA\u5929\u6CE2\u52A8\u52A0\u500D\uFF0C\u6DA8\u5F97\u66F4\u591A\uFF0C\u4E5F\u8DCC\u5F97\u66F4\u72E0\u3002"
+    chat: "\u7FA4\u91CC\uFF1A\u4ECA\u5929\u8FD9\u76D8\u5B50\u6709\u70B9\u6296\uFF0C\u5750\u7A33\u4E86\u3002"
+    mail: "\u90AE\u4EF6\uFF1A\u98CE\u63A7\u63D0\u9192\uFF0C\u672C\u65E5\u6CE2\u52A8\u5E45\u5EA6\u653E\u5927\u4E00\u500D\u3002"
+    dm: "\u79C1\u804A\uFF1A\u4ECA\u5929\u8981\u4E48\u7FFB\u500D\uFF0C\u8981\u4E48\u8170\u65A9\uFF0C\u6CA1\u6709\u4E2D\u95F4\u6001\u3002"

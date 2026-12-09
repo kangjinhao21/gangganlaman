@@ -37375,7 +37375,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2665782120600793128, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -14.314148
+      value: -14.314087
       objectReference: {fileID: 0}
     - target: {fileID: 2711230859727786714, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_IsActive
@@ -43656,6 +43656,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4f952526439de224097fa7efe8004fb0, type: 2}
   - {fileID: 11400000, guid: eeba646f94def3f488aabbd1e17c6afe, type: 2}
   - {fileID: 11400000, guid: ef6f1b839ba0fe541ae33d471f7dbd4d, type: 2}
+  - {fileID: 11400000, guid: 50fffdab4e2f88e45aab9e2e60e3e993, type: 2}
+  - {fileID: 11400000, guid: 576fa3be35fbad34c8ea777ba3cd878f, type: 2}
+  - {fileID: 11400000, guid: 7767ca020a59bcb49a3334da661eedf0, type: 2}
+  - {fileID: 11400000, guid: 2f8a98739a116904687f3a59044ea6dc, type: 2}
+  - {fileID: 11400000, guid: 2a19ee70e01ac2a4f901ee1a54c4b932, type: 2}
+  - {fileID: 11400000, guid: 159d29c5b4c030a44bdfdc282834d465, type: 2}
   morningCount: 1
   maxInserts: 1
   maxActive: 2
