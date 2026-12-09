@@ -31,7 +31,8 @@ namespace Kurumi.Core
         LuckyWall,           // 持有期间所有跌幅翻成涨幅
         Curse,               // 当天所有正面结果翻成负面
         DailyMaxPlus,        // 每天时间上限永久 +N
-        RefillToday          // 立刻回满今天的时间
+        RefillToday,         // 立刻回满今天的时间
+        NextDayForcedFlip    // 直接结束今天，换明天第一次翻牌必涨/必跌 param%
     }
 
     /// <summary>
@@ -66,6 +67,8 @@ namespace Kurumi.Core
         static int rampLeft;
         static int rampN = 1;
         static float rampSign = 1f;
+        static bool nextFlipForced;
+        static float nextFlipForcedPercent;
 
         // 上一次翻牌结果，供「强者思维 / 弱者思维」判断
         static float lastFlipPercent;
@@ -83,6 +86,8 @@ namespace Kurumi.Core
             rampLeft = 0;
             rampN = 1;
             rampSign = 1f;
+            nextFlipForced = false;
+            nextFlipForcedPercent = 0f;
             nextMagnitudeBonus = 0f;
         }
 
@@ -132,6 +137,12 @@ namespace Kurumi.Core
         public static float AdjustFlipPercent(float percent)
         {
             if (!Enabled) return percent;
+
+            if (nextFlipForced)
+            {
+                nextFlipForced = false;
+                return nextFlipForcedPercent;
+            }
 
             if (forcedLeft > 0)
             {
@@ -280,6 +291,24 @@ namespace Kurumi.Core
                     break;
                 case AllEffect.DailyMaxPlus:
                     if (TimeController.Instance != null) TimeController.Instance.AddDailyMax(Mathf.RoundToInt(param));
+                    break;
+                case AllEffect.NextDayForcedFlip:
+                    {
+                        var clock = TimeController.Instance != null
+                            ? TimeController.Instance
+                            : UnityEngine.Object.FindAnyObjectByType<TimeController>();
+                        if (clock != null && clock.Remaining < clock.DailyMax)
+                        {
+                            global::SettlementToast.Notify("「束缚之王」只能在剩余时间满的时候使用。", false);
+                            return;
+                        }
+
+                        nextFlipForcedPercent = param;
+                        nextFlipForced = true;
+
+                        var board = UnityEngine.Object.FindAnyObjectByType<CardBoardController>();
+                        if (board != null) board.RequestEndDay();
+                    }
                     break;
                 case AllEffect.RefillToday:
                     if (TimeController.Instance != null) TimeController.Instance.RefillToday();
