@@ -38,6 +38,9 @@ namespace Kurumi.UI
 
         [Header("界面")]
         [SerializeField] private TMP_Text countdownLabel;
+        [SerializeField] private GameObject countdownRoot;
+        [SerializeField] private AInteractionGate interactionGate;
+        [SerializeField] private GameObject[] extraPanels;
 
         private float countdown;
         private float tickTimer;
@@ -57,18 +60,23 @@ namespace Kurumi.UI
         }
 
         private void OnEnable()
-        {
-            if (!GameMode.IsAllIn)
-            {
-                if (countdownLabel != null) countdownLabel.gameObject.SetActive(false);
-                enabled = false;
-                return;
-            }
+{
+    if (!GameMode.IsAllIn)
+    {
+        if (countdownRoot != null)
+            countdownRoot.SetActive(false);
 
-            if (countdownLabel != null) countdownLabel.gameObject.SetActive(true);
-            Hook();
-            ResetCountdown();
-        }
+        enabled = false;
+        return;
+    }
+
+    if (countdownLabel != null)
+        countdownLabel.gameObject.SetActive(true);
+
+    Hook();
+    ResetCountdown();
+    RefreshCountdownVisibility();
+}
 
         private void OnDisable()
         {
@@ -119,6 +127,36 @@ namespace Kurumi.UI
             TickCountdown();
             TickToast();
         }
+
+        private void LateUpdate()
+        {
+            RefreshCountdownVisibility();
+        }
+
+private void RefreshCountdownVisibility()
+{
+    if (countdownRoot == null) return;
+
+    bool visible = Active &&
+        interactionGate != null &&
+        !interactionGate.AnyWindowOpen &&
+        !GameResultPanel.AnyShown;
+
+    if (visible && extraPanels != null)
+    {
+        foreach (var panel in extraPanels)
+        {
+            if (panel != null && panel.activeInHierarchy)
+            {
+                visible = false;
+                break;
+            }
+        }
+    }
+
+    if (countdownRoot.activeSelf != visible)
+        countdownRoot.SetActive(visible);
+}
 
         // ---------- 价格自动跳动 ----------
 
