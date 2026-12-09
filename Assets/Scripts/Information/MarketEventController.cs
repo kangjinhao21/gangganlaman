@@ -333,7 +333,7 @@ public partial class MarketEventController : MonoBehaviour
             presentationCatalog.Find(selectedEvent.data.eventId, node.id) : null;
         title = GetPublicTitle(selectedEvent.data, node);
         body = !string.IsNullOrWhiteSpace(extra?.detailBody) ? extra.detailBody : node.bulletinBody;
-        picture = extra?.image;
+        picture = extra?.image != null ? extra.image : node.image;
         if (Kurumi.Core.GameMode.ShowsTrueOdds) body += BabySuffixForSelected();
         return true;
     }

@@ -16,6 +16,7 @@ MonoBehaviour:
   isTrueEvent: 0
   crossesDays: 0
   allModeOnly: 1
+  nightOnly: 0
   nodes:
   - id: 1
     parentId: 0
@@ -26,6 +27,7 @@ MonoBehaviour:
     upMagnitudePoints: 0
     downMagnitudePoints: 0
     headline: "\u5609\u8C6A"
+    image: {fileID: -5502226520931505170, guid: d0eb9ea819b3f4644ac5bb26813fb0df, type: 3}
     bulletinBody: "\u8BA1\u65F6\u5668\u574F\u4E86\uFF0C\u6570\u5B57\u4E0D\u52A8\u4E86\uFF0C\u4F46\u65F6\u95F4\u597D\u50CF\u8FD8\u5728\u8D70\u3002"
     news: "\u3010\u6545\u969C\u3011\u4EA4\u6613\u5927\u5385\u7684\u5012\u8BA1\u65F6\u663E\u793A\u5668\u5361\u4F4F\uFF0C\u65F6\u949F\u4ECD\u6B63\u5E38\u8D70\u52A8\u3002"
     chat: "\u7FA4\u53CBA\uFF1A\u4F60\u4EEC\u5C4F\u5E55\u4E0A\u5012\u8BA1\u65F6\u662F\u4E0D\u662F\u4E0D\u52A8\u4E86\uFF1F\n\u7FA4\u53CBB\uFF1A\u52A8\u5012\u662F\u52A8\u4E86\uFF0C\u6570\u5B57\u6CA1\u53D8\u3002"

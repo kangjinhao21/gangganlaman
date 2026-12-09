@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -16,6 +16,7 @@ MonoBehaviour:
   isTrueEvent: 1
   crossesDays: 0
   allModeOnly: 1
+  nightOnly: 0
   nodes:
   - id: 1
     parentId: 0
@@ -26,6 +27,7 @@ MonoBehaviour:
     upMagnitudePoints: 0
     downMagnitudePoints: 0
     headline: "\u81EA\u7531\u843D\u4F53"
+    image: {fileID: -5715416324825180822, guid: c58adb66d5c471941947ec43f360ca5f, type: 3}
     bulletinBody: "\u4ECA\u5929\u7B2C\u4E00\u6B21\u7FFB\u724C\u56FA\u5B9A -40%\u3002"
     news: "\u3010\u5FEB\u8BAF\u3011\u795E\u79D8\u8D44\u91D1\u96C6\u4F53\u51FA\u9003\uFF0C\u9996\u7B14\u4EA4\u6613\u76F4\u63A5\u7838\u7A7F\u3002"
     chat: "\u7FA4\u91CC\uFF1A\u7B2C\u4E00\u5F20\u724C\u5FC5\u8DCC\u4E94\u5341\u4E2A\u70B9\uFF0C\u522B\u624B\u8D31\u3002"

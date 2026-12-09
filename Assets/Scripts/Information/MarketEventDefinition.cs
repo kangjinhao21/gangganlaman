@@ -1,38 +1,40 @@
-using System;
+ï»¿using System;
 using UnityEngine;
 
-// ÔÚ Project µÄ´´½¨²Ëµ¥ÖĞÌí¼ÓÊĞ³¡ÊÂ¼ş×ÊÔ´¡£
+// ï¿½ï¿½ Project ï¿½Ä´ï¿½ï¿½ï¿½ï¿½Ëµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ³ï¿½ï¿½Â¼ï¿½ï¿½ï¿½Ô´ï¿½ï¿½
 [CreateAssetMenu(menuName = "Kurumi/Market Event")]
 public class MarketEventDefinition : ScriptableObject
 {
-    // Ã¿·İ×ÊÔ´ÃèÊöÒ»¸öÊÂ¼ş£¬º¬Õæ¼Ù¡¢ÄÜ·ñ¿çÈÕ¼°È«²¿½Úµã¡£
+    // Ã¿ï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù¡ï¿½ï¿½Ü·ï¿½ï¿½ï¿½Õ¼ï¿½È«ï¿½ï¿½ï¿½Úµã¡£
     public string eventId;
     public bool isTrueEvent = true;
     public bool crossesDays;
-    // Ö»ÔÚ ALL IN Ä£Ê½µÄÊÂ¼ş³ØÀï²ÎÓë³éÑ¡
+    // Ö»ï¿½ï¿½ ALL IN Ä£Ê½ï¿½ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¡
     public bool allModeOnly;
-    // Ö»ÔÚÒ¹¼ä£¨Ê£ÓàÊ±¼ä <= Ò»°ë£©²ÎÓë³éÑ¡
+    // Ö»ï¿½ï¿½Ò¹ï¿½ä£¨Ê£ï¿½ï¿½Ê±ï¿½ï¿½ <= Ò»ï¿½ë£©ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¡
     public bool nightOnly;
     public Node[] nodes;
 
-    // Ò»¸ö½Úµã¶ÔÓ¦ÊÂ¼şµÄÒ»¸ö½×¶Î¡£
+    // Ò»ï¿½ï¿½ï¿½Úµï¿½ï¿½Ó¦ï¿½Â¼ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½×¶Î¡ï¿½
     [Serializable]
     public class Node
     {
         public int id = 1;
-        public int parentId; // 0 ±íÊ¾¸ù½Úµã
-        // ½Úµã³ÖĞøÊ±¼ä°´ÏûºÄµÄĞĞ¶¯¸ñÊı¼ÆËã¡£
+        public int parentId; // 0 ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½Úµï¿½
+        // ï¿½Úµï¿½ï¿½ï¿½ï¿½Ê±ï¿½ä°´ï¿½ï¿½ï¿½Äµï¿½ï¿½Ğ¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ã¡£
         [Min(1)] public int duration = 1;
-        // ALL IN Ä£Ê½ÏÂÕâ¸ö½Úµã»áË³´øÊ©¼ÓµÄÒ»´ÎĞÔĞ§¹û£¨ÆÕÍ¨Ä£Ê½ºöÂÔ£©
+        // ALL IN Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Úµï¿½ï¿½Ë³ï¿½ï¿½Ê©ï¿½Óµï¿½Ò»ï¿½ï¿½ï¿½ï¿½Ğ§ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨Ä£Ê½ï¿½ï¿½ï¿½Ô£ï¿½
         public Kurumi.Core.AllEffect allEffect = Kurumi.Core.AllEffect.None;
         public float allParam;
-        // Èı¸öÊıÒÀ´ÎĞŞÕıÉÏÕÇ¸ÅÂÊ¡¢ÉÏÕÇ·ù¶ÈºÍÏÂµø·ù¶È¡£
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç¸ï¿½ï¿½Ê¡ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½Èºï¿½ï¿½Âµï¿½ï¿½ï¿½ï¿½È¡ï¿½
         public float upChancePoints;
         public float upMagnitudePoints;
         public float downMagnitudePoints;
-        // ±êÌâ½øÈë¼ò±¨£¬ËÄ·İÕıÎÄ·Ö±ğ·¢µ½¶ÔÓ¦ÇşµÀ¡£
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ò±¨£ï¿½ï¿½Ä·ï¿½ï¿½ï¿½ï¿½Ä·Ö±ğ·¢µï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         public string headline;
-        // ±£´æ·ÉÊéÊÂ¼ş±í H ÁĞ£¬¹©ÓÒÀ¸¼ò±¨ÏÔÊ¾¡£
+        // äº‹ä»¶é…å›¾ï¼ˆALL æ¨¡å¼äº‹ä»¶ç”¨ï¼‰ã€‚
+        public Sprite image;
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ H ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½
         [TextArea(2, 8)] public string bulletinBody;
         [TextArea] public string news;
         [TextArea] public string chat;
