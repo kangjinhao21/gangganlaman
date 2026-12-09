@@ -206,7 +206,22 @@ public partial class MarketEventController : MonoBehaviour
 
         if (options.Count == 0) return false;
 
-        var chosen = options[Random.Range(0, options.Count)];
+        MarketEventDefinition chosen;
+        if (Kurumi.Core.GameMode.IsAllIn)
+        {
+            // ALL 模式下 ALL 独有事件权重 x3，普通事件权重 x1
+            var weighted = new List<MarketEventDefinition>();
+            foreach (var o in options)
+            {
+                int w = o.allModeOnly ? 3 : 1;
+                for (int i = 0; i < w; i++) weighted.Add(o);
+            }
+            chosen = weighted[Random.Range(0, weighted.Count)];
+        }
+        else
+        {
+            chosen = options[Random.Range(0, options.Count)];
+        }
 
         var run = new Live { data = chosen, runId = ++runSerial };
 
@@ -341,7 +356,7 @@ public partial class MarketEventController : MonoBehaviour
     /// <summary>「神秘抽卡」用：立刻插入一个随机事件。</summary>
     public bool TryInsertRandomEvent()
     {
-        if (Draw(insertPool, Kurumi.Core.GameMode.IsAllIn, true)) return true;
+        if (Draw(insertPool, false, true)) return true;
         return Draw(morningPool, false, true);
     }
 
