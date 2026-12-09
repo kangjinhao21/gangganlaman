@@ -37,7 +37,8 @@ namespace Kurumi.Core
         NextFlipPositive,    // 下一次翻牌必涨，幅度取 10~16 区间
         ClearEvents,         // 立刻清空当天所有事件
         GenerateItems,       // 随机获得 2 件商店道具
-        RandomEvent          // 立刻插入一个随机事件
+        RandomEvent,         // 立刻插入一个随机事件
+        PauseAtAction        // 倒计时暂停到玩家下一次点击
     }
 
     /// <summary>
@@ -360,6 +361,9 @@ namespace Kurumi.Core
                         var events = UnityEngine.Object.FindAnyObjectByType<MarketEventController>();
                         if (events != null) events.TryInsertRandomEvent();
                     }
+                    break;
+                case AllEffect.PauseAtAction:
+                    Kurumi.UI.AllInMode.PauseUntilAction();
                     break;
                 case AllEffect.RefillToday:
                     if (TimeController.Instance != null) TimeController.Instance.RefillToday();

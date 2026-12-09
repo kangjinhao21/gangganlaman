@@ -134,10 +134,10 @@ public partial class MarketEventController : MonoBehaviour
         return pct >= 100 || (pct > 0 && Random.value * 100 < pct);
     }
     // 从有根节点、本局未触发且当前未运行的候选事件中抽取一个。
-    private bool Draw(MarketEventDefinition[] pool, bool allOnly = false)
+    private bool Draw(MarketEventDefinition[] pool, bool allOnly = false, bool ignoreLimits = false)
     {
-        if (pool == null || live.Count >= maxActive ||
-            created >= maxNewPerDay) return false;
+        if (pool == null) return false;
+        if (!ignoreLimits && (live.Count >= maxActive || created >= maxNewPerDay)) return false;
 
         var options = new List<MarketEventDefinition>();
 
@@ -156,7 +156,7 @@ public partial class MarketEventController : MonoBehaviour
                 continue;
 
             // 排除本局已经触发过的事件
-            if (triggeredEvents.Contains(data.eventId)) continue;
+            if (!ignoreLimits && triggeredEvents.Contains(data.eventId)) continue;
 
             if (System.Array.Exists(data.nodes, n => n != null && n.parentId == 0))
                 options.Add(data);
@@ -322,8 +322,8 @@ public partial class MarketEventController : MonoBehaviour
     /// <summary>「神秘抽卡」用：立刻插入一个随机事件。</summary>
     public bool TryInsertRandomEvent()
     {
-        if (Draw(insertPool, Kurumi.Core.GameMode.IsAllIn)) return true;
-        return Draw(morningPool);
+        if (Draw(insertPool, Kurumi.Core.GameMode.IsAllIn, true)) return true;
+        return Draw(morningPool, false, true);
     }
 
     /// <summary>「无懈可击」用：清空当前所有进行中的事件。</summary>

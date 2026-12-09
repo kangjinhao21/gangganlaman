@@ -337,8 +337,33 @@ namespace Kurumi.UI
 
         // ---------- 倒计时 ----------
 
+        /// <summary>砸瓦鲁多：倒计时暂停，直到玩家下一次点击。</summary>
+        public static bool PausedUntilAction { get; private set; }
+        private static float pausedAt;
+
+        public static void PauseUntilAction()
+        {
+            PausedUntilAction = true;
+            pausedAt = Time.unscaledTime;
+        }
+
         private void TickCountdown()
         {
+            if (PausedUntilAction)
+            {
+                if (Time.unscaledTime - pausedAt > 0.25f &&
+                    UnityEngine.InputSystem.Mouse.current != null &&
+                    UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame)
+                {
+                    PausedUntilAction = false;
+                }
+
+                if (countdownLabel != null)
+                    countdownLabel.text = "ALL IN 已暂停";
+
+                if (PausedUntilAction) return;
+            }
+
             countdown -= Time.deltaTime;
 
             if (countdownLabel != null)
