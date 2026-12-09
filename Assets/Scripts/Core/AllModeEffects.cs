@@ -34,7 +34,8 @@ namespace Kurumi.Core
         RefillToday,         // 立刻回满今天的时间
         NextDayForcedFlip,   // 直接结束今天，换明天第一次翻牌必涨/必跌 param%
         WorkPermanentBonus,  // 打工收益永久 +param%（按层数累加）
-        NextFlipPositive     // 下一次翻牌必涨，幅度取 10~16 区间
+        NextFlipPositive,    // 下一次翻牌必涨，幅度取 10~16 区间
+        ClearEvents          // 立刻清空当天所有事件
     }
 
     /// <summary>
@@ -327,6 +328,12 @@ namespace Kurumi.Core
                     break;
                 case AllEffect.NextFlipPositive:
                     nextFlipPositive = true;
+                    break;
+                case AllEffect.ClearEvents:
+                    {
+                        var events = UnityEngine.Object.FindAnyObjectByType<MarketEventController>();
+                        if (events != null) events.ClearAllActive();
+                    }
                     break;
                 case AllEffect.RefillToday:
                     if (TimeController.Instance != null) TimeController.Instance.RefillToday();
