@@ -68,6 +68,12 @@ public class ItemData : ScriptableObject
     public int shopWeight = 100;
     [Tooltip("只在 ALL IN 模式的商店里出现")]
     public bool allModeOnly;
+
+    [Tooltip("每天最多用几次；0 = 不限")]
+    public int dailyUseLimit;
+
+    [Tooltip("整局最多用几次；0 = 不限")]
+    public int runUseLimit;
     [Tooltip("具体效果；Auto = 按 ItemType 走旧逻辑")]
     public ItemEffect effect = ItemEffect.Auto;
     [TextArea(10, 50)]
