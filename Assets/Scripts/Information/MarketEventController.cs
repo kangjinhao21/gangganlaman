@@ -357,6 +357,16 @@ public partial class MarketEventController : MonoBehaviour
     public void NextEvent() { MoveSelected(1); } // 保留旧 API，但移除外层按钮绑定。
     public bool TryGetDetail(out string title, out string body, out Sprite picture)
     {
+            // ALL 模式：详情里也不允许出现普通事件
+            if (Kurumi.Core.GameMode.IsAllIn)
+            {
+                for (int i = live.Count - 1; i >= 0; i--)
+                {
+                    Live e = live[i];
+                    if (e != null && e.data != null && !e.data.allModeOnly) live.RemoveAt(i);
+                }
+            }
+
         title = body = ""; picture = null;
         if (selectedEvent?.node == null) return false;
         var node = selectedEvent.node;
