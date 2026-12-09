@@ -145,6 +145,13 @@ namespace Kurumi.UI
 
         private void Awake()
         {
+            if (countdownLabel != null)
+            {
+                var f = countdownLabel.font;
+                if (f == null || f.name.StartsWith("LiberationSans"))
+                    countdownLabel.font = Kurumi.UI.UiKit.Font;
+            }
+
             countdown = Mathf.Max(0.5f, countdownSeconds) + Kurumi.Core.AllModeEffects.CountdownBonus;
         }
 
@@ -226,6 +233,13 @@ namespace Kurumi.UI
 
             if (freeze > 0f)
                 freezeLeft += freeze;
+
+            // 暂停期间价格与倒计时一起停
+            if (HasOpenWindow() || freezeLeft > 0f)
+            {
+                TickToast();
+                return;
+            }
 
             TickPrice();
 
