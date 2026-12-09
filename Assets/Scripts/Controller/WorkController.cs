@@ -28,10 +28,10 @@ public class WorkController : MonoBehaviour
 
     public int WorkCount
     {
-        get => playerModel.WorkCount;
+        get => playerModel != null ? playerModel.WorkCount : 0;
         set
         {
-            playerModel.WorkCount = value;
+            if (playerModel != null) playerModel.WorkCount = value;
         }
     }
 
