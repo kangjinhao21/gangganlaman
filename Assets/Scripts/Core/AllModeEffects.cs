@@ -26,7 +26,12 @@ namespace Kurumi.Core
         AllOrNothing,        // 本金 x15，再按本金全额贷高利贷
         MagnitudeUpUpgrade,  // 永久 +N% 涨幅
         MagnitudeSwing,      // 永久 ±N% 涨跌幅
-        BuyAll               // 今天买股票只能梭哈全部本金
+        BuyAll,              // 今天买股票只能梭哈全部本金
+        ForcedRamp,          // 前三次必涨/必跌，幅度按 rand(n,50) 递推
+        LuckyWall,           // 持有期间所有跌幅翻成涨幅
+        Curse,               // 当天所有正面结果翻成负面
+        DailyMaxPlus,        // 每天时间上限永久 +N
+        RefillToday          // 立刻回满今天的时间
     }
 
     /// <summary>
@@ -56,15 +61,36 @@ namespace Kurumi.Core
         static float upMagnitudeBonus;
         static float downMagnitudeBonus;
         static bool buyAllToday;
+        static bool luckyWall;
+        static bool curseToday;
+        static int rampLeft;
+        static int rampN = 1;
+        static float rampSign = 1f;
 
         // 上一次翻牌结果，供「强者思维 / 弱者思维」判断
         static float lastFlipPercent;
         static bool hasLastFlip;
 
+        // 关掉 Domain Reload 时静态字段会跨 Play 会话残留，进场先清一遍。
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            volatilityMultiplier = 1f;
+            forcedLeft = 0;
+            forcedDelta = 0f;
+            luckyWall = false;
+            curseToday = false;
+            rampLeft = 0;
+            rampN = 1;
+            rampSign = 1f;
+            nextMagnitudeBonus = 0f;
+        }
+
         public static bool Enabled => GameMode.IsAllIn;
         public static float VolatilityMultiplier => Enabled ? volatilityMultiplier : 1f;
         public static float TimeDriftMultiplier => Enabled ? timeDriftMultiplier : 1f;
         public static bool BuyAllToday => Enabled && buyAllToday;
+        public static bool InvertPositiveResults => Enabled && (luckyWall ^ curseToday);
         public static float UpMagnitudeBonus => Enabled ? upMagnitudeBonus : 0f;
         public static float DownMagnitudeBonus => Enabled ? downMagnitudeBonus : 0f;
         public static bool WorkOnly => Enabled && workOnlyToday;
@@ -114,6 +140,18 @@ namespace Kurumi.Core
             }
 
             percent *= volatilityMultiplier;
+
+            // 步步高升 / 步步下坠：n 从 1 开始，每次幅度 = rand(n,50)，然后 n = min(n+幅度, 50)
+            if (rampLeft > 0)
+            {
+                float magnitude = Mathf.Abs(UnityEngine.Random.Range(rampN, 51));
+                rampLeft--;
+                rampN = Mathf.Min(50, rampN + Mathf.RoundToInt(magnitude));
+                percent = magnitude * rampSign;
+            }
+
+            // 幸运壁垒 / 灾厄洪流：正负号整体翻转
+            if (luckyWall ^ curseToday) percent = -percent;
 
             // 永久幅度加成：涨 +N%，跌 -N%（可累加）
             if (percent > 0f) percent += upMagnitudeBonus;
@@ -228,6 +266,23 @@ namespace Kurumi.Core
                 case AllEffect.MagnitudeSwing:
                     upMagnitudeBonus += Mathf.Max(0f, param);
                     downMagnitudeBonus += Mathf.Max(0f, param);
+                    break;
+                case AllEffect.ForcedRamp:
+                    rampLeft = 3;
+                    rampN = 1;
+                    rampSign = param >= 0f ? 1f : -1f;
+                    break;
+                case AllEffect.LuckyWall:
+                    luckyWall = true;
+                    break;
+                case AllEffect.Curse:
+                    curseToday = true;
+                    break;
+                case AllEffect.DailyMaxPlus:
+                    if (TimeController.Instance != null) TimeController.Instance.AddDailyMax(Mathf.RoundToInt(param));
+                    break;
+                case AllEffect.RefillToday:
+                    if (TimeController.Instance != null) TimeController.Instance.RefillToday();
                     break;
                 case AllEffect.BuyAll:
                     buyAllToday = true;

@@ -79,6 +79,23 @@ public partial class TimeController : MonoBehaviour
         return true;
     }
 
+    // 永久提高每日时间上限（TT4 协议）。
+    public void AddDailyMax(int delta)
+    {
+        if (delta == 0) return;
+        DailyMax = Mathf.Max(1, DailyMax + delta);
+        Remaining = Mathf.Clamp(Remaining + delta, 0, DailyMax);
+        TimeChanged?.Invoke(Remaining);
+    }
+
+    // 立刻回满今天的时间（TT2 协议）。
+    public void RefillToday()
+    {
+        if (Remaining == DailyMax) return;
+        Remaining = DailyMax;
+        TimeChanged?.Invoke(Remaining);
+    }
+
     // 保留 B 的通用补时接口。
     public void GainTime(int amount)
     {
