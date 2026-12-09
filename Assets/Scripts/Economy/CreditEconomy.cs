@@ -48,13 +48,23 @@ namespace Kurumi.Economy
         /// <summary>下一次校验的目标值。</summary>
         public static int NextTarget => TargetForStage(StageIndex + 1);
 
-        /// <summary>下一次校验的截止日（第几天）。</summary>
-        public static int NextDeadlineDay => (StageIndex + 1) * 7;
+        /// <summary>下一次校验的截止日（第几天），含道具延长。</summary>
+        public static int NextDeadlineDay => (StageIndex + 1) * 7 + DeadlineExtension;
+
+        /// <summary>道具给出的截止日延长天数，校验通过后清零。</summary>
+        public static int DeadlineExtension { get; private set; }
+
+        /// <summary>延长当前阶段的校验截止日。</summary>
+        public static void ExtendDeadline(int days)
+        {
+            if (days > 0) DeadlineExtension += days;
+        }
 
         public static void ResetForNewGame()
         {
             Credits = 0;
             StageIndex = 0;
+            DeadlineExtension = 0;
         }
 
         public static void SetCredits(int value) => Credits = Mathf.Max(0, value);
@@ -118,6 +128,7 @@ namespace Kurumi.Economy
 
             Credits += result.total;
             StageIndex++;
+            DeadlineExtension = 0;
             return result;
         }
     }
