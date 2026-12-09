@@ -107,9 +107,15 @@ public partial class InformationWindowController
 
     public bool ValidateState(State state)
     {
+        return ValidateState(
+            state, Kurumi.Core.GameMode.Selected);
+    }
+
+    public bool ValidateState(State state, int modeDays)
+    {
         // 检查日期、每日额度及基础数据结构。
         if (!ready || state == null ||
-            state.day < 1 || state.day > 7 ||
+            !AStageModeRules.IsValidDay(state.day, modeDays) ||
             state.freeReadsLeft < 0 || state.freeReadsLeft > 2 ||
             state.waivedToday < 0 || state.waivedToday > 2 ||
             state.freeReadsLeft + state.waivedToday > 2 ||
@@ -169,7 +175,13 @@ public partial class InformationWindowController
 
     public void RestoreState(State state)
     {
-        if (!ValidateState(state))
+        RestoreState(
+            state, Kurumi.Core.GameMode.Selected);
+    }
+
+    public void RestoreState(State state, int modeDays)
+    {
+        if (!ValidateState(state, modeDays))
             throw new ArgumentException("信息存档无效。");
 
         CloseWindow();

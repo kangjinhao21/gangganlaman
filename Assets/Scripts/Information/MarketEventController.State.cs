@@ -41,7 +41,7 @@ public partial class MarketEventController
 
         public List<LiveState> live = new List<LiveState>();
 
-        // 保存本局已经触发过的全部事件。
+        // 保存当前轮次的事件抽取标记。
         public List<string> triggeredEventIds = new List<string>();
     }
     public State CaptureState()
@@ -89,11 +89,18 @@ public partial class MarketEventController
         }
         return found;
     }
+
     public bool ValidateState(State state)
+    {
+        return ValidateState(
+            state, Kurumi.Core.GameMode.Selected);
+    }
+
+    public bool ValidateState(State state, int modeDays)
     {
         // 检查基础状态与每日事件额度。
         if (state == null ||
-            state.day < 1 || state.day > 7 ||
+            !AStageModeRules.IsValidDay(state.day, modeDays) ||
             state.created < 0 || state.created > maxNewPerDay ||
             state.inserted < 0 || state.inserted > maxInserts ||
             state.inserted > state.created ||
@@ -114,8 +121,11 @@ public partial class MarketEventController
                 return false;
         }
 
-        // 每次独立抽取事件只增加一次运行编号。
-        if (history.Count != state.runSerial)
+        // 7天模式不允许重复事件。
+        // 长周期模式允许循环，运行次数可以超过抽取标记数量。
+        if (modeDays == 7
+            ? history.Count != state.runSerial
+            : history.Count > state.runSerial)
             return false;
 
         var ids = new HashSet<int>();
@@ -151,9 +161,16 @@ public partial class MarketEventController
             ? state.live.Count == 0
             : ids.Contains(state.selectedRunId);
     }
+
     public void RestoreState(State state)
     {
-        if (!ValidateState(state))
+        RestoreState(
+            state, Kurumi.Core.GameMode.Selected);
+    }
+
+    public void RestoreState(State state, int modeDays)
+    {
+        if (!ValidateState(state, modeDays))
             throw new ArgumentException("事件存档无效。");
 
         // 清除读档前的活动事件与触发历史。

@@ -5,38 +5,38 @@ using UnityEngine;
 namespace Kurumi.UI
 {
     /// <summary>
-    /// ALL IN æ¨¡å¼çš„ç©æ³•å±‚ï¼š
-    /// 1) å±å¹•é¡¶éƒ¨ 5 ç§’å€’è®¡æ—¶ï¼Œå½’é›¶è‡ªåŠ¨æ‰£ 1 æ ¼æ—¶é—´ï¼›
-    /// 2) æ¯ 0.5 ç§’è‚¡ç¥¨è‡ªå·±éšæœºæ¶¨è·Œ Â±5%ï¼Œå¦æœ‰å°æ¦‚ç‡è§¦å‘ 20%~50% çš„å¤§è·³åŠ¨ï¼›
-    /// 3) ç¿»ç‰Œ/æ‰“å·¥åå€’è®¡æ—¶é‡ç½®ï¼Œå¹¶ç«‹åˆ»è¡¥ï¼ˆå‰©ä½™ç§’æ•° Ã—2ï¼‰è·³ï¼›
-    /// 4) ç»“ç®—æç¤º Toast é—´éš”å¼¹å‡ºä¸¤å¥å°è¯ã€‚
-    /// åªåœ¨ GameMode.IsAllIn æ—¶å·¥ä½œï¼Œå…¶å®ƒæ¨¡å¼æ•´ä¸ªè„šæœ¬ä¸æ’æ‰‹ã€‚
+    /// ALL IN Ä£Ê½µÄÍæ·¨²ã£º
+    /// 1) ÆÁÄ»¶¥²¿ 5 Ãëµ¹¼ÆÊ±£¬¹éÁã×Ô¶¯¿Û 1 ¸ñÊ±¼ä£»
+    /// 2) Ã¿ 0.5 Ãë¹ÉÆ±×Ô¼ºËæ»úÕÇµø ¡À5%£¬ÁíÓĞĞ¡¸ÅÂÊ´¥·¢ 20%~50% µÄ´óÌø¶¯£»
+    /// 3) ·­ÅÆ/´ò¹¤ºóµ¹¼ÆÊ±ÖØÖÃ£¬²¢Á¢¿Ì²¹£¨Ê£ÓàÃëÊı ¡Á2£©Ìø£»
+    /// 4) ½áËãÌáÊ¾ Toast ¼ä¸ôµ¯³öÁ½¾äÌ¨´Ê¡£
+    /// Ö»ÔÚ GameMode.IsAllIn Ê±¹¤×÷£¬ÆäËüÄ£Ê½Õû¸ö½Å±¾²»²åÊÖ¡£
     /// </summary>
     public class AllInMode : MonoBehaviour
     {
-        [Header("å€’è®¡æ—¶ï¼ˆç§’ï¼‰")]
+        [Header("µ¹¼ÆÊ±£¨Ãë£©")]
         [SerializeField] private float countdownSeconds = 5f;
 
-        [Header("è‚¡ç¥¨è‡ªåŠ¨è·³åŠ¨")]
+        [Header("¹ÉÆ±×Ô¶¯Ìø¶¯")]
         [SerializeField] private float tickInterval = 0.5f;
         [SerializeField] private float normalRangePercent = 5f;
 
-        [Tooltip("æ¯æ¬¡è·³åŠ¨è§¦å‘å¤§å¹…æ³¢åŠ¨çš„æ¦‚ç‡ï¼Œå¯åœ¨ Inspector è°ƒæ•´")]
+        [Tooltip("Ã¿´ÎÌø¶¯´¥·¢´ó·ù²¨¶¯µÄ¸ÅÂÊ£¬¿ÉÔÚ Inspector µ÷Õû")]
         [Range(0f, 1f)]
         [SerializeField] private float rareChance = 0.005f;
 
         [SerializeField] private float rareMinPercent = 20f;
         [SerializeField] private float rareMaxPercent = 50f;
 
-        [Header("å°è¯")]
+        [Header("Ì¨´Ê")]
         [SerializeField] private float toastInterval = 12f;
         [SerializeField] private string[] lines =
         {
-            "åªæœ‰æŠ›å´ç†æ€§æ‰æ˜¯çœŸæ­£çš„åšå¼ˆâ€¦â€¦",
-            "æ‰€æœ‰ï¼Œæˆ–ä¸€æ— æ‰€æœ‰ï¼",
+            "Ö»ÓĞÅ×È´ÀíĞÔ²ÅÊÇÕæÕıµÄ²©ŞÄ¡­¡­",
+            "ËùÓĞ£¬»òÒ»ÎŞËùÓĞ£¡",
         };
 
-        [Header("ç•Œé¢")]
+        [Header("½çÃæ")]
         [SerializeField] private TMP_Text countdownLabel;
         [SerializeField] private GameObject countdownRoot;
         [SerializeField] private AInteractionGate interactionGate;
@@ -51,8 +51,87 @@ namespace Kurumi.UI
         private TimeController clock;
         private WorkController work;
         private bool hooked;
+        // ALL IN Ä£Ê½ĞèÒª±£´æµÄÔËĞĞ×´Ì¬¡£
+        [System.Serializable]
+        public class State
+        {
+            public float countdown;
+            public float tickTimer;
+            public float toastTimer;
+            public int lineIndex;
+        }
+
+        // »ñÈ¡µ±Ç° ALL IN Ä£Ê½µÄÔËĞĞ×´Ì¬¡£
+        public State CaptureState()
+        {
+            return new State
+            {
+                countdown = this.countdown,
+                tickTimer = this.tickTimer,
+                toastTimer = this.toastTimer,
+                lineIndex = this.lineIndex
+            };
+        }
+
+        // ¼ì²é¼ÆÊ±Êı¾İÊÇ·ñÎªÓĞĞ§µÄ·Ç¸ºÊı¡£
+        private static bool ValidTimer(float value)
+        {
+            return !float.IsNaN(value) &&
+                !float.IsInfinity(value) &&
+                value >= 0f;
+        }
+
+        // ¼ì²é ALL IN ´æµµÊı¾İÊÇ·ñºÏ·¨¡£
+        public bool ValidateState(State state)
+        {
+            return state != null &&
+                ValidTimer(state.countdown) &&
+                ValidTimer(state.tickTimer) &&
+                ValidTimer(state.toastTimer) &&
+                state.lineIndex >= 0;
+        }
+
+
+        // Ö±½Ó»Ö¸´ ALL IN ÔËĞĞ×´Ì¬£¬²»ÖØĞÂÖ´ĞĞÓÎÏ·ĞĞÎª¡£
+        public void RestoreState(State state)
+        {
+            if (!ValidateState(state))
+                throw new System.ArgumentException(
+                    "ALL IN ¿ìÕÕÎŞĞ§¡£");
+
+            countdown = state.countdown;
+            tickTimer = state.tickTimer;
+            toastTimer = state.toastTimer;
+            lineIndex = state.lineIndex;
+
+            // Õı³£´æµµ²»°üº¬ÒÑ¾­±¬²ÖµÄÓÎÏ·¡£
+            bustedShown = false;
+
+            // Í¬²½µ±Ç°´ò¹¤´ÎÊı£¬±ÜÃâ¶Áµµºó´íÎó´¥·¢ĞĞÇé²¹Ìø¡£
+            lastWorkCount = work != null
+                ? work.WorkCount
+                : -1;
+
+            // Ë¢ĞÂµ¹¼ÆÊ±ÎÄ×Ö¡£
+            if (countdownLabel != null)
+            {
+                countdownLabel.text =
+                    "ALL IN µ¹¼ÆÊ± " +
+                    countdown.ToString("0.0") + "s";
+            }
+
+            RefreshCountdownVisibility();
+        }
 
         private bool Active => GameMode.IsAllIn && isActiveAndEnabled;
+        private bool CanRunGameplay => Active &&
+    !bustedShown &&
+    !GameSession.IsOver &&
+    !GameResultPanel.AnyShown &&
+    interactionGate != null &&
+    !interactionGate.IsRestoring &&
+    !interactionGate.IsGameOver &&
+    Time.timeScale > 0f;
 
         private void Awake()
         {
@@ -114,18 +193,45 @@ namespace Kurumi.UI
 
         private void Update()
         {
-            if (!Active) return;
-
-            // å¼¹çª—/æš‚åœæ—¶å†»ç»“ï¼Œå’Œæ¸¸æˆæ—¶é—´ä¸€è‡´
-            if (Time.timeScale <= 0f) return;
-            if (board != null && board.IsDayEnded) return;
+            if (!CanRunGameplay ||
+                (board != null && board.IsDayEnded))
+                return;
 
             float freeze = Kurumi.Core.AllInClock.TakePending();
-            if (freeze > 0f) countdown += freeze;
+
+            if (freeze > 0f)
+                countdown += freeze;
 
             TickPrice();
+
+            if (!CanRunGameplay) return;
+
             TickCountdown();
+
+            if (!CanRunGameplay) return;
+
             TickToast();
+        }
+
+        // ¼ì²éµ±Ç°ÊÇ·ñ´æÔÚ´ò¿ªµÄ´°¿Ú¡£
+        private bool HasOpenWindow()
+        {
+            if (interactionGate == null) return true;
+
+            // ¼ì²é´°¿Ú¹ÜÀíÆ÷ÒÑµÇ¼ÇµÄ´°¿Ú¡£
+            if (interactionGate.AnyWindowOpen) return true;
+
+            // ¼ì²é¶îÍâµÇ¼ÇµÄ´°¿Ú¡£
+            if (extraPanels != null)
+            {
+                foreach (var panel in extraPanels)
+                {
+                    if (panel != null && panel.activeInHierarchy)
+                        return true;
+                }
+            }
+
+            return false;
         }
 
         private void LateUpdate()
@@ -133,45 +239,37 @@ namespace Kurumi.UI
             RefreshCountdownVisibility();
         }
 
-private void RefreshCountdownVisibility()
-{
-    if (countdownRoot == null) return;
-
-    bool visible = Active &&
-        interactionGate != null &&
-        !interactionGate.AnyWindowOpen &&
-        !GameResultPanel.AnyShown;
-
-    if (visible && extraPanels != null)
-    {
-        foreach (var panel in extraPanels)
+        private void RefreshCountdownVisibility()
         {
-            if (panel != null && panel.activeInHierarchy)
-            {
-                visible = false;
-                break;
-            }
+            if (countdownRoot == null) return;
+
+            // Ö»ÓĞÓÎÏ·Õı³£ÔËĞĞÇÒÃ»ÓĞ´ò¿ª´°¿ÚÊ±£¬
+            // ²ÅÏÔÊ¾ÍêÕûµ¹¼ÆÊ±Ìõ¡£
+            bool visible = CanRunGameplay && !HasOpenWindow();
+
+            if (countdownRoot.activeSelf != visible)
+                countdownRoot.SetActive(visible);
         }
-    }
 
-    if (countdownRoot.activeSelf != visible)
-        countdownRoot.SetActive(visible);
-}
-
-        // ---------- ä»·æ ¼è‡ªåŠ¨è·³åŠ¨ ----------
+        // ---------- ¼Û¸ñ×Ô¶¯Ìø¶¯ ----------
 
         private void TickPrice()
         {
             tickTimer += Time.deltaTime;
+
             while (tickTimer >= tickInterval)
             {
                 tickTimer -= tickInterval;
+
                 ApplyRandomTick();
+
+                if (!CanRunGameplay) return;
             }
         }
 
         private void ApplyRandomTick()
         {
+            if (!CanRunGameplay) return;
             var economy = StockController.Instance;
             if (economy == null) return;
 
@@ -186,10 +284,11 @@ private void RefreshCountdownVisibility()
                 percent = Random.Range(-normalRangePercent, normalRangePercent);
             }
 
-            // èµ°ä»·æ ¼å˜åŠ¨æ¥å£ï¼ŒæŠ•èµ„ç±»é“å…·çš„ä¿®æ­£ä¾æ—§ç”Ÿæ•ˆ
+            // ×ß¼Û¸ñ±ä¶¯½Ó¿Ú£¬Í¶×ÊÀàµÀ¾ßµÄĞŞÕıÒÀ¾ÉÉúĞ§
             economy.ApplyPriceChangePercent(percent);
+            if (!CanRunGameplay) return;
 
-            // ä»·æ ¼åŠ¨äº†ä¹‹åç«‹åˆ»ç›¯å¸‚ï¼Œè·Œç ´å¹³ä»“çº¿å°±çˆ†ä»“
+            // ¼Û¸ñ¶¯ÁËÖ®ºóÁ¢¿Ì¶¢ÊĞ£¬µøÆÆÆ½²ÖÏß¾Í±¬²Ö
             var margin = Kurumi.Economy.MarginAccount.Instance;
             if (margin != null && margin.LeverOpen && margin.CheckLiquidation())
                 ShowBusted(margin);
@@ -201,40 +300,63 @@ private void RefreshCountdownVisibility()
         private void ShowBusted(Kurumi.Economy.MarginAccount margin)
         {
             if (bustedShown) return;
+
             bustedShown = true;
 
             var result = Object.FindAnyObjectByType<GameResultPanel>();
+
             if (result != null)
             {
-                result.Show("çˆ†ä»“äº†â€¦â€¦",
-                    "ç»´æŒæ‹…ä¿æ¯”ä¾‹è·Œç ´å¹³ä»“çº¿ï¼Œ" + margin.Multiplier + " å€æ æ†çš„æŒä»“è¢«å¼ºåˆ¶å–å‡ºã€‚\n" +
-                    "å‰©ä¸‹çš„é’±å…ˆè¿˜å€Ÿæ¬¾ï¼Œè¿™ä¸€è½®åˆ°æ­¤ä¸ºæ­¢ã€‚",
+                result.ShowEnding(
+                    GameResultPanel.EndingKind.Bankruptcy,
+                    "±¬²ÖÁË¡­¡­",
+                    "Î¬³Öµ£±£±ÈÀıµøÆÆÆ½²ÖÏß£¬" + margin.Multiplier +
+                    " ±¶¸Ü¸ËµÄ³Ö²Ö±»Ç¿ÖÆÂô³ö¡£\n" +
+                    "Ê£ÏÂµÄÇ®ÏÈ»¹½è¿î£¬ÕâÒ»ÂÖµ½´ËÎªÖ¹¡£",
                     new Color(0.86f, 0.36f, 0.34f, 1f));
+            }
+            else
+            {
+                GameSession.SetOver("Bankruptcy");
+                interactionGate?.SetGameOver(true);
+                Debug.LogError("[A] È±ÉÙ½á¾ÖÃæ°å");
             }
         }
 
-        // ---------- å€’è®¡æ—¶ ----------
+        // ---------- µ¹¼ÆÊ± ----------
 
         private void TickCountdown()
         {
             countdown -= Time.deltaTime;
+
             if (countdownLabel != null)
-                countdownLabel.text = "ALL IN å€’è®¡æ—¶ " + Mathf.Max(0f, countdown).ToString("0.0") + "s";
+            {
+                countdownLabel.text = "ALL IN µ¹¼ÆÊ± " +
+                    Mathf.Max(0f, countdown).ToString("0.0") +
+                    "s";
+            }
 
             if (countdown > 0f) return;
 
             SpendOneTime();
+
+            if (!CanRunGameplay) return;
+
             ResetCountdown();
         }
 
         private void SpendOneTime()
         {
+            if (!CanRunGameplay) return;
+
             if (clock == null) return;
 
             if (clock.Remaining > 0)
             {
                 clock.TrySpend(1);
-                if (clock.Remaining == 0 && board != null) board.RequestEndDay();
+
+                if (clock.Remaining == 0 && board != null)
+                    board.RequestEndDay();
             }
         }
 
@@ -244,54 +366,86 @@ private void RefreshCountdownVisibility()
             tickTimer = 0f;
         }
 
-        // ---------- ç¿»ç‰Œ / æ‰“å·¥ï¼šé‡ç½®å¹¶è¡¥è·³ ----------
+        // ---------- ·­ÅÆ / ´ò¹¤£ºÖØÖÃ²¢²¹Ìø ----------
 
         private void HandleCardRevealed(float percent)
         {
-            if (!Active) return;
+            if (!CanRunGameplay) return;
+
             Burst();
         }
 
-        /// <summary>æ¯æ—¥ç»“ç®—æ—¶ä¹Ÿè¹¦ä¸€å¥å°è¯ï¼ˆå’Œå®šæ—¶å¼¹å‡ºäº¤æ›¿æ¨è¿›ï¼‰ã€‚</summary>
+        /// <summary>Ã¿ÈÕ½áËãÊ±Ò²±ÄÒ»¾äÌ¨´Ê£¨ºÍ¶¨Ê±µ¯³ö½»ÌæÍÆ½ø£©¡£</summary>
         private void HandleDayEnd()
         {
-            if (!Active) return;
+            if (!CanRunGameplay) return;
+
             ShowNextLine();
         }
 
         private void HandleWorkCountChanged()
         {
-            if (!Active || work == null) return;
+            if (work == null) return;
 
-            if (work.WorkCount < lastWorkCount) Burst();
-            lastWorkCount = work.WorkCount;
+            int current = work.WorkCount;
+
+            bool decreased =
+                lastWorkCount >= 0 &&
+                current < lastWorkCount;
+
+            lastWorkCount = current;
+
+            if (!CanRunGameplay || !decreased) return;
+
+            Burst();
         }
 
-        /// <summary>æŒ‰å½“å‰å‰©ä½™å€’è®¡æ—¶æ”¾å¤§ï¼šå‰© 3.2 ç§’å°±è¡¥ 6 è·³ã€‚</summary>
+        /// <summary>°´µ±Ç°Ê£Óàµ¹¼ÆÊ±·Å´ó£ºÊ£ 3.2 Ãë¾Í²¹ 6 Ìø¡£</summary>
         private void Burst()
         {
-            int steps = Mathf.Max(0, Mathf.RoundToInt(countdown * 2f));
-            for (int i = 0; i < steps; i++) ApplyRandomTick();
+            if (!CanRunGameplay) return;
+
+            int steps = Mathf.Max(
+                0, Mathf.RoundToInt(countdown * 2f));
+
+            for (int i = 0; i < steps; i++)
+            {
+                ApplyRandomTick();
+
+                if (!CanRunGameplay) return;
+            }
+
             ResetCountdown();
         }
 
-        // ---------- å°è¯ ----------
+        // ---------- Ì¨´Ê ----------
 
         private void ShowNextLine()
         {
-            if (lines == null || lines.Length == 0) return;
-            SettlementToast.Notify(lines[lineIndex % lines.Length], false);
+            if (!CanRunGameplay) return;
+
+            if (lines == null || lines.Length == 0)
+                return;
+
+            SettlementToast.Notify(
+                lines[lineIndex % lines.Length], false);
+
             lineIndex++;
         }
 
         private void TickToast()
         {
-            if (lines == null || lines.Length == 0) return;
+            if (!CanRunGameplay) return;
+
+            if (lines == null || lines.Length == 0)
+                return;
 
             toastTimer += Time.deltaTime;
+
             if (toastTimer < toastInterval) return;
 
             toastTimer = 0f;
+
             ShowNextLine();
         }
     }

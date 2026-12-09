@@ -13268,6 +13268,7 @@ MonoBehaviour:
   details: {fileID: 1786434937}
   gate: {fileID: 24111487}
   workPanel: {fileID: 1529797405}
+  allIn: {fileID: 1611719959}
 --- !u!4 &740517052
 Transform:
   m_ObjectHideFlags: 0
@@ -37382,7 +37383,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2665782120600793128, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -14.314224
+      value: -14.314346
       objectReference: {fileID: 0}
     - target: {fileID: 2711230859727786714, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_IsActive
