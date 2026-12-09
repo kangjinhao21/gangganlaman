@@ -32,7 +32,9 @@ namespace Kurumi.Core
         Curse,               // 当天所有正面结果翻成负面
         DailyMaxPlus,        // 每天时间上限永久 +N
         RefillToday,         // 立刻回满今天的时间
-        NextDayForcedFlip    // 直接结束今天，换明天第一次翻牌必涨/必跌 param%
+        NextDayForcedFlip,   // 直接结束今天，换明天第一次翻牌必涨/必跌 param%
+        WorkPermanentBonus,  // 打工收益永久 +param%（按层数累加）
+        NextFlipPositive     // 下一次翻牌必涨，幅度取 10~16 区间
     }
 
     /// <summary>
@@ -68,7 +70,9 @@ namespace Kurumi.Core
         static int rampN = 1;
         static float rampSign = 1f;
         static bool nextFlipForced;
+        static bool nextFlipPositive;
         static float nextFlipForcedPercent;
+        static float permanentWorkBonus;
 
         // 上一次翻牌结果，供「强者思维 / 弱者思维」判断
         static float lastFlipPercent;
@@ -88,6 +92,8 @@ namespace Kurumi.Core
             rampSign = 1f;
             nextFlipForced = false;
             nextFlipForcedPercent = 0f;
+            nextFlipPositive = false;
+            permanentWorkBonus = 0f;
             nextMagnitudeBonus = 0f;
         }
 
@@ -144,6 +150,12 @@ namespace Kurumi.Core
                 return nextFlipForcedPercent;
             }
 
+            if (nextFlipPositive)
+            {
+                nextFlipPositive = false;
+                return UnityEngine.Random.Range(10f, 16f);
+            }
+
             if (forcedLeft > 0)
             {
                 forcedLeft--;
@@ -185,7 +197,7 @@ namespace Kurumi.Core
                 int byAsset = Mathf.FloorToInt((float)totalAssets * workAssetPercent);
                 amount = Mathf.Max(byAsset, Mathf.FloorToInt(workAssetMinimum));
             }
-            amount = Mathf.RoundToInt(amount * workMultiplier);
+            amount = Mathf.RoundToInt(amount * workMultiplier * (1f + permanentWorkBonus));
             return amount;
         }
 
@@ -309,6 +321,12 @@ namespace Kurumi.Core
                         var board = UnityEngine.Object.FindAnyObjectByType<CardBoardController>();
                         if (board != null) board.RequestEndDay();
                     }
+                    break;
+                case AllEffect.WorkPermanentBonus:
+                    permanentWorkBonus += Mathf.Max(0.01f, param) * 0.01f;
+                    break;
+                case AllEffect.NextFlipPositive:
+                    nextFlipPositive = true;
                     break;
                 case AllEffect.RefillToday:
                     if (TimeController.Instance != null) TimeController.Instance.RefillToday();
