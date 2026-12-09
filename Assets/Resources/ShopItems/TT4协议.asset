@@ -22,7 +22,7 @@ MonoBehaviour:
   unlockDay: 1
   shopWeight: 45
   allModeOnly: 1
-  dailyUseLimit: 1
+  dailyUseLimit: 0
   runUseLimit: 0
   effect: 20
   text: "\u6BCF\u5929\u7684\u884C\u52A8\u65F6\u95F4\u4E0A\u9650\u6C38\u4E45 +2 \u683C\u3002\u4E70\u7684\u4E0D\u662F\u65F6\u95F4\uFF0C\u662F\u5598\u606F\u7684\u673A\u4F1A\u3002"

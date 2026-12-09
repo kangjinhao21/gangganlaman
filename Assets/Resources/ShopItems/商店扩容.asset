@@ -22,7 +22,7 @@ MonoBehaviour:
   unlockDay: 1
   shopWeight: 35
   allModeOnly: 1
-  dailyUseLimit: 1
+  dailyUseLimit: 0
   runUseLimit: 0
   effect: 14
   text: "\u4ECA\u5929\u7684\u8D27\u67B6\u591A\u6446 1 \u4EF6\uFF08\u8D27\u67B6\u6700\u591A 6 \u4EF6\uFF09\u3002"

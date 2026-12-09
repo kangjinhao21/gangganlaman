@@ -53,6 +53,25 @@ public class BackpackController : MonoBehaviour
         Kurumi.Core.ItemDailyLimit.MarkUsed(itemName);
     }
 
+    /// <summary>使用道具后给玩家的结果提示（走每日结算那种弹窗）。</summary>
+    private static string UseResultText(ItemData data)
+    {
+        if (data == null) return "道具已使用";
+        string n = data.itemName;
+        switch (data.effect)
+        {
+            case ItemEffect.GainTime: return "「" + n + "」已使用：时间 +1 格";
+            case ItemEffect.ReduceInfoCost: return "「" + n + "」已使用：今天的信息费已减免";
+            case ItemEffect.InfoDiscount: return "「" + n + "」已使用：信息费折扣生效";
+            case ItemEffect.ReduceMailWait: return "「" + n + "」已使用：邮件加急生效";
+            case ItemEffect.RaiseAccuracy: return "「" + n + "」已使用：情报准确率提升";
+            case ItemEffect.Insurance: return "「" + n + "」已登记：下次翻牌亏损时补偿";
+            case ItemEffect.StopLoss: return "「" + n + "」已登记：下次翻牌限制亏损";
+            case ItemEffect.Leverage: return "「" + n + "」已登记：下次翻牌放大收益";
+            default: return "「" + n + "」已使用";
+        }
+    }
+
     public bool UseItem(BackpackItems itemView)
     {
         if (itemView == null || itemView.itemData == null) return false;
@@ -74,6 +93,7 @@ public class BackpackController : MonoBehaviour
                 Kurumi.Core.ItemUsageLog.Add(data.itemName,
                     data.itemName + " 已使用",
                     "走 A 侧正式接口生效（咖啡 / 网络 / 会员）");
+                global::SettlementToast.Notify(UseResultText(data), true);
                 MarkUsed(data.itemName);
                 return true;
             }
@@ -117,6 +137,7 @@ public class BackpackController : MonoBehaviour
         if (!playerModel.ItemSubtract(data.itemName)) return false;
 
         ApplyItemEffect(data);
+        global::SettlementToast.Notify(UseResultText(data), true);
         if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
 
         bool investment = data.effect == ItemEffect.Insurance
