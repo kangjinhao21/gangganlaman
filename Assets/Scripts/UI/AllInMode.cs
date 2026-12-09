@@ -282,7 +282,11 @@ namespace Kurumi.UI
             if (go == null) return false;
             var vis = go.transform.Find("显示层");
             if (vis != null) return vis.gameObject.activeInHierarchy;
-            return go.activeInHierarchy;
+
+            var content = go.transform.Find("Content");
+            if (content != null) return content.gameObject.activeInHierarchy;
+
+            return false;
         }
 
         private void LateUpdate()
