@@ -47,7 +47,10 @@ public enum ItemEffect
     AllRandomEvent,      // 随机触发一个事件
     AllPauseAtAction,    // 倒计时暂停到下次点击
     AllSoaring,          // 蒸蒸日上：N 秒内每次跳动都必涨
-    AllCountdownBonus    // 砸砸瓦鲁多：倒计时永久 +N 秒
+    AllCountdownBonus,   // 砸砸瓦鲁多：倒计时永久 +N 秒
+        AllOrNothing,        // 所有或一无所有：现金 x15，再按现金全额贷高利贷
+        AllMagnitudeUp,      // 涨幅升级：永久 +N% 涨幅
+        AllMagnitudeSwing    // 摇摆不定：永久 ±N% 涨跌幅
 }
 
 

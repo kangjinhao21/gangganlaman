@@ -24,5 +24,5 @@ MonoBehaviour:
   allModeOnly: 1
   dailyUseLimit: 1
   runUseLimit: 0
-  effect: 22
+  effect: 34
   text: "\u7FFB\u724C\u6DA8\u5E45\u4E0E\u8DCC\u5E45\u6C38\u4E45\u5404 +2%\uFF08\u53EF\u7D2F\u52A0\uFF09\u3002"

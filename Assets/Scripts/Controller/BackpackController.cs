@@ -549,6 +549,9 @@ public class BackpackController : MonoBehaviour
             case ItemEffect.AllPauseAtAction:
             case ItemEffect.AllSoaring:
             case ItemEffect.AllCountdownBonus:
+            case ItemEffect.AllOrNothing:
+            case ItemEffect.AllMagnitudeUp:
+            case ItemEffect.AllMagnitudeSwing:
                 return true;
             default:
                 return false;
@@ -574,6 +577,15 @@ public class BackpackController : MonoBehaviour
             case ItemEffect.AllBagSlot:
                 BackpackCapacity += 1;
                 Raise("±³°üÈÝÁ¿ +1");
+                break;
+            case ItemEffect.AllOrNothing:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.AllOrNothing, 15f, data.itemName);
+                break;
+            case ItemEffect.AllMagnitudeUp:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.MagnitudeUpUpgrade, 1f, data.itemName);
+                break;
+            case ItemEffect.AllMagnitudeSwing:
+                Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.MagnitudeSwing, 2f, data.itemName);
                 break;
             case ItemEffect.AllShopSlot:
                 Kurumi.Core.AllModeEffects.Apply(Kurumi.Core.AllEffect.ShopSlot, 1f, data.itemName);

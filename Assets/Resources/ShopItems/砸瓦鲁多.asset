@@ -24,5 +24,5 @@ MonoBehaviour:
   allModeOnly: 1
   dailyUseLimit: 1
   runUseLimit: 0
-  effect: 28
+  effect: 15
   text: "ALL IN \u5012\u8BA1\u65F6\u76F4\u63A5\u6682\u505C 10 \u79D2\u3002"
