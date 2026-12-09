@@ -69,6 +69,12 @@ namespace Kurumi.UI
             public float tickTimer;
             public float toastTimer;
             public int lineIndex;
+
+            // ÔÒÍßÂ³¶àÔİÍ£×´Ì¬¡£
+            public bool pausedUntilAction;
+
+            // ±£´æ¼ÎºÀĞ§¹ûÆÚ¼ä¶³½áµÄµ¹¼ÆÊ±ÎÄ×Ö¡£
+            public string countdownLabelText;
         }
 
         // æ¨¡å¼å–æ¨¡å¼å‰ ALL IN æ¨¡å¼æ¨¡å¼çŠ¶æ€æ¨¡å¼
@@ -76,10 +82,16 @@ namespace Kurumi.UI
         {
             return new State
             {
-                countdown = this.countdown,
-                tickTimer = this.tickTimer,
-                toastTimer = this.toastTimer,
-                lineIndex = this.lineIndex
+                countdown = Mathf.Max(0f, countdown),
+                tickTimer = tickTimer,
+                toastTimer = toastTimer,
+                lineIndex = lineIndex,
+
+                pausedUntilAction = PausedUntilAction,
+
+                countdownLabelText = countdownLabel != null
+                    ? countdownLabel.text
+                    : ""
             };
         }
 
@@ -106,28 +118,66 @@ namespace Kurumi.UI
         public void RestoreState(State state)
         {
             if (!ValidateState(state))
+            {
                 throw new System.ArgumentException(
+<<<<<<< Updated upstream
                     "ALL IN æ¨¡å¼å·²ç”Ÿæ•ˆ");
+=======
+                    "ALL IN ¿ìÕÕÎŞĞ§¡£");
+            }
+>>>>>>> Stashed changes
 
             countdown = state.countdown;
             tickTimer = state.tickTimer;
             toastTimer = state.toastTimer;
             lineIndex = state.lineIndex;
 
+<<<<<<< Updated upstream
             // æ¨¡å¼èŠ¥æ¡£æ¨¡å¼çª–æ’…æ¨¡å¼è¡—ç¢‰æ¨¡å¼æˆæ¨¡å¼
             bustedShown = false;
 
             // åŒæ¨¡å¼å‰æ¨¡å¼æ´¥å·¥è¾¾æ¨¡å¼è¥Ÿè§¦å‡¤æ¨¡å¼ä»‹è¡¥æ¨¡å¼
+=======
+            // »Ö¸´ÔÒÍßÂ³¶àÔİÍ£×´Ì¬¡£
+            PausedUntilAction = state.pausedUntilAction;
+
+            bustedShown = false;
+
+            // Í¬²½µ±Ç°´ò¹¤´ÎÊı¡£
+>>>>>>> Stashed changes
             lastWorkCount = work != null
                 ? work.WorkCount
                 : -1;
 
+<<<<<<< Updated upstream
             // åˆ·æ¨¡å¼é“°ç¢‰æ¨¡å¼æ—¶æ¨¡å¼è¡—â˜…æ¨¡å¼
             if (countdownLabel != null)
             {
                 countdownLabel.text =
                     "ALL IN å€’è®¡æ—¶ " +
                     countdown.ToString("0.0") + "s";
+=======
+            // »Ö¸´µ¹¼ÆÊ±ÏÔÊ¾¡£
+            if (countdownLabel != null)
+            {
+                if (PausedUntilAction)
+                {
+                    countdownLabel.text = "ALL IN ÒÑÔİÍ£";
+                }
+                else if (!string.IsNullOrEmpty(
+                    state.countdownLabelText))
+                {
+                    countdownLabel.text =
+                        state.countdownLabelText;
+                }
+                else
+                {
+                    countdownLabel.text =
+                        "ALL IN µ¹¼ÆÊ± " +
+                        countdown.ToString("0.0") +
+                        "s";
+                }
+>>>>>>> Stashed changes
             }
 
             RefreshCountdownVisibility();
@@ -341,28 +391,58 @@ namespace Kurumi.UI
         private void ApplyRandomTick()
         {
             if (!CanRunGameplay) return;
+
             var economy = StockController.Instance;
+
             if (economy == null) return;
 
             float percent;
+
+            // Ğ¡¸ÅÂÊ³öÏÖ´ó·ù²¨¶¯¡£
             if (Random.value < rareChance)
             {
-                float magnitude = Random.Range(rareMinPercent, rareMaxPercent);
-                percent = Random.value < 0.5f ? -magnitude : magnitude;
+                float magnitude = Random.Range(
+                    rareMinPercent,
+                    rareMaxPercent);
+
+                percent = Random.value < 0.5f
+                    ? -magnitude
+                    : magnitude;
             }
             else
             {
-                percent = Random.Range(-normalRangePercent, normalRangePercent);
+                // ÆÕÍ¨×Ô¶¯ĞĞÇé¡£
+                percent = Random.Range(
+                    -normalRangePercent,
+                    normalRangePercent);
             }
 
+<<<<<<< Updated upstream
             // æ¨¡å¼ç«­ä»·é©æ¨¡å¼æ¶ îˆ¤æ¨¡å¼æ¶Œå†¢æ¨¡å¼é…µè®¹æ¨¡å¼ç«­ç¢‰æ¨¡å¼æ•ˆ
+=======
+            // ¼ÆËã×Ô¶¯ĞĞÇéµÄÌØÊâĞ§¹û¡£
+            percent = AllModeEffects.AdjustAutomaticPercent(
+                percent);
+
+            // Ó¦ÓÃĞĞÇé±ä»¯¡£
+>>>>>>> Stashed changes
             economy.ApplyPriceChangePercent(percent);
+
             if (!CanRunGameplay) return;
 
+<<<<<<< Updated upstream
             // æ¨¡å¼æ¡”é©æ¨¡å¼ä¹‹æ¨¡å¼æ•™è®¹æ¨¡å¼å«ï½æ¨¡å¼å¹³æ¨¡å¼ç«­å°±æ†‹æ¨¡å¼
+=======
+            // ±£Áô¸Ü¸Ë±¬²Ö¼ì²é¡£
+>>>>>>> Stashed changes
             var margin = Kurumi.Economy.MarginAccount.Instance;
-            if (margin != null && margin.LeverOpen && margin.CheckLiquidation())
+
+            if (margin != null &&
+                margin.LeverOpen &&
+                margin.CheckLiquidation())
+            {
                 ShowBusted(margin);
+            }
         }
 
 
@@ -398,34 +478,32 @@ namespace Kurumi.UI
 
         /// <summary>æ¨¡å¼é²æ¨¡å¼æ´ï¼šæ¨¡å¼æ—¶æ¨¡å¼åœæ¨¡å¼ç›´æ¨¡å¼æ­ä¼™æ¨¡å¼è”šæ¨¡å¼</summary>
         public static bool PausedUntilAction { get; private set; }
-        private static float pausedAt;
 
         public static void PauseUntilAction()
         {
             PausedUntilAction = true;
-            pausedAt = Time.unscaledTime;
+        }
+
+        public static void ResumeAfterAction()
+        {
+            PausedUntilAction = false;
         }
 
         private void TickCountdown()
         {
             if (PausedUntilAction)
             {
-                if (Time.unscaledTime - pausedAt > 0.25f &&
-                    UnityEngine.InputSystem.Mouse.current != null &&
-                    UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame)
-                {
-                    PausedUntilAction = false;
-                }
-
                 if (countdownLabel != null)
                     countdownLabel.text = "ALL IN æš‚åœ";
 
-                if (PausedUntilAction) return;
+                return;
             }
 
-            countdown -= Time.deltaTime * Kurumi.Core.AllModeEffects.CountdownSpeed;
+            countdown -= Time.deltaTime *
+                AllModeEffects.CountdownSpeed;
 
-            if (countdownLabel != null && !Kurumi.Core.AllModeEffects.JiaHaoActive)
+            if (countdownLabel != null &&
+                !AllModeEffects.JiaHaoActive)
             {
                 countdownLabel.text = "ALL IN å€’è®¡æ—¶ " +
                     Mathf.Max(0f, countdown).ToString("0.0") +

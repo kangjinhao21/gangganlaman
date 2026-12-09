@@ -22,13 +22,17 @@ MonoBehaviour:
     parentId: 0
     duration: 1
     allEffect: 5
-    allParam: 40
+    allParam: 50
     upChancePoints: 0
     upMagnitudePoints: 0
     downMagnitudePoints: 0
     headline: "\u98DE\u8D77\u6765"
+<<<<<<< Updated upstream
     image: {fileID: 268837982368196256, guid: b1cf2e84874d85b4cbddf20b36809979, type: 3}
     bulletinBody: "\u4ECA\u5929\u7B2C\u4E00\u6B21\u7FFB\u724C\u56FA\u5B9A +40%\u3002"
+=======
+    bulletinBody: "\u4ECA\u5929\u7B2C\u4E00\u6B21\u7FFB\u724C\u56FA\u5B9A +50%\u3002"
+>>>>>>> Stashed changes
     news: "\u3010\u5FEB\u8BAF\u3011\u795E\u79D8\u8D44\u91D1\u5165\u573A\uFF0C\u9996\u7B14\u4EA4\u6613\u76F4\u63A5\u8D77\u98DE\u3002"
     chat: "\u7FA4\u91CC\uFF1A\u4ECA\u5929\u7B2C\u4E00\u5F20\u724C\u7A33\u8D5A\u4E94\u5341\u4E2A\u70B9\uFF0C\u51B2\uFF01"
     mail: "\u90AE\u4EF6\uFF1A\u5185\u5E55\u6D88\u606F\uFF0C\u4ECA\u5929\u9996\u7FFB\u5FC5\u6DA8\u4E94\u5341\u3002"

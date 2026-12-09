@@ -1715,7 +1715,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.09762514, y: 0.11088882}
   m_AnchorMax: {x: 0.16637488, y: 0.15788913}
-  m_AnchoredPosition: {x: -0.099975586, y: -0.45483398}
+  m_AnchoredPosition: {x: -0.099853516, y: -0.45483398}
   m_SizeDelta: {x: -1.259491, y: -2.7066994}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &84272242
@@ -3998,7 +3998,7 @@ GameObject:
   m_Component:
   - component: {fileID: 189411224}
   m_Layer: 0
-  m_Name: Content
+  m_Name: Content(loan)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5246,7 +5246,7 @@ GameObject:
   m_Component:
   - component: {fileID: 311051838}
   m_Layer: 0
-  m_Name: "\u663E\u793A\u5C42"
+  m_Name: "\u663E\u793A\u5C42(statuS)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10620,7 +10620,7 @@ GameObject:
   m_Component:
   - component: {fileID: 574637454}
   m_Layer: 0
-  m_Name: Content
+  m_Name: Content(help)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26903,9 +26903,13 @@ MonoBehaviour:
   - "\u53EA\u6709\u629B\u5374\u7406\u6027\u624D\u662F\u771F\u6B63\u7684\u535A\u5F08\u2026\u2026"
   - "\u6240\u6709\uFF0C\u6216\u4E00\u65E0\u6240\u6709\uFF01"
   countdownLabel: {fileID: 574564483}
-  countdownRoot: {fileID: 0}
-  interactionGate: {fileID: 0}
-  extraPanels: []
+  countdownRoot: {fileID: 772033571}
+  interactionGate: {fileID: 24111487}
+  extraPanels:
+  - {fileID: 311051837}
+  - {fileID: 674742433}
+  - {fileID: 1952771164}
+  - {fileID: 189411223}
 --- !u!1 &1619493036
 GameObject:
   m_ObjectHideFlags: 0
@@ -33497,7 +33501,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1952771165}
   m_Layer: 0
-  m_Name: Content
+  m_Name: Content(panel)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37379,7 +37383,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2665782120600793128, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.y
+<<<<<<< Updated upstream
       value: -14.313599
+=======
+      value: -14.314224
+>>>>>>> Stashed changes
       objectReference: {fileID: 0}
     - target: {fileID: 2711230859727786714, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_IsActive
@@ -43670,6 +43678,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1197d43c7a4140be90d6e23838d961b2, type: 2}
   - {fileID: 11400000, guid: 73b3ff2aacac4923a0307709271e819b, type: 2}
   - {fileID: 11400000, guid: 37088d9c90b04e0e9ab3c46d5c374792, type: 2}
+  - {fileID: 11400000, guid: 561546e82d18c6f468b36339243942cb, type: 2}
+  - {fileID: 11400000, guid: 4c91d9aef4441d74a8b45965a117fc97, type: 2}
+  - {fileID: 11400000, guid: ecbfcdf87e88187468e24947d84a668f, type: 2}
+  - {fileID: 11400000, guid: 9303514f8ec124447ac0ed4eac0b5aff, type: 2}
+  - {fileID: 11400000, guid: 406935f783e85af43bb2a0b27033dc34, type: 2}
+  - {fileID: 11400000, guid: 7eccd358ade17e44abdaae21d5b534e7, type: 2}
+  - {fileID: 11400000, guid: f535ef2c10804d948a6e6a9ac9de5261, type: 2}
+  - {fileID: 11400000, guid: b20605d7f36a3c84389df979e4300692, type: 2}
+  - {fileID: 11400000, guid: 86b9c049af92424478823c38c0eadcf1, type: 2}
+  - {fileID: 11400000, guid: 09ac86dfddc21e545833a810aba0ef32, type: 2}
   morningCount: 1
   maxInserts: 1
   maxActive: 2

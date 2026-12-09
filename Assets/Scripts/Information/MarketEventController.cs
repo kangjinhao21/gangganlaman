@@ -116,7 +116,7 @@ public partial class MarketEventController : MonoBehaviour
     {
         // ALL IN 模式里事件插得更勤，而且优先抽 ALL 专属事件
         bool allIn = Kurumi.Core.GameMode.IsAllIn;
-        int cap = allIn ? Mathf.Max(maxInserts, 2) : maxInserts;
+        int cap = GetInsertCap(Kurumi.Core.GameMode.CurrentStyle);
         if (inserted >= cap) return;
         if (!Chance(allIn ? Mathf.Max(insertChance, 45f) : insertChance)) return;
 
@@ -141,9 +141,34 @@ public partial class MarketEventController : MonoBehaviour
                 }
                 global::SettlementToast.Notify("ALL IN 新事件 " + last + " ｜详情已刷新在「消息面板」与右侧事件栏", true);
             }
+<<<<<<< Updated upstream
             Debug.Log($"[事件插入] 第{day}天 今日插入={inserted}/{maxInserts}");
+=======
+            Debug.Log($"[事件插入] 第{day}天 今日插入={inserted}/{cap}");
+>>>>>>> Stashed changes
         }
     }
+
+    // 统一计算事件节点的实际持续时间。
+    private static int NodeDuration(
+        MarketEventDefinition data,
+        MarketEventDefinition.Node node,
+        Kurumi.Core.GameMode.Style style)
+    {
+        int min = style == Kurumi.Core.GameMode.Style.AllIn
+            && data.allModeOnly ? 5 : 1;
+
+        return Mathf.Max(min, node.duration);
+    }
+
+    // 统一计算每日自然插入事件的上限。
+    private int GetInsertCap(Kurumi.Core.GameMode.Style style)
+    {
+        return style == Kurumi.Core.GameMode.Style.AllIn
+            ? Mathf.Max(maxInserts, 2)
+            : maxInserts;
+    }
+
     private static bool Chance(float pct)
     {
         return pct >= 100 || (pct > 0 && Random.value * 100 < pct);
@@ -180,7 +205,11 @@ public partial class MarketEventController : MonoBehaviour
             if (data.allModeOnly && !Kurumi.Core.GameMode.IsAllIn) continue;
 
             // 只抽 ALL IN 专属池时，跳过普通事件
+<<<<<<< Updated upstream
             if ((allOnly || Kurumi.Core.GameMode.IsAllIn) && !data.allModeOnly) continue;
+=======
+            if (allOnly && !data.allModeOnly) continue;
+>>>>>>> Stashed changes
 
             // 夜间专属事件（瓦尔普吉斯之夜）白天不抽
             if (data.nightOnly && !DayNightTheme.IsNight) continue;
@@ -205,6 +234,19 @@ public partial class MarketEventController : MonoBehaviour
                 if (!data || data.nodes == null || options.Contains(data))
                     continue;
 
+<<<<<<< Updated upstream
+=======
+                // 循环抽取同样遵守玩法模式与昼夜限制。
+                if (data.allModeOnly && !Kurumi.Core.GameMode.IsAllIn)
+                    continue;
+
+                if (allOnly && !data.allModeOnly)
+                    continue;
+
+                if (data.nightOnly && !DayNightTheme.IsNight)
+                    continue;
+
+>>>>>>> Stashed changes
                 // 不允许重复抽取仍在运行的事件。
                 if (live.Exists(x => x.data.eventId == data.eventId))
                     continue;
@@ -273,8 +315,8 @@ public partial class MarketEventController : MonoBehaviour
     private void Enter(Live run, MarketEventDefinition.Node node)
     {
         run.node = node;
-        int minDuration = Kurumi.Core.GameMode.IsAllIn ? 5 : 1;
-                run.left = Mathf.Max(minDuration, node.duration);
+        run.left = NodeDuration(
+            run.data, node, Kurumi.Core.GameMode.CurrentStyle);
 
         if (Kurumi.Core.GameMode.IsAllIn && node.allEffect != Kurumi.Core.AllEffect.None)
             Kurumi.Core.AllModeEffects.Apply(node.allEffect, node.allParam, node.headline);
@@ -286,11 +328,15 @@ public partial class MarketEventController : MonoBehaviour
 
         if (Kurumi.Core.GameMode.ShowsTrueOdds)
         {
+<<<<<<< Updated upstream
             string note = "\n\n【事件影响】" +
                 (run.data.isTrueEvent ? "这是真消息。" : "这是假消息，别当真。") +
                 "它本次让上涨概率 " + (node.upChancePoints >= 0 ? "+" : "") +
                 node.upChancePoints.ToString("0") + " 点，" +
                 "叠加后当前整体上涨概率约 " + EffectiveUpChance.ToString("0") + "%，幅度不变。";
+=======
+            string note = BuildEventImpactNote(run, true);
+>>>>>>> Stashed changes
 
             for (int i = 0; i < texts.Length; i++)
             {
@@ -320,9 +366,20 @@ public partial class MarketEventController : MonoBehaviour
             ? presentationCatalog.Find(data.eventId, node.id)
             : null;
 
+<<<<<<< Updated upstream
         return !string.IsNullOrWhiteSpace(extra?.publicTitle)
             ? extra.publicTitle
             : "事件动态";
+=======
+        if (!string.IsNullOrWhiteSpace(extra?.publicTitle))
+            return extra.publicTitle;
+
+        // 专属事件的名称本身是公开信息；普通事件仍不泄露内部标题。
+        if (data.allModeOnly && !string.IsNullOrWhiteSpace(node.headline))
+            return node.headline;
+
+        return "事件动态";
+>>>>>>> Stashed changes
     }
 
     // 根据当前活动事件刷新面板。
@@ -372,8 +429,19 @@ public partial class MarketEventController : MonoBehaviour
     /// <summary>「神秘抽卡」用：立刻插入一个随机事件。</summary>
     public bool TryInsertRandomEvent()
     {
+<<<<<<< Updated upstream
         if (Draw(insertPool, true, true)) return true;
         return Draw(morningPool, false, true);
+=======
+        // 道具抽取也遵守每日新增与同时活动事件上限。
+        if (Kurumi.Core.GameMode.IsAllIn && Draw(insertPool, true))
+            return true;
+
+        if (Draw(insertPool))
+            return true;
+
+        return Draw(morningPool);
+>>>>>>> Stashed changes
     }
 
     /// <summary>「无懈可击」用：清空当前所有进行中的事件。</summary>
