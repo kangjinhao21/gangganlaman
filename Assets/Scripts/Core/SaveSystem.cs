@@ -55,12 +55,34 @@ namespace Kurumi.Save
                 if (string.IsNullOrEmpty(data.savedAt)) data.savedAt = "未知时间";
                 if (data.timeMax <= 0) data.timeMax = 12;
                 if (data.backpack == null) data.backpack = new List<string>();
+
+                Migrate(data);
                 return data;
             }
             catch (Exception e)
             {
                 Debug.LogWarning("[Save] 读取存档 " + slot + " 失败：" + e.Message);
                 return null;
+            }
+        }
+
+        /// <summary>
+        /// 旧版本存档向上迁移。只补新字段的默认值，不改动已有数据。
+        /// v4 → v5：背包容量/占用、道具台账、ALL IN 长期效果字段都是后加的，缺省即合法。
+        /// </summary>
+        private static void Migrate(GameSaveData data)
+        {
+            if (data == null) return;
+            if (data.version > GameSaveData.CurrentVersion) return;
+
+            if (data.version < 5)
+            {
+                if (data.backpackCapacity < 1) data.backpackCapacity = PlayerModel.DefaultCapacity;
+                if (data.usedCapacity < 0) data.usedCapacity = 0;
+                if (data.itemLogState == null) data.itemLogState = "";
+                if (data.allModeState == null) data.allModeState = "";
+                data.version = 5;
+                Debug.Log("[Save] 已把 v" + 4 + " 存档迁移到 v5（补默认值）");
             }
         }
 
