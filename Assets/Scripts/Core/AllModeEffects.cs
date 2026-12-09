@@ -43,7 +43,11 @@ namespace Kurumi.Core
         Tendinitis,          // 腱鞘炎：除暂停菜单外，所有按钮要连点 3 下
         MadeInHeaven,        // 天堂制造：ALL 倒计时递减速度 xN
         ShakeFrequency,      // 震荡不定：行情跳动频率 xN
-        JiaHao               // 嘉豪：计时器数字停住，但时间照常流
+        JiaHao,              // 嘉豪：计时器数字停住，但时间照常流
+        FreeShop,            // 王之财宝：商店全部免费
+        WalpurgisNight,      // 瓦尔普吉斯之夜：商店半价，且每次进入都刷新
+        Eruption,            // 爆裂黎明：翻牌时上下左右各连带翻开
+        CrazyFace            // 强强：表情与音效恒为大涨
     }
 
     /// <summary>
@@ -94,6 +98,21 @@ namespace Kurumi.Core
         // 嘉豪：计时器数字冻结（时间照常流动）
         static bool jiaHaoToday;
         public static bool JiaHaoActive => jiaHaoToday;
+
+        // 商店类事件
+        static bool freeShopToday;
+        static bool halfShopToday;
+        public static bool ShopFreeToday => freeShopToday;
+        public static bool ShopHalfToday => halfShopToday;
+        public static bool ShopRefreshOnEntryToday => halfShopToday;
+
+        // 爆裂黎明
+        static bool eruptionToday;
+        public static bool EruptionActive => eruptionToday;
+
+        // 强强：表情/音效恒为大涨
+        static bool crazyFaceToday;
+        public static bool CrazyFaceActive => crazyFaceToday;
 
         // 蒸蒸日上：窗口期内每个跳动都强制上涨
         static float soaringUntil = -1f;
@@ -148,6 +167,10 @@ namespace Kurumi.Core
             countdownSpeed = 1f;
             tickSpeed = 1f;
             jiaHaoToday = false;
+            freeShopToday = false;
+            halfShopToday = false;
+            eruptionToday = false;
+            crazyFaceToday = false;
             workAssetPercent = 0f;
             workAssetMinimum = 0f;
 
@@ -281,6 +304,18 @@ namespace Kurumi.Core
             {
                 case AllEffect.ShakeFrequency:
                     tickSpeed = param <= 0f ? 2f : Mathf.Max(1f, param);
+                    break;
+                case AllEffect.Eruption:
+                    eruptionToday = true;
+                    break;
+                case AllEffect.CrazyFace:
+                    crazyFaceToday = true;
+                    break;
+                case AllEffect.FreeShop:
+                    freeShopToday = true;
+                    break;
+                case AllEffect.WalpurgisNight:
+                    halfShopToday = true;
                     break;
                 case AllEffect.JiaHao:
                     jiaHaoToday = true;

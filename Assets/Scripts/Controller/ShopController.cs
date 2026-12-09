@@ -78,6 +78,7 @@ public class ShopController : MonoBehaviour
     public void EnsureTodayStock()
     {
         int day = CurrentDay();
+        if (Kurumi.Core.AllModeEffects.ShopRefreshOnEntryToday) { RefreshForDay(day); return; }
         if (stockedDay != day) RefreshForDay(day);
     }
 
@@ -171,6 +172,16 @@ public class ShopController : MonoBehaviour
         if (item != null) todayStock.Remove(item);
     }
 
+    /// <summary>当前事件下的实际售价：王之财宝免费、瓦尔普吉斯之夜半价。</summary>
+    public static decimal ShopPrice(ItemData data)
+    {
+        if (data == null) return 0m;
+        decimal price = (decimal)data.price;
+        if (Kurumi.Core.AllModeEffects.ShopFreeToday) return 0m;
+        if (Kurumi.Core.AllModeEffects.ShopHalfToday) return decimal.Round(price * 0.5m, 2);
+        return price;
+    }
+
     /// <summary>买一件物品：校验解锁天数、余额与容量 → 入库 → 扣钱。</summary>
     public bool BuyItem(BackpackItemData item)
     {
@@ -199,7 +210,7 @@ public class ShopController : MonoBehaviour
             return false;
         }
 
-        decimal price = (decimal)item.itemData.price;
+        decimal price = ShopPrice(item.itemData);
         if (price < 0m || stock.Money < price)
         {
             Debug.LogWarning($"[Shop] 余额不足：现金={stock.Money}，价格={price}");

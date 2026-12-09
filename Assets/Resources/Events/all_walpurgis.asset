@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be52e55b35d07d742804fee259d860fe, type: 3}
+  m_Name: all_walpurgis
+  m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
+  eventId: all_walpurgis
+  isTrueEvent: 1
+  crossesDays: 0
+  allModeOnly: 1
+  nodes:
+  - id: 1
+    parentId: 0
+    duration: 1
+    allEffect: 39
+    allParam: 0
+    upChancePoints: 0
+    upMagnitudePoints: 0
+    downMagnitudePoints: 0
+    headline: "\u74E6\u5C14\u666E\u5409\u65AF\u4E4B\u591C"
+    bulletinBody: "\u591C\u8272\u964D\u4E34\uFF0C\u5546\u5E97\u534A\u4EF7\uFF0C\u800C\u4E14\u6BCF\u6B21\u8FDB\u95E8\u8D27\u67B6\u90FD\u4F1A\u53D8\u3002"
+    news: "\u3010\u591C\u95F4\u3011\u5348\u591C\u96C6\u5E02\u5F00\u542F\uFF0C\u5546\u54C1\u4E00\u5F8B\u4E94\u6298\uFF0C\u8D27\u67B6\u6BCF\u5C0F\u65F6\u66F4\u65B0\u3002"
+    chat: "\u7FA4\u53CBA\uFF1A\u665A\u4E0A\u8FD9\u5E97\u600E\u4E48\u8FD9\u4E48\u4FBF\u5B9C\uFF1F\n\u7FA4\u53CBB\uFF1A\u800C\u4E14\u6BCF\u6B21\u8FDB\u53BB\u4E1C\u897F\u90FD\u4E0D\u4E00\u6837\u3002"
+    mail: "\u7CFB\u7EDF\u63D0\u793A\uFF1A\u591C\u95F4\u5546\u5E97\u4E94\u6298\uFF0C\u6BCF\u6B21\u8FDB\u5165\u5237\u65B0\u8D27\u67B6\u3002"
+    dm: "\u79C1\u804A\uFF1A\u665A\u4E0A\u53BB\u4E70\uFF0C\u4FBF\u5B9C\u4E00\u534A\u3002"

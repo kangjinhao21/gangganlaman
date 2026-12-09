@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be52e55b35d07d742804fee259d860fe, type: 3}
+  m_Name: all_tendinitis
+  m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
+  eventId: all_tendinitis
+  isTrueEvent: 1
+  crossesDays: 0
+  allModeOnly: 1
+  nodes:
+  - id: 1
+    parentId: 0
+    duration: 1
+    allEffect: 34
+    allParam: 3
+    upChancePoints: 0
+    upMagnitudePoints: 0
+    downMagnitudePoints: 0
+    headline: "\u8171\u9798\u708E"
+    bulletinBody: "\u624B\u8155\u5F00\u59CB\u75BC\u4E86\u3002\u7CFB\u7EDF\u63D0\u793A\uFF1A\u6240\u6709\u6309\u94AE\u90FD\u8981\u8FDE\u70B9\u4E09\u4E0B\u624D\u751F\u6548\uFF0CESC \u9664\u5916\u3002"
+    news: "\u3010\u5065\u5EB7\u63D0\u793A\u3011\u8FDE\u7EED\u9AD8\u5F3A\u5EA6\u70B9\u51FB\u5BFC\u81F4\u8171\u9798\u708E\u9AD8\u53D1\uFF0C\u64CD\u4F5C\u9700\u8FDE\u70B9\u4E09\u6B21\u786E\u8BA4\u3002"
+    chat: "\u7FA4\u53CBA\uFF1A\u8FD9\u6309\u94AE\u600E\u4E48\u8981\u70B9\u4E09\u4E0B\uFF1F\n\u7FA4\u53CBB\uFF1A\u70B9\u5230\u624B\u62BD\u7B4B\u3002"
+    mail: "\u7CFB\u7EDF\u901A\u77E5\uFF1A\u68C0\u6D4B\u5230\u64CD\u4F5C\u5F02\u5E38\uFF0C\u4E3A\u9632\u8BEF\u89E6\uFF0C\u6240\u6709\u6309\u94AE\u6539\u4E3A\u4E09\u8FDE\u70B9\u786E\u8BA4\u3002"
+    dm: "\u79C1\u804A\uFF1A\u6211\u70B9\u4E00\u4E0B\u6CA1\u53CD\u5E94\uFF0C\u662F\u4E0D\u662F\u5361\u4E86\uFF1F"

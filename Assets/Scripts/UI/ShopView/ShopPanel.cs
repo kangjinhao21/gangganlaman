@@ -53,7 +53,7 @@ public class ShopPanel : MonoBehaviour
         nowItem = items;
         itemDescribe.text = items.itemData.text;
         itemName.text = items.itemData.itemName;
-        price.text = items.itemData.price.ToString("F2");
+        price.text = ShopController.ShopPrice(items.itemData).ToString("F2");
         buyButton.gameObject.SetActive(true);
     }
 

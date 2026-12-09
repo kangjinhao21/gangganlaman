@@ -28,6 +28,7 @@ public partial class CardBoardController : MonoBehaviour
     private readonly List<Button> buttons = new List<Button>();
 
     // 记录每张牌是否已经翻开
+    private bool erupting;
     private bool[] revealed;
     private float[] outcomes;
     private float lastOutcome;
@@ -203,6 +204,9 @@ public partial class CardBoardController : MonoBehaviour
 
         // 通知其他系统本次翻牌的涨跌结果
         CardRevealed?.Invoke(percent);
+
+        // 爆裂黎明：连带翻开上下左右各一张（只扩散一层，不再递归）
+        SpreadEruption(index);
         if (GameSession.IsOver || GameResultPanel.AnyShown)
             return;
         if (marketEvents && marketEvents.isActiveAndEnabled)
@@ -211,6 +215,56 @@ public partial class CardBoardController : MonoBehaviour
 
         // 先通知股票涨跌，再通知日终
         if (timeController.Remaining == 0) RequestEndDay();
+    }
+
+    // 爆裂黎明：连带翻开上下左右各一张（只一层）
+    private void SpreadEruption(int index)
+    {
+        if (!Kurumi.Core.AllModeEffects.EruptionActive) return;
+        if (erupting || revealed == null || revealed.Length == 0) return;
+        if (!marketEvents || !marketEvents.isActiveAndEnabled) return;
+
+        int size = Mathf.RoundToInt(Mathf.Sqrt(revealed.Length));
+        if (size <= 0) return;
+
+        int row = index / size;
+        int col = index % size;
+
+        erupting = true;
+        try
+        {
+            RevealNeighbour(row > 0 ? index - size : -1);
+            RevealNeighbour(row < size - 1 ? index + size : -1);
+            RevealNeighbour(col > 0 ? index - 1 : -1);
+            RevealNeighbour(col < size - 1 ? index + 1 : -1);
+        }
+        finally
+        {
+            erupting = false;
+        }
+    }
+
+    private void RevealNeighbour(int target)
+    {
+        if (target < 0 || target >= revealed.Length || revealed[target]) return;
+        if (buttons == null || target >= buttons.Count) return;
+
+        Button b = buttons[target];
+        if (b == null) return;
+
+        float percent = Kurumi.Core.AllModeEffects.AdjustFlipPercent(marketEvents.RollPercent());
+        Kurumi.Core.AllModeEffects.OnFlip(percent);
+        revealed[target] = true;
+        outcomes[target] = lastOutcome = percent;
+        hasLastOutcome = true;
+
+        b.interactable = false;
+        TMP_Text label = b.GetComponentInChildren<TMP_Text>();
+        if (label != null) label.text = FormatPercent(percent);
+        b.GetComponent<GH.Game.UI.CardFaceFlip>()?.RevealAfterCommit();
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlip();
+
+        CardRevealed?.Invoke(percent);
     }
 
     // 将涨跌数值转换为百分比文字

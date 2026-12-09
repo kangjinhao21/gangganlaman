@@ -102,6 +102,9 @@ public class CharacterExpression : MonoBehaviour
     /// <summary>翻牌出结果：按涨跌幅挑表情，保持 reactionSeconds 秒。</summary>
     private void HandleCardRevealed(float percent)
     {
+        // 强强：无论涨跌，表情恒为大涨
+        if (Kurumi.Core.AllModeEffects.CrazyFaceActive) percent = Mathf.Abs(percent) + bigMovePercent;
+
         Sprite pick;
         if (percent >= bigMovePercent) pick = gainSprite;
         else if (percent > 0f) pick = smugSprite;
