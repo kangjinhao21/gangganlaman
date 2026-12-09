@@ -22,7 +22,11 @@ namespace Kurumi.Core
         GrudgeMagnitude,     // 下一次翻牌幅度乘以前一次亏损的 5%
         DeadWood,            // 没有效果
         WeakMind,            // 上一次亏了 → 今天不能翻牌/买股票，打工按资产百分比
-        BankruptcyClear      // 破产时清空债务并保住本金
+        BankruptcyClear,     // 破产时清空债务并保住本金
+        AllOrNothing,        // 本金 x15，再按本金全额贷高利贷
+        MagnitudeUpUpgrade,  // 永久 +N% 涨幅
+        MagnitudeSwing,      // 永久 ±N% 涨跌幅
+        BuyAll               // 今天买股票只能梭哈全部本金
     }
 
     /// <summary>
@@ -49,6 +53,9 @@ namespace Kurumi.Core
         static bool liquidationFloor;
         static bool bankruptcyClear;
         static bool rescueUsed;
+        static float upMagnitudeBonus;
+        static float downMagnitudeBonus;
+        static bool buyAllToday;
 
         // 上一次翻牌结果，供「强者思维 / 弱者思维」判断
         static float lastFlipPercent;
@@ -57,6 +64,9 @@ namespace Kurumi.Core
         public static bool Enabled => GameMode.IsAllIn;
         public static float VolatilityMultiplier => Enabled ? volatilityMultiplier : 1f;
         public static float TimeDriftMultiplier => Enabled ? timeDriftMultiplier : 1f;
+        public static bool BuyAllToday => Enabled && buyAllToday;
+        public static float UpMagnitudeBonus => Enabled ? upMagnitudeBonus : 0f;
+        public static float DownMagnitudeBonus => Enabled ? downMagnitudeBonus : 0f;
         public static bool WorkOnly => Enabled && workOnlyToday;
         public static bool CanFlip => !Enabled || (!flipLockedToday && !buyLockedToday);
         public static bool CanBuy => !Enabled || !buyLockedToday;
@@ -104,6 +114,10 @@ namespace Kurumi.Core
             }
 
             percent *= volatilityMultiplier;
+
+            // 永久幅度加成：涨 +N%，跌 -N%（可累加）
+            if (percent > 0f) percent += upMagnitudeBonus;
+            else if (percent < 0f) percent -= downMagnitudeBonus;
             if (nextMagnitudeBonus > 0f)
             {
                 percent += percent >= 0f ? nextMagnitudeBonus : -nextMagnitudeBonus;
@@ -124,6 +138,26 @@ namespace Kurumi.Core
             }
             amount = Mathf.RoundToInt(amount * workMultiplier);
             return amount;
+        }
+
+        // 「所有或一无所有」：现金 x15，然后按这份现金全额贷一笔高利贷。
+        static void ApplyAllOrNothing()
+        {
+            var stock = StockController.Instance;
+            var margin = Kurumi.Economy.MarginAccount.Instance;
+            if (stock == null) return;
+
+            decimal principal = stock.Money;
+            if (principal <= 0m) return;
+
+            stock.Money = principal * 15m;
+
+            if (margin != null)
+            {
+                decimal amount = stock.Money;
+                if (!margin.Borrow(Kurumi.Economy.MarginAccount.LoanKind.Usury, amount))
+                    UnityEngine.Debug.LogWarning("[ALLIN] 所有或一无所有：高利贷额度不够，未贷出");
+            }
         }
 
         /// <summary>道具生效入口。type 对应道具资源上的 allEffect 字段。</summary>
@@ -184,6 +218,19 @@ namespace Kurumi.Core
                 case AllEffect.BankruptcyClear:
                     bankruptcyClear = true;
                     rescueUsed = false;
+                    break;
+                case AllEffect.AllOrNothing:
+                    ApplyAllOrNothing();
+                    break;
+                case AllEffect.MagnitudeUpUpgrade:
+                    upMagnitudeBonus += Mathf.Max(0f, param);
+                    break;
+                case AllEffect.MagnitudeSwing:
+                    upMagnitudeBonus += Mathf.Max(0f, param);
+                    downMagnitudeBonus += Mathf.Max(0f, param);
+                    break;
+                case AllEffect.BuyAll:
+                    buyAllToday = true;
                     break;
                 case AllEffect.DeadWood:
                 case AllEffect.None:

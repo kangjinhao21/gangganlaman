@@ -68,7 +68,8 @@ public class NewsWindowController : MonoBehaviour
     private void OpenNews()
     {
         // 当天结束、窗口已打开或时间不足时禁止进入
-        if (dayEnded || newsOverlay.activeSelf || !timeController.TrySpend(1))
+        if (dayEnded || newsOverlay.activeSelf) return;
+        if (!Kurumi.Core.GameMode.IsAllIn && !timeController.TrySpend(1))
             return;
 
         // 禁止操作新闻窗口下方的桌面 UI

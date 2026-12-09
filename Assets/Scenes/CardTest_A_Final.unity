@@ -43669,6 +43669,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0dbe2f03227e4d80ae18b2883d83233b, type: 2}
   - {fileID: 11400000, guid: 1197d43c7a4140be90d6e23838d961b2, type: 2}
   - {fileID: 11400000, guid: 73b3ff2aacac4923a0307709271e819b, type: 2}
+  - {fileID: 11400000, guid: 37088d9c90b04e0e9ab3c46d5c374792, type: 2}
   morningCount: 1
   maxInserts: 1
   maxActive: 2

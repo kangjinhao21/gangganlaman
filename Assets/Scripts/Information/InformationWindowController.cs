@@ -180,7 +180,7 @@ public partial class InformationWindowController : MonoBehaviour
 
         if (!interactionGate.TryOpen(this)) return;
         // 没有免费额度时正常扣时；打开失败释放本次锁。
-        if (!useFreeRead && !timeController.TrySpend(1))
+        if (!Kurumi.Core.GameMode.IsAllIn && !useFreeRead && !timeController.TrySpend(1))
         { interactionGate.Close(this); return; }
         active = view;
         view.gameObject.SetActive(true);

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using Button = UnityEngine.UI.Button;
 public class ShopView : MonoBehaviour
@@ -26,7 +26,8 @@ public class ShopView : MonoBehaviour
             return;
         }
 
-        if (TimeController.Instance.TrySpend(1))
+        // ALL IN 模式：商店不扣时间（只有翻牌和打工扣）
+        if (Kurumi.Core.GameMode.IsAllIn || TimeController.Instance.TrySpend(1))
         {
 
             shopPanel.SetActive(true);

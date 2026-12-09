@@ -101,6 +101,10 @@ public class StockController : MonoBehaviour
 
         var stock = playerModel.Stock;
         if (stock == null || stock.price <= 0m) return false;
+
+        // 「梭哈！」事件期间：不认输入金额，直接押上全部现金
+        if (Kurumi.Core.AllModeEffects.BuyAllToday) amount = playerModel.Money;
+
         if (amount <= 0m || amount > playerModel.Money) return false;
 
         int shares = (int)(amount / stock.price);
