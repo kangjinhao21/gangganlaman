@@ -227,7 +227,8 @@ public partial class MarketEventController : MonoBehaviour
     private void Enter(Live run, MarketEventDefinition.Node node)
     {
         run.node = node;
-        run.left = Mathf.Max(1, node.duration);
+        int minDuration = Kurumi.Core.GameMode.IsAllIn ? 5 : 1;
+                run.left = Mathf.Max(minDuration, node.duration);
 
         if (Kurumi.Core.GameMode.IsAllIn && node.allEffect != Kurumi.Core.AllEffect.None)
             Kurumi.Core.AllModeEffects.Apply(node.allEffect, node.allParam, node.headline);
