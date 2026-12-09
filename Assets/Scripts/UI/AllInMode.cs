@@ -279,9 +279,11 @@ namespace Kurumi.UI
         {
             tickTimer += Time.deltaTime;
 
-            while (tickTimer >= tickInterval)
+            float effectiveInterval = tickInterval / Mathf.Max(0.01f, Kurumi.Core.AllModeEffects.TickSpeed);
+
+            while (tickTimer >= effectiveInterval)
             {
-                tickTimer -= tickInterval;
+                tickTimer -= effectiveInterval;
 
                 ApplyRandomTick();
 
@@ -376,7 +378,7 @@ namespace Kurumi.UI
 
             countdown -= Time.deltaTime * Kurumi.Core.AllModeEffects.CountdownSpeed;
 
-            if (countdownLabel != null)
+            if (countdownLabel != null && !Kurumi.Core.AllModeEffects.JiaHaoActive)
             {
                 countdownLabel.text = "ALL IN µ¹¼ÆÊ± " +
                     Mathf.Max(0f, countdown).ToString("0.0") +

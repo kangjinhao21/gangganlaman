@@ -41,7 +41,9 @@ namespace Kurumi.Core
         PauseAtAction,       // 倒计时暂停到玩家下一次点击
         Soaring,             // 蒸蒸日上：N 秒内每次跳动都必涨
         Tendinitis,          // 腱鞘炎：除暂停菜单外，所有按钮要连点 3 下
-        MadeInHeaven         // 天堂制造：ALL 倒计时递减速度 xN
+        MadeInHeaven,        // 天堂制造：ALL 倒计时递减速度 xN
+        ShakeFrequency,      // 震荡不定：行情跳动频率 xN
+        JiaHao               // 嘉豪：计时器数字停住，但时间照常流
     }
 
     /// <summary>
@@ -84,6 +86,14 @@ namespace Kurumi.Core
         // 天堂制造：倒计时递减倍率（1 = 正常）
         static float countdownSpeed = 1f;
         public static float CountdownSpeed => countdownSpeed;
+
+        // 震荡不定：行情跳动频率倍率
+        static float tickSpeed = 1f;
+        public static float TickSpeed => tickSpeed;
+
+        // 嘉豪：计时器数字冻结（时间照常流动）
+        static bool jiaHaoToday;
+        public static bool JiaHaoActive => jiaHaoToday;
 
         // 蒸蒸日上：窗口期内每个跳动都强制上涨
         static float soaringUntil = -1f;
@@ -136,6 +146,8 @@ namespace Kurumi.Core
             forcedLeft = 0;
             timeDriftMultiplier = 1f;
             countdownSpeed = 1f;
+            tickSpeed = 1f;
+            jiaHaoToday = false;
             workAssetPercent = 0f;
             workAssetMinimum = 0f;
 
@@ -267,6 +279,12 @@ namespace Kurumi.Core
         {
             switch (effect)
             {
+                case AllEffect.ShakeFrequency:
+                    tickSpeed = param <= 0f ? 2f : Mathf.Max(1f, param);
+                    break;
+                case AllEffect.JiaHao:
+                    jiaHaoToday = true;
+                    break;
                 case AllEffect.MadeInHeaven:
                     countdownSpeed = param <= 0f ? 2f : Mathf.Max(1f, param);
                     UnityEngine.Debug.Log($"[ALLIN] 天堂制造：倒计时速度 x{countdownSpeed:0.##}");
