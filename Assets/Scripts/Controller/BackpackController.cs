@@ -47,11 +47,24 @@ public class BackpackController : MonoBehaviour
     }
 
     /// <summary>使用一件物品（参数是背包界面上的格子，用来取物品数据）。</summary>
+
+    private static void MarkUsed(string itemName)
+    {
+        Kurumi.Core.ItemDailyLimit.MarkUsed(itemName);
+    }
+
     public bool UseItem(BackpackItems itemView)
     {
         if (itemView == null || itemView.itemData == null) return false;
 
         var data = itemView.itemData;
+
+        // 每日 / 整局使用上限（0 = 不限）
+        if (!Kurumi.Core.ItemDailyLimit.CanUse(data.itemName, data.dailyUseLimit, true, data.runUseLimit))
+        {
+            Raise(data.itemName + " 今天已经用过了");
+            return false;
+        }
 
         // ① 有 A 侧正式接口的道具（速溶咖啡 / 高速网络 / 临时订阅会员）先走 A：
         //    只有 A 执行成功才扣物，避免"效果没生效但道具被吞"。
@@ -61,6 +74,7 @@ public class BackpackController : MonoBehaviour
                 Kurumi.Core.ItemUsageLog.Add(data.itemName,
                     data.itemName + " 已使用",
                     "走 A 侧正式接口生效（咖啡 / 网络 / 会员）");
+                MarkUsed(data.itemName);
                 return true;
             }
 
@@ -87,6 +101,7 @@ public class BackpackController : MonoBehaviour
                 data.itemName,
                 data.itemName + " 已使用",
                 "ALL IN 专属效果：" + Kurumi.Core.AllModeEffects.Describe());
+            MarkUsed(data.itemName);
             Raise(data.itemName + " 已使用");
             return true;
         }
