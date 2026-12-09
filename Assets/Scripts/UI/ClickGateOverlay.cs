@@ -6,9 +6,9 @@ using UnityEngine.EventSystems;
 namespace Kurumi.UI
 {
     /// <summary>
-    /// å…¨å±é€æ˜æ¥æ”¶å±‚ï¼šæ¥ç®¡ä¸€ç»„æŒ‰é’®çš„ç‚¹å‡»ï¼Œè¦æ±‚è¿ç‚¹ N ä¸‹æ‰çœŸæ­£è§¦å‘ã€‚
-    /// ç”± ALL IN çš„ã€Œè…±é˜ç‚ã€äº‹ä»¶è°ƒç”¨ Open()ï¼Œç»“æŸå Close()ã€‚
-    /// ä¸ä¿®æ”¹ä»»ä½•æŒ‰é’®è‡ªèº«çš„é€»è¾‘ï¼Œåªåœ¨æœ€ä¸Šå±‚æ‹¦å°„çº¿ã€‚
+    /// È«ÆÁÍ¸Ã÷½ÓÊÕ²ã£º½Ó¹ÜÒ»×é°´Å¥µÄµã»÷£¬ÒªÇóÁ¬µã N ÏÂ²ÅÕæÕı´¥·¢¡£
+    /// ÓÉ ALL IN µÄ¡¸ëìÇÊÑ×¡¹ÊÂ¼şµ÷ÓÃ Open()£¬½áÊøºó Close()¡£
+    /// ²»ĞŞ¸ÄÈÎºÎ°´Å¥×ÔÉíµÄÂß¼­£¬Ö»ÔÚ×îÉÏ²ãÀ¹ÉäÏß¡£
     /// </summary>
     [DisallowMultipleComponent]
     public class ClickGateOverlay : MonoBehaviour, IPointerClickHandler
@@ -24,11 +24,16 @@ namespace Kurumi.UI
 
         public static bool Active => instance != null && instance.blocker != null && instance.blocker.enabled;
 
-        /// <summary>å¼€å¯æ‹¦æˆªï¼šæ¥ä¸‹æ¥çš„ç‚¹å‡»åªå¯¹ targets é‡Œçš„æŒ‰é’®è®¡æ•°ã€‚</summary>
+        /// <summary>¿ªÆôÀ¹½Ø£º½ÓÏÂÀ´µÄµã»÷Ö»¶Ô targets ÀïµÄ°´Å¥¼ÆÊı¡£</summary>
         public static void Open(IEnumerable<Button> buttons, int clicks = 3, float clickWindow = 2.5f)
         {
             if (buttons == null) return;
             EnsureInstance();
+            if (instance == null || instance.blocker == null)
+            {
+                Debug.LogWarning("[ALL IN] ëìÇÊÑ×À¹½Ø²ã³õÊ¼»¯Ê§°Ü");
+                return;
+            }
             instance.targets.Clear();
             instance.counts.Clear();
             instance.lastClickAt.Clear();
@@ -46,7 +51,10 @@ namespace Kurumi.UI
         public static void Close()
         {
             if (instance == null) return;
-            instance.blocker.enabled = false;
+
+            if (instance.blocker != null)
+                instance.blocker.enabled = false;
+
             instance.targets.Clear();
             instance.counts.Clear();
             instance.lastClickAt.Clear();
@@ -91,12 +99,18 @@ namespace Kurumi.UI
 
             if (counts[button] < requiredClicks)
             {
-                SettlementToast.Notify($"è¿˜è¦å†ç‚¹ {requiredClicks - counts[button]} ä¸‹", false);
+                SettlementToast.Notify($"»¹ÒªÔÙµã {requiredClicks - counts[button]} ÏÂ", false);
                 return;
             }
 
             counts[button] = 0;
             button.onClick.Invoke();
+        }
+
+        private void OnDestroy()
+        {
+            if (instance == this)
+                instance = null;
         }
 
         private Button FindTarget(PointerEventData eventData)

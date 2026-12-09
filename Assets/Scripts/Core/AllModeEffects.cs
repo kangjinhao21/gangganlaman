@@ -1,62 +1,62 @@
-ï»¿using System;
+using System;
 using UnityEngine;
 
 namespace Kurumi.Core
 {
-    /// <summary>ALL IN æ¨¡å¼ä¸“å±çš„æ•ˆæœç±»å‹ã€‚äº‹ä»¶å’Œé“å…·éƒ½é€šè¿‡å®ƒæŒ‚åˆ°åŒä¸€æ¡é€»è¾‘ä¸Šã€‚</summary>
+    /// <summary>ALL IN Ä£Ê½×¨ÊôµÄĞ§¹ûÀàĞÍ¡£ÊÂ¼şºÍµÀ¾ß¶¼Í¨¹ıËü¹Òµ½Í¬Ò»ÌõÂß¼­ÉÏ¡£</summary>
     public enum AllEffect
     {
         None = 0,
-        WorkOnly,            // ä»Šå¤©åªèƒ½æ‰“å·¥
-        WorkMultiplier,      // æ‰“å·¥æ”¶å…¥å€ç‡
-        VolatilityMultiplier,// å½“å¤©æ¶¨è·Œå¹…å€ç‡
-        NoFlip,              // ä»Šå¤©ä¸èƒ½ç¿»ç‰Œ
+        WorkOnly,            // ½ñÌìÖ»ÄÜ´ò¹¤
+        WorkMultiplier,      // ´ò¹¤ÊÕÈë±¶ÂÊ
+        VolatilityMultiplier,// µ±ÌìÕÇµø·ù±¶ÂÊ
+        NoFlip,              // ½ñÌì²»ÄÜ·­ÅÆ
         ForcedFlipDelta,
-        ForcedFlipThree,   // è¿ç»­ä¸‰æ¬¡ç¿»ç‰Œéƒ½å¼ºåˆ¶æ¶¨ï¼ˆæ­¥æ­¥é«˜å‡ï¼‰     // å‰ N æ¬¡ç¿»ç‰Œå›ºå®šä¸ºæŸä¸ªç™¾åˆ†æ¯”
-        WorkAssetPercent,    // æ‰“å·¥æ”¶å…¥ = æ€»èµ„äº§çš„ç™¾åˆ†æ¯”ï¼ˆæœ‰ä¸‹é™ï¼‰
-        GambleAssets,        // 50% å››å€èµ„äº§ / 50% åªå‰© 25%
-        LiquidationFloor,    // äºæŸæ—¶å…œä½å¹³ä»“è­¦æˆ’çº¿
-        BagSlot,             // èƒŒåŒ…å®¹é‡ +1
-        ShopSlot,            // å•†åº—å®¹é‡ +1
-        FreezeAllTimer,      // å†»ç»“ ALL IN å€’è®¡æ—¶ N ç§’
-        GrudgeMagnitude,     // ä¸‹ä¸€æ¬¡ç¿»ç‰Œå¹…åº¦ä¹˜ä»¥å‰ä¸€æ¬¡äºæŸçš„ 5%
-        DeadWood,            // æ²¡æœ‰æ•ˆæœ
-        WeakMind,            // ä¸Šä¸€æ¬¡äºäº† â†’ ä»Šå¤©ä¸èƒ½ç¿»ç‰Œ/ä¹°è‚¡ç¥¨ï¼Œæ‰“å·¥æŒ‰èµ„äº§ç™¾åˆ†æ¯”
-        BankruptcyClear,     // ç ´äº§æ—¶æ¸…ç©ºå€ºåŠ¡å¹¶ä¿ä½æœ¬é‡‘
-        AllOrNothing,        // æœ¬é‡‘ x15ï¼Œå†æŒ‰æœ¬é‡‘å…¨é¢è´·é«˜åˆ©è´·
-        MagnitudeUpUpgrade,  // æ°¸ä¹… +N% æ¶¨å¹…
-        MagnitudeSwing,      // æ°¸ä¹… Â±N% æ¶¨è·Œå¹…
-        BuyAll,              // ä»Šå¤©ä¹°è‚¡ç¥¨åªèƒ½æ¢­å“ˆå…¨éƒ¨æœ¬é‡‘
-        ForcedRamp,          // å‰ä¸‰æ¬¡å¿…æ¶¨/å¿…è·Œï¼Œå¹…åº¦æŒ‰ rand(n,50) é€’æ¨
-        LuckyWall,           // æŒæœ‰æœŸé—´æ‰€æœ‰è·Œå¹…ç¿»æˆæ¶¨å¹…
-        Curse,               // å½“å¤©æ‰€æœ‰æ­£é¢ç»“æœç¿»æˆè´Ÿé¢
-        DailyMaxPlus,        // æ¯å¤©æ—¶é—´ä¸Šé™æ°¸ä¹… +N
-        RefillToday,         // ç«‹åˆ»å›æ»¡ä»Šå¤©çš„æ—¶é—´
-        NextDayForcedFlip,   // ç›´æ¥ç»“æŸä»Šå¤©ï¼Œæ¢æ˜å¤©ç¬¬ä¸€æ¬¡ç¿»ç‰Œå¿…æ¶¨/å¿…è·Œ param%
-        WorkPermanentBonus,  // æ‰“å·¥æ”¶ç›Šæ°¸ä¹… +param%ï¼ˆæŒ‰å±‚æ•°ç´¯åŠ ï¼‰
-        NextFlipPositive,    // ä¸‹ä¸€æ¬¡ç¿»ç‰Œå¿…æ¶¨ï¼Œå¹…åº¦å– 10~16 åŒºé—´
-        ClearEvents,         // ç«‹åˆ»æ¸…ç©ºå½“å¤©æ‰€æœ‰äº‹ä»¶
-        GenerateItems,       // éšæœºè·å¾— 2 ä»¶å•†åº—é“å…·
-        RandomEvent,         // ç«‹åˆ»æ’å…¥ä¸€ä¸ªéšæœºäº‹ä»¶
-        PauseAtAction,       // å€’è®¡æ—¶æš‚åœåˆ°ç©å®¶ä¸‹ä¸€æ¬¡ç‚¹å‡»
-        Soaring,             // è’¸è’¸æ—¥ä¸Šï¼šN ç§’å†…æ¯æ¬¡è·³åŠ¨éƒ½å¿…æ¶¨
-        Tendinitis,          // è…±é˜ç‚ï¼šé™¤æš‚åœèœå•å¤–ï¼Œæ‰€æœ‰æŒ‰é’®è¦è¿ç‚¹ 3 ä¸‹
-        MadeInHeaven,        // å¤©å ‚åˆ¶é€ ï¼šALL å€’è®¡æ—¶é€’å‡é€Ÿåº¦ xN
-        ShakeFrequency,      // éœ‡è¡ä¸å®šï¼šè¡Œæƒ…è·³åŠ¨é¢‘ç‡ xN
-        JiaHao,              // å˜‰è±ªï¼šè®¡æ—¶å™¨æ•°å­—åœä½ï¼Œä½†æ—¶é—´ç…§å¸¸æµ
-        FreeShop,            // ç‹ä¹‹è´¢å®ï¼šå•†åº—å…¨éƒ¨å…è´¹
-        WalpurgisNight,      // ç“¦å°”æ™®å‰æ–¯ä¹‹å¤œï¼šå•†åº—åŠä»·ï¼Œä¸”æ¯æ¬¡è¿›å…¥éƒ½åˆ·æ–°
-        Eruption,            // çˆ†è£‚é»æ˜ï¼šç¿»ç‰Œæ—¶ä¸Šä¸‹å·¦å³å„è¿å¸¦ç¿»å¼€
-        CrazyFace,           // å¼ºå¼ºï¼šè¡¨æƒ…ä¸éŸ³æ•ˆæ’ä¸ºå¤§æ¶¨
-        CountdownBonus       // ç ¸ç ¸ç“¦é²å¤šï¼šæ¯æ¬¡å€’è®¡æ—¶é¢å¤– +N ç§’ï¼ˆæ°¸ä¹…ï¼‰
+        ForcedFlipThree,   // Á¬ĞøÈı´Î·­ÅÆ¶¼Ç¿ÖÆÕÇ£¨²½²½¸ßÉı£©     // Ç° N ´Î·­ÅÆ¹Ì¶¨ÎªÄ³¸ö°Ù·Ö±È
+        WorkAssetPercent,    // ´ò¹¤ÊÕÈë = ×Ü×Ê²úµÄ°Ù·Ö±È£¨ÓĞÏÂÏŞ£©
+        GambleAssets,        // 50% ËÄ±¶×Ê²ú / 50% Ö»Ê£ 25%
+        LiquidationFloor,    // ¿÷ËğÊ±¶µ×¡Æ½²Ö¾¯½äÏß
+        BagSlot,             // ±³°üÈİÁ¿ +1
+        ShopSlot,            // ÉÌµêÈİÁ¿ +1
+        FreezeAllTimer,      // ¶³½á ALL IN µ¹¼ÆÊ± N Ãë
+        GrudgeMagnitude,     // ÏÂÒ»´Î·­ÅÆ·ù¶È³ËÒÔÇ°Ò»´Î¿÷ËğµÄ 5%
+        DeadWood,            // Ã»ÓĞĞ§¹û
+        WeakMind,            // ÉÏÒ»´Î¿÷ÁË ¡ú ½ñÌì²»ÄÜ·­ÅÆ/Âò¹ÉÆ±£¬´ò¹¤°´×Ê²ú°Ù·Ö±È
+        BankruptcyClear,     // ÆÆ²úÊ±Çå¿ÕÕ®Îñ²¢±£×¡±¾½ğ
+        AllOrNothing,        // ±¾½ğ x15£¬ÔÙ°´±¾½ğÈ«¶î´û¸ßÀû´û
+        MagnitudeUpUpgrade,  // ÓÀ¾Ã +N% ÕÇ·ù
+        MagnitudeSwing,      // ÓÀ¾Ã ¡ÀN% ÕÇµø·ù
+        BuyAll,              // ½ñÌìÂò¹ÉÆ±Ö»ÄÜËó¹şÈ«²¿±¾½ğ
+        ForcedRamp,          // Ç°Èı´Î±ØÕÇ/±Øµø£¬·ù¶È°´ rand(n,50) µİÍÆ
+        LuckyWall,           // ³ÖÓĞÆÚ¼äËùÓĞµø·ù·­³ÉÕÇ·ù
+        Curse,               // µ±ÌìËùÓĞÕıÃæ½á¹û·­³É¸ºÃæ
+        DailyMaxPlus,        // Ã¿ÌìÊ±¼äÉÏÏŞÓÀ¾Ã +N
+        RefillToday,         // Á¢¿Ì»ØÂú½ñÌìµÄÊ±¼ä
+        NextDayForcedFlip,   // Ö±½Ó½áÊø½ñÌì£¬»»Ã÷ÌìµÚÒ»´Î·­ÅÆ±ØÕÇ/±Øµø param%
+        WorkPermanentBonus,  // ´ò¹¤ÊÕÒæÓÀ¾Ã +param%£¨°´²ãÊıÀÛ¼Ó£©
+        NextFlipPositive,    // ÏÂÒ»´Î·­ÅÆ±ØÕÇ£¬·ù¶ÈÈ¡ 10~16 Çø¼ä
+        ClearEvents,         // Á¢¿ÌÇå¿Õµ±ÌìËùÓĞÊÂ¼ş
+        GenerateItems,       // Ëæ»ú»ñµÃ 2 ¼şÉÌµêµÀ¾ß
+        RandomEvent,         // Á¢¿Ì²åÈëÒ»¸öËæ»úÊÂ¼ş
+        PauseAtAction,       // µ¹¼ÆÊ±ÔİÍ£µ½Íæ¼ÒÏÂÒ»´Îµã»÷
+        Soaring,             // ÕôÕôÈÕÉÏ£ºN ÃëÄÚÃ¿´ÎÌø¶¯¶¼±ØÕÇ
+        Tendinitis,          // ëìÇÊÑ×£º³ıÔİÍ£²Ëµ¥Íâ£¬ËùÓĞ°´Å¥ÒªÁ¬µã 3 ÏÂ
+        MadeInHeaven,        // ÌìÌÃÖÆÔì£ºALL µ¹¼ÆÊ±µİ¼õËÙ¶È xN
+        ShakeFrequency,      // Õğµ´²»¶¨£ºĞĞÇéÌø¶¯ÆµÂÊ xN
+        JiaHao,              // ¼ÎºÀ£º¼ÆÊ±Æ÷Êı×ÖÍ£×¡£¬µ«Ê±¼äÕÕ³£Á÷
+        FreeShop,            // ÍõÖ®²Æ±¦£ºÉÌµêÈ«²¿Ãâ·Ñ
+        WalpurgisNight,      // Íß¶ûÆÕ¼ªË¹Ö®Ò¹£ºÉÌµê°ë¼Û£¬ÇÒÃ¿´Î½øÈë¶¼Ë¢ĞÂ
+        Eruption,            // ±¬ÁÑÀèÃ÷£º·­ÅÆÊ±ÉÏÏÂ×óÓÒ¸÷Á¬´ø·­¿ª
+        CrazyFace,           // Ç¿Ç¿£º±íÇéÓëÒôĞ§ºãÎª´óÕÇ
+        CountdownBonus       // ÔÒÔÒÍßÂ³¶à£ºÃ¿´Îµ¹¼ÆÊ±¶îÍâ +N Ãë£¨ÓÀ¾Ã£©
     }
 
     /// <summary>
-    /// ALL IN æ¨¡å¼çš„ä¸´æ—¶/é•¿æœŸçŠ¶æ€ã€‚äº‹ä»¶å½“å¤©ç”Ÿæ•ˆçš„æ•ˆæœéƒ½è¿›è¿™é‡Œï¼Œç”±å„ä¸ªç³»ç»Ÿåœ¨å…³é”®ç‚¹æŸ¥è¯¢ã€‚
+    /// ALL IN Ä£Ê½µÄÁÙÊ±/³¤ÆÚ×´Ì¬¡£ÊÂ¼şµ±ÌìÉúĞ§µÄĞ§¹û¶¼½øÕâÀï£¬ÓÉ¸÷¸öÏµÍ³ÔÚ¹Ø¼üµã²éÑ¯¡£
     /// </summary>
     public static class AllModeEffects
     {
-        // å½“æ—¥æ•ˆæœ
+        // µ±ÈÕĞ§¹û
         static float workMultiplier = 1f;
         static bool workOnlyToday;
         static float volatilityMultiplier = 1f;
@@ -68,10 +68,10 @@ namespace Kurumi.Core
         static float workAssetPercent;
         static float workAssetMinimum;
 
-        // é•¿æœŸæ•ˆæœï¼ˆé“å…·ç•™åœ¨èƒŒåŒ…å°±ä¸€ç›´ç”Ÿæ•ˆï¼‰
+        // ³¤ÆÚĞ§¹û£¨µÀ¾ßÁôÔÚ±³°ü¾ÍÒ»Ö±ÉúĞ§£©
         public static int BagBonus { get; private set; }
         public static int ShopBonus { get; private set; }
-        static float grudgeFactor;      // ä¸Šä¸€æ¬¡äºæŸå¹…åº¦ Ã— 0.05
+        static float grudgeFactor;      // ÉÏÒ»´Î¿÷Ëğ·ù¶È ¡Á 0.05
         static bool liquidationFloor;
         static bool bankruptcyClear;
         static bool rescueUsed;
@@ -88,63 +88,51 @@ namespace Kurumi.Core
         static float nextFlipForcedPercent;
         static float permanentWorkBonus;
 
-        // å¤©å ‚åˆ¶é€ ï¼šå€’è®¡æ—¶é€’å‡å€ç‡ï¼ˆ1 = æ­£å¸¸ï¼‰
+        // ÌìÌÃÖÆÔì£ºµ¹¼ÆÊ±µİ¼õ±¶ÂÊ£¨1 = Õı³££©
         static float countdownSpeed = 1f;
         public static float CountdownSpeed => countdownSpeed;
 
-        // éœ‡è¡ä¸å®šï¼šè¡Œæƒ…è·³åŠ¨é¢‘ç‡å€ç‡
+        // Õğµ´²»¶¨£ºĞĞÇéÌø¶¯ÆµÂÊ±¶ÂÊ
         static float tickSpeed = 1f;
         public static float TickSpeed => tickSpeed;
 
-        // å˜‰è±ªï¼šè®¡æ—¶å™¨æ•°å­—å†»ç»“ï¼ˆæ—¶é—´ç…§å¸¸æµåŠ¨ï¼‰
+        // ¼ÎºÀ£º¼ÆÊ±Æ÷Êı×Ö¶³½á£¨Ê±¼äÕÕ³£Á÷¶¯£©
         static bool jiaHaoToday;
         public static bool JiaHaoActive => jiaHaoToday;
 
-        // å•†åº—ç±»äº‹ä»¶
+        // ÉÌµêÀàÊÂ¼ş
         static bool freeShopToday;
         static bool halfShopToday;
         public static bool ShopFreeToday => freeShopToday;
         public static bool ShopHalfToday => halfShopToday;
         public static bool ShopRefreshOnEntryToday => halfShopToday;
 
-        // çˆ†è£‚é»æ˜
+        // ±¬ÁÑÀèÃ÷
         static bool eruptionToday;
         public static bool EruptionActive => eruptionToday;
 
-        // å¼ºå¼ºï¼šè¡¨æƒ…/éŸ³æ•ˆæ’ä¸ºå¤§æ¶¨
+        // Ç¿Ç¿£º±íÇé/ÒôĞ§ºãÎª´óÕÇ
         static bool crazyFaceToday;
+        // ëìÇÊÑ×ĞèÒªÁ¬Ğøµã»÷µÄ´ÎÊı£¬0 ±íÊ¾Î´ÉúĞ§¡£
+        static int tendinitisClicks;
         public static bool CrazyFaceActive => crazyFaceToday;
 
-        // ç ¸ç ¸ç“¦é²å¤šï¼šå€’è®¡æ—¶åŸºç¡€æ—¶é•¿åŠ æˆï¼ˆæ°¸ä¹…ç´¯åŠ ï¼‰
+        // ÔÒÔÒÍßÂ³¶à£ºµ¹¼ÆÊ±»ù´¡Ê±³¤¼Ó³É£¨ÓÀ¾ÃÀÛ¼Ó£©
         static float countdownBonus;
         public static float CountdownBonus => countdownBonus;
 
-        // è’¸è’¸æ—¥ä¸Šï¼šçª—å£æœŸå†…æ¯ä¸ªè·³åŠ¨éƒ½å¼ºåˆ¶ä¸Šæ¶¨
+        // ÕôÕôÈÕÉÏ£º´°¿ÚÆÚÄÚÃ¿¸öÌø¶¯¶¼Ç¿ÖÆÉÏÕÇ
         static float soaringUntil = -1f;
 
-        // ä¸Šä¸€æ¬¡ç¿»ç‰Œç»“æœï¼Œä¾›ã€Œå¼ºè€…æ€ç»´ / å¼±è€…æ€ç»´ã€åˆ¤æ–­
+        // ÉÏÒ»´Î·­ÅÆ½á¹û£¬¹©¡¸Ç¿ÕßË¼Î¬ / ÈõÕßË¼Î¬¡¹ÅĞ¶Ï
         static float lastFlipPercent;
         static bool hasLastFlip;
 
-        // å…³æ‰ Domain Reload æ—¶é™æ€å­—æ®µä¼šè·¨ Play ä¼šè¯æ®‹ç•™ï¼Œè¿›åœºå…ˆæ¸…ä¸€éã€‚
+        // ¹Øµô Domain Reload Ê±¾²Ì¬×Ö¶Î»á¿ç Play »á»°²ĞÁô£¬½ø³¡ÏÈÇåÒ»±é¡£
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            volatilityMultiplier = 1f;
-            forcedLeft = 0;
-            forcedDelta = 0f;
-            luckyWall = false;
-            wallUnits = 0;
-            curseToday = false;
-            rampLeft = 0;
-            rampN = 1;
-            rampSign = 1f;
-            nextFlipForced = false;
-            nextFlipForcedPercent = 0f;
-            nextFlipPositive = false;
-            permanentWorkBonus = 0f;
-            nextMagnitudeBonus = 0f;
-            soaringUntil = -1f;
+            ResetForNewGame();
         }
 
         public static bool Enabled => GameMode.IsAllIn;
@@ -152,89 +140,149 @@ namespace Kurumi.Core
         public static float TimeDriftMultiplier => Enabled ? timeDriftMultiplier : 1f;
         public static bool BuyAllToday => Enabled && buyAllToday;
         public static bool Soaring => Enabled && UnityEngine.Time.time < soaringUntil;
-        public static bool InvertPositiveResults => Enabled && (luckyWall ^ curseToday);
+        public static bool InvertPositiveResults => Enabled && curseToday;
         public static float UpMagnitudeBonus => Enabled ? upMagnitudeBonus : 0f;
         public static float DownMagnitudeBonus => Enabled ? downMagnitudeBonus : 0f;
         public static bool WorkOnly => Enabled && workOnlyToday;
         public static bool CanFlip => !Enabled || (!flipLockedToday && !buyLockedToday);
         public static bool CanBuy => !Enabled || !buyLockedToday;
 
-        /// <summary>æ¯å¤©å¼€å§‹æ—¶æ¸…æ‰å½“æ—¥æ•ˆæœï¼Œé•¿æœŸé“å…·æ•ˆæœä¿ç•™ã€‚</summary>
+        /// <summary>Ã¿Ìì¿ªÊ¼Ê±Çåµôµ±ÈÕĞ§¹û£¬³¤ÆÚµÀ¾ßĞ§¹û±£Áô¡£</summary>
         public static void OnNewDay()
         {
+            // µ±ÈÕ´ò¹¤Ğ§¹û¡£
             workMultiplier = 1f;
             workOnlyToday = false;
+            workAssetPercent = 0f;
+            workAssetMinimum = 0f;
+
+            // µ±ÈÕ½»Ò×¼°·­ÅÆÏŞÖÆ¡£
             volatilityMultiplier = 1f;
             flipLockedToday = false;
             buyLockedToday = false;
+            buyAllToday = false;
+            curseToday = false;
+
+            // µ±ÈÕÇ¿ÖÆ·­ÅÆĞ§¹û¡£
             forcedDelta = 0f;
             forcedLeft = 0;
+
+            rampLeft = 0;
+            rampN = 1;
+            rampSign = 1f;
+
+            // ĞĞÇé¼°µ¹¼ÆÊ±Ğ§¹û¡£
             timeDriftMultiplier = 1f;
             countdownSpeed = 1f;
             tickSpeed = 1f;
             jiaHaoToday = false;
+
+            // µ±ÈÕÉÌµêĞ§¹û¡£
             freeShopToday = false;
             halfShopToday = false;
+
+            // µ±ÈÕÌØÊâÊÂ¼ş¡£
             eruptionToday = false;
             crazyFaceToday = false;
-            workAssetPercent = 0f;
-            workAssetMinimum = 0f;
+            soaringUntil = -1f;
 
-            if (hasLastFlip && lastFlipPercent < 0f && grudgeFactor > 0f)
-                volatilityMultiplier = 1f;
+            // Çå³ıëìÇÊÑ×¡£
+            tendinitisClicks = 0;
+            Kurumi.UI.ClickGateOverlay.Close();
+
+            // Çå³ıµ±ÈÕÔİÍ£¼°Ê£Óà¶³½áÇëÇó¡£
+            Kurumi.UI.AllInMode.ResumeAfterAction();
+            AllInClock.ResetForNewGame();
         }
 
-        // å¹¸è¿å£å’ï¼šæ¯ç»è¿‡ä¸€ä¸ªæ—¶é—´å•ä½ï¼ˆç¿»ä¸€æ¬¡ç‰Œï¼‰è‡ªæ¯æ¦‚ç‡ +1%ï¼ˆåŸºç¡€ 1%ï¼‰
+        // ĞÒÔË±ÚÀİ£ºÃ¿¾­¹ıÒ»¸öÊ±¼äµ¥Î»£¨·­Ò»´ÎÅÆ£©×Ô»Ù¸ÅÂÊ +1%£¨»ù´¡ 1%£©
         static int wallUnits;
         public static int LuckyWallUnits => wallUnits;
 
         public static void OnFlip(float percent)
         {
-            if (luckyWall)
-            {
-                float chance = 0.01f * wallUnits;
-                wallUnits++;
-                if (UnityEngine.Random.value < chance)
-                {
-                    luckyWall = false;
-                    wallUnits = 0;
-                    SettlementToast.Notify("å¹¸è¿å£å’ç¢äº†ï¼šç¢ç»ç’ƒå£°ï¼Œè¿™æ¬¡æ²¡æŒ¡ä½ã€‚", false);
-                }
-            }
+            if (!Enabled) return;
 
             lastFlipPercent = percent;
             hasLastFlip = true;
+
             if (percent < 0f && grudgeFactor > 0f)
             {
-                // å¼ºè€…æ€ç»´ï¼šä¸‹ä¸€æ¬¡ç¿»ç‰Œå¹…åº¦é¢å¤–æ”¾å¤§ã€Œä¸Šæ¬¡äºæŸå¹…åº¦çš„ 5%ã€
                 nextMagnitudeBonus = grudgeFactor * -percent;
             }
         }
 
+        // Ã¿´Î·­ÅÆÇ°¼ì²éĞÒÔË±ÚÀİÊÇ·ñ×Ô»Ù¡£
+        private static void CheckLuckyWall()
+        {
+            if (!Enabled || !luckyWall) return;
+
+            wallUnits++;
+
+            float chance = Mathf.Clamp01(
+                wallUnits * 0.01f);
+
+            if (UnityEngine.Random.value < chance)
+            {
+                luckyWall = false;
+                wallUnits = 0;
+
+                SettlementToast.Notify(
+                    "ĞÒÔË±ÚÀİËéÁË£ºÕâ´ÎÃ»µ²×¡¡£",
+                    false);
+            }
+        }
+
+        // ¸ù¾İĞ§¹û·Ö±ğ´¦ÀíÉÏÕÇºÍÏÂµø¡£
+        private static float AdjustResultDirection(float percent)
+        {
+            if (!Enabled) return percent;
+
+            if (curseToday && percent > 0f)
+                return -percent;
+
+            if (luckyWall && percent < 0f && !curseToday)
+                return -percent;
+
+            return percent;
+        }
+
         static float nextMagnitudeBonus;
 
-        /// <summary>ç¿»ç‰Œç™¾åˆ†æ¯”å‡ºå£ï¼šå…ˆå¥—å›ºå®šå€¼ï¼Œå†å¥—å€ç‡ä¸å¼ºè€…æ€ç»´åŠ æˆã€‚</summary>
+        /// <summary>·­ÅÆ°Ù·Ö±È³ö¿Ú£ºÏÈÌ×¹Ì¶¨Öµ£¬ÔÙÌ×±¶ÂÊÓëÇ¿ÕßË¼Î¬¼Ó³É¡£</summary>
         public static float AdjustFlipPercent(float percent)
         {
             if (!Enabled) return percent;
 
-            // è’¸è’¸æ—¥ä¸Šï¼šçª—å£æœŸå†…ä¸è®¸è·Œï¼Œå¹…åº¦å–å¸¸æ€åŒºé—´
+            // ÔÚÈ·¶¨·­ÅÆ½á¹ûÖ®Ç°¼ì²é±ÚÀİ¡£
+            CheckLuckyWall();
+
             if (Soaring)
             {
                 float normal = Kurumi.UI.AllInMode.NormalRangePercent;
-                return UnityEngine.Random.Range(Mathf.Max(0.1f, normal), 50f);
+
+                return AdjustResultDirection(
+                    UnityEngine.Random.Range(
+                        Mathf.Max(0.1f, normal), 50f)
+                    * VolatilityMultiplier);
             }
 
             if (nextFlipForced)
             {
                 nextFlipForced = false;
-                return nextFlipForcedPercent;
+
+                return AdjustResultDirection(
+                    nextFlipForcedPercent
+                    * VolatilityMultiplier);
             }
 
             if (nextFlipPositive)
             {
                 nextFlipPositive = false;
-                return UnityEngine.Random.Range(10f, 16f);
+
+                return AdjustResultDirection(
+                    UnityEngine.Random.Range(10f, 16f)
+                    * VolatilityMultiplier);
             }
 
             if (forcedLeft > 0)
@@ -243,32 +291,66 @@ namespace Kurumi.Core
                 percent = forcedDelta;
             }
 
-            percent *= volatilityMultiplier;
-
-            // æ­¥æ­¥é«˜å‡ / æ­¥æ­¥ä¸‹å ï¼šn ä» 1 å¼€å§‹ï¼Œæ¯æ¬¡å¹…åº¦ = rand(n,50)ï¼Œç„¶å n = min(n+å¹…åº¦, 50)
             if (rampLeft > 0)
             {
-                float magnitude = Mathf.Abs(UnityEngine.Random.Range(rampN, 51));
+                float magnitude = Mathf.Abs(
+                    UnityEngine.Random.Range(rampN, 51));
+
                 rampLeft--;
-                rampN = Mathf.Min(50, rampN + Mathf.RoundToInt(magnitude));
+
+                rampN = Mathf.Min(
+                    50,
+                    rampN + Mathf.RoundToInt(magnitude));
+
                 percent = magnitude * rampSign;
             }
 
-            // å¹¸è¿å£å’ / ç¾å„æ´ªæµï¼šæ­£è´Ÿå·æ•´ä½“ç¿»è½¬
-            if (luckyWall ^ curseToday) percent = -percent;
+            percent *= VolatilityMultiplier;
 
-            // æ°¸ä¹…å¹…åº¦åŠ æˆï¼šæ¶¨ +N%ï¼Œè·Œ -N%ï¼ˆå¯ç´¯åŠ ï¼‰
-            if (percent > 0f) percent += upMagnitudeBonus;
-            else if (percent < 0f) percent -= downMagnitudeBonus;
+            // ·Ö±ğ´¦ÀíĞÒÔË±ÚÀİºÍÔÖ¶òºéÁ÷¡£
+            percent = AdjustResultDirection(percent);
+
+            if (percent > 0f)
+                percent += upMagnitudeBonus;
+            else if (percent < 0f)
+                percent -= downMagnitudeBonus;
+
             if (nextMagnitudeBonus > 0f)
             {
-                percent += percent >= 0f ? nextMagnitudeBonus : -nextMagnitudeBonus;
+                percent += percent >= 0f
+                    ? nextMagnitudeBonus
+                    : -nextMagnitudeBonus;
+
                 nextMagnitudeBonus = 0f;
             }
+
             return percent;
         }
 
-        /// <summary>æ‰“å·¥æ”¶å…¥å‡ºå£ã€‚</summary>
+        // ×Ô¶¯ĞĞÇéÌØÊâĞ§¹û¡£
+        // ²»ÏûºÄ×¨ÃÅÓÃÓÚ·­ÅÆµÄĞ§¹û´ÎÊı¡£
+        public static float AdjustAutomaticPercent(float percent)
+        {
+            if (!Enabled) return percent;
+
+            // ÕôÕôÈÕÉÏ£º³ÖĞøÆÚ¼ä×Ô¶¯ĞĞÇé±ØÕÇ¡£
+            if (Soaring)
+            {
+                percent = Mathf.Max(
+                    0.001f,
+                    Mathf.Abs(percent));
+            }
+
+            // Í¨ÓÃ²¨¶¯±¶ÂÊ¡£
+            percent *= VolatilityMultiplier;
+
+            // ×Ô¶¯ĞĞÇé×¨Êô±¶ÂÊ¡£
+            percent *= TimeDriftMultiplier;
+
+            return percent;
+        }
+
+        /// <summary>´ò¹¤ÊÕÈë³ö¿Ú¡£</summary>
         public static int AdjustWorkIncome(int amount, decimal totalAssets)
         {
             if (!Enabled) return amount;
@@ -282,7 +364,7 @@ namespace Kurumi.Core
             return amount;
         }
 
-        // ã€Œæ‰€æœ‰æˆ–ä¸€æ— æ‰€æœ‰ã€ï¼šç°é‡‘ x15ï¼Œç„¶åæŒ‰è¿™ä»½ç°é‡‘å…¨é¢è´·ä¸€ç¬”é«˜åˆ©è´·ã€‚
+        // ¡¸ËùÓĞ»òÒ»ÎŞËùÓĞ¡¹£ºÏÖ½ğ x15£¬È»ºó°´Õâ·İÏÖ½ğÈ«¶î´ûÒ»±Ê¸ßÀû´û¡£
         static void ApplyAllOrNothing()
         {
             var stock = StockController.Instance;
@@ -298,15 +380,15 @@ namespace Kurumi.Core
             {
                 decimal amount = stock.Money;
                 if (!margin.Borrow(Kurumi.Economy.MarginAccount.LoanKind.Usury, amount))
-                    UnityEngine.Debug.LogWarning("[ALLIN] æ‰€æœ‰æˆ–ä¸€æ— æ‰€æœ‰ï¼šé«˜åˆ©è´·é¢åº¦ä¸å¤Ÿï¼Œæœªè´·å‡º");
+                    UnityEngine.Debug.LogWarning("[ALLIN] ËùÓĞ»òÒ»ÎŞËùÓĞ£º¸ßÀû´û¶î¶È²»¹»£¬Î´´û³ö");
             }
         }
 
 
-        /// <summary>è…±é˜ç‚ï¼šæŠŠæ‰€æœ‰æŒ‰é’®ï¼ˆæš‚åœèœå•é‚£æ£µå­æ ‘é™¤å¤–ï¼‰äº¤ç»™å…¨å±æ‹¦æˆªå±‚ï¼Œè¿ç‚¹ N ä¸‹æ‰ç”Ÿæ•ˆã€‚</summary>
+        /// <summary>ëìÇÊÑ×£º°ÑËùÓĞ°´Å¥£¨ÔİÍ£²Ëµ¥ÄÇ¿Ã×ÓÊ÷³ıÍâ£©½»¸øÈ«ÆÁÀ¹½Ø²ã£¬Á¬µã N ÏÂ²ÅÉúĞ§¡£</summary>
         static void EnableTendinitis(int clicks)
         {
-            var pauseRoot = GameObject.Find("æš‚åœèœå•(Panel)");
+            var pauseRoot = GameObject.Find("ÔİÍ£²Ëµ¥(Panel)");
             var list = new System.Collections.Generic.List<UnityEngine.UI.Button>();
             foreach (var b in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(UnityEngine.FindObjectsInactive.Exclude))
             {
@@ -316,11 +398,16 @@ namespace Kurumi.Core
                 list.Add(b);
             }
             Kurumi.UI.ClickGateOverlay.Open(list, clicks);
-            UnityEngine.Debug.Log($"[ALLIN] è…±é˜ç‚ï¼šæ¥ç®¡ {list.Count} ä¸ªæŒ‰é’®ï¼Œéœ€è¿ç‚¹ {clicks} ä¸‹");
+            UnityEngine.Debug.Log($"[ALLIN] ëìÇÊÑ×£º½Ó¹Ü {list.Count} ¸ö°´Å¥£¬ĞèÁ¬µã {clicks} ÏÂ");
         }
 
-        /// <summary>é“å…·ç”Ÿæ•ˆå…¥å£ã€‚type å¯¹åº”é“å…·èµ„æºä¸Šçš„ allEffect å­—æ®µã€‚</summary>
+        /// <summary>µÀ¾ßÉúĞ§Èë¿Ú¡£type ¶ÔÓ¦µÀ¾ß×ÊÔ´ÉÏµÄ allEffect ×Ö¶Î¡£</summary>
         public static void Apply(AllEffect effect, float param, string displayName)
+        {
+            TryApply(effect, param, displayName);
+        }
+
+        public static bool TryApply(AllEffect effect, float param, string displayName)
         {
             switch (effect)
             {
@@ -347,14 +434,18 @@ namespace Kurumi.Core
                     break;
                 case AllEffect.MadeInHeaven:
                     countdownSpeed = param <= 0f ? 2f : Mathf.Max(1f, param);
-                    UnityEngine.Debug.Log($"[ALLIN] å¤©å ‚åˆ¶é€ ï¼šå€’è®¡æ—¶é€Ÿåº¦ x{countdownSpeed:0.##}");
+                    UnityEngine.Debug.Log($"[ALLIN] ÌìÌÃÖÆÔì£ºµ¹¼ÆÊ±ËÙ¶È x{countdownSpeed:0.##}");
                     break;
                 case AllEffect.Tendinitis:
-                    EnableTendinitis(param <= 0f ? 3 : Mathf.RoundToInt(param));
+                    tendinitisClicks = param <= 0f
+                        ? 3
+                        : Mathf.Max(1, Mathf.RoundToInt(param));
+
+                    EnableTendinitis(tendinitisClicks);
                     break;
                 case AllEffect.Soaring:
                     soaringUntil = UnityEngine.Time.time + Mathf.Max(0.2f, param);
-                    UnityEngine.Debug.Log($"[ALLIN] è’¸è’¸æ—¥ä¸Šï¼š{param:0.#} ç§’å†…å¿…æ¶¨");
+                    UnityEngine.Debug.Log($"[ALLIN] ÕôÕôÈÕÉÏ£º{param:0.#} ÃëÄÚ±ØÕÇ");
                     break;
                 case AllEffect.WorkOnly:
                     workOnlyToday = true;
@@ -401,7 +492,7 @@ namespace Kurumi.Core
                     AllInClock.Freeze(param);
                     break;
                 case AllEffect.GrudgeMagnitude:
-                    grudgeFactor = Mathf.Max(0.01f, param); // 0.05 = ä¸Šæ¬¡äºæŸçš„ 5%
+                    grudgeFactor = Mathf.Max(0.01f, param); // 0.05 = ÉÏ´Î¿÷ËğµÄ 5%
                     break;
                 case AllEffect.WeakMind:
                     grudgeFactor = Mathf.Max(grudgeFactor, param);
@@ -426,30 +517,43 @@ namespace Kurumi.Core
                     rampSign = param >= 0f ? 1f : -1f;
                     break;
                 case AllEffect.LuckyWall:
-                    luckyWall = true;
+                    if (!luckyWall)
+                    {
+                        luckyWall = true;
+                        wallUnits = 0;
+                    }
                     break;
                 case AllEffect.Curse:
                     curseToday = true;
                     break;
                 case AllEffect.DailyMaxPlus:
-                    if (TimeController.Instance != null) TimeController.Instance.AddDailyMax(Mathf.RoundToInt(param));
+                    {
+                        var clock = TimeController.Instance;
+
+                        if (clock == null || param <= 0f)
+                            return false;
+
+                        clock.AddDailyMax(Mathf.RoundToInt(param));
+                    }
                     break;
                 case AllEffect.NextDayForcedFlip:
                     {
-                        var clock = TimeController.Instance != null
-                            ? TimeController.Instance
-                            : UnityEngine.Object.FindAnyObjectByType<TimeController>();
-                        if (clock != null && clock.Remaining < clock.DailyMax)
+                        var clock = TimeController.Instance;
+                        var board = UnityEngine.Object
+                            .FindAnyObjectByType<CardBoardController>();
+
+                        if (clock == null || board == null ||
+                            board.IsDayEnded ||
+                            clock.Remaining <= 0 ||
+                            clock.Remaining != clock.DailyMax)
                         {
-                            global::SettlementToast.Notify("ã€ŒæŸç¼šä¹‹ç‹ã€åªèƒ½åœ¨å‰©ä½™æ—¶é—´æ»¡çš„æ—¶å€™ä½¿ç”¨ã€‚", false);
-                            return;
+                            return false;
                         }
 
                         nextFlipForcedPercent = param;
                         nextFlipForced = true;
 
-                        var board = UnityEngine.Object.FindAnyObjectByType<CardBoardController>();
-                        if (board != null) board.RequestEndDay();
+                        board.RequestEndDay();
                     }
                     break;
                 case AllEffect.WorkPermanentBonus:
@@ -484,27 +588,51 @@ namespace Kurumi.Core
                     break;
                 case AllEffect.RandomEvent:
                     {
-                        var events = UnityEngine.Object.FindAnyObjectByType<MarketEventController>();
-                        if (events != null) events.TryInsertRandomEvent();
+                        var events = UnityEngine.Object
+                            .FindAnyObjectByType<MarketEventController>();
+
+                        if (events == null ||
+                            !events.TryInsertRandomEvent())
+                        {
+                            return false;
+                        }
                     }
                     break;
                 case AllEffect.PauseAtAction:
                     Kurumi.UI.AllInMode.PauseUntilAction();
                     break;
                 case AllEffect.RefillToday:
-                    if (TimeController.Instance != null) TimeController.Instance.RefillToday();
+                    {
+                        var clock = TimeController.Instance;
+                        var board = UnityEngine.Object
+                            .FindAnyObjectByType<CardBoardController>();
+
+                        if (clock == null || board == null ||
+                            board.IsDayEnded ||
+                            clock.Remaining <= 0 ||
+                            clock.Remaining >= clock.DailyMax)
+                        {
+                            return false;
+                        }
+
+                        clock.RefillToday();
+                    }
                     break;
                 case AllEffect.BuyAll:
                     buyAllToday = true;
                     break;
                 case AllEffect.DeadWood:
+                    break;
+
                 case AllEffect.None:
                 default:
-                    break;
+                    return false;
             }
 
             if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
-            SettlementToast.Notify("ã€Œ" + displayName + "ã€å·²ä½¿ç”¨", true);
+            SettlementToast.Notify("¡¸" + displayName + "¡¹ÒÑÊ¹ÓÃ", true);
+
+            return true;
         }
 
         static void ApplyGamble()
@@ -521,11 +649,11 @@ namespace Kurumi.Core
             decimal delta = win ? assets * 3m : -assets * 0.75m;
             stock.Money += delta;
             SettlementToast.Notify(win
-                ? "å­¤æ³¨ä¸€æ·ï¼šèµ¢äº†ï¼Œèµ„äº§å˜æˆå››å€ï¼"
-                : "å­¤æ³¨ä¸€æ·ï¼šè¾“äº†ï¼Œåªå‰©å››åˆ†ä¹‹ä¸€ã€‚", win);
+                ? "¹Â×¢Ò»ÖÀ£ºÓ®ÁË£¬×Ê²ú±ä³ÉËÄ±¶£¡"
+                : "¹Â×¢Ò»ÖÀ£ºÊäÁË£¬Ö»Ê£ËÄ·ÖÖ®Ò»¡£", win);
         }
 
-        /// <summary>ã€Œå±¹ç«‹ä¸å€’ã€ï¼šçˆ†ä»“å‰æ¶ˆè´¹ä¸€æ¬¡ï¼Œè¿”å›æ˜¯å¦è¿˜æœ‰æŠ¤èº«ç¬¦ã€‚</summary>
+        /// <summary>¡¸ÒÙÁ¢²»µ¹¡¹£º±¬²ÖÇ°Ïû·ÑÒ»´Î£¬·µ»ØÊÇ·ñ»¹ÓĞ»¤Éí·û¡£</summary>
         public static bool TryConsumeLiquidationFloor()
         {
             if (!Enabled || !liquidationFloor || rescueUsed) return false;
@@ -533,7 +661,7 @@ namespace Kurumi.Core
             return true;
         }
 
-        /// <summary>ã€Œéå†æ­»åœ°è€Œåç”Ÿã€ï¼šçœŸç ´äº§å‰æ¶ˆè´¹ä¸€æ¬¡ã€‚</summary>
+        /// <summary>¡¸±éÀúËÀµØ¶øºóÉú¡¹£ºÕæÆÆ²úÇ°Ïû·ÑÒ»´Î¡£</summary>
         public static bool TryConsumeBankruptcyClear()
         {
             if (!Enabled || !bankruptcyClear || rescueUsed) return false;
@@ -541,36 +669,37 @@ namespace Kurumi.Core
             return true;
         }
 
-        /// <summary>äºæŸåå¯èƒ½è§¦å‘å¹³ä»“/ç ´äº§æ—¶è°ƒç”¨ï¼Œè¿”å›è¢«æŠ¬åˆ°çš„ç°é‡‘å€¼ã€‚</summary>
+        /// <summary>¿÷Ëğºó¿ÉÄÜ´¥·¢Æ½²Ö/ÆÆ²úÊ±µ÷ÓÃ£¬·µ»Ø±»Ì§µ½µÄÏÖ½ğÖµ¡£</summary>
         public static void RescueLiquidation(ref decimal money)
         {
             if (!Enabled || !liquidationFloor || rescueUsed) return;
             var acc = Kurumi.Economy.MarginAccount.Instance;
             if (acc == null || acc.TotalDebt <= 0m) return;
 
-            // è­¦æˆ’çº¿ï¼šè®©ç»´æŒæ‹…ä¿æ¯”ä¾‹åˆšå¥½å›åˆ° 50% çš„å‡€èµ„äº§
+            // ¾¯½äÏß£ºÈÃÎ¬³Öµ£±£±ÈÀı¸ÕºÃ»Øµ½ 50% µÄ¾»×Ê²ú
             decimal need = acc.TotalDebt * 0.5m - money;
             if (need <= 0m) return;
             money += need;
             rescueUsed = true;
-            SettlementToast.Notify("å±¹ç«‹ä¸å€’ï¼šæŠŠèµ„äº§æ‹‰å›äº†è­¦æˆ’çº¿ã€‚", true);
+            SettlementToast.Notify("ÒÙÁ¢²»µ¹£º°Ñ×Ê²úÀ­»ØÁË¾¯½äÏß¡£", true);
         }
 
-        /// <summary>çœŸæ­£ç ´äº§å‰è°ƒç”¨ï¼›æˆåŠŸå…œä½è¿”å› trueã€‚</summary>
+        /// <summary>ÕæÕıÆÆ²úÇ°µ÷ÓÃ£»³É¹¦¶µ×¡·µ»Ø true¡£</summary>
         public static bool TryPreventBankruptcy(ref decimal money, decimal debt)
         {
             if (!Enabled || !bankruptcyClear || rescueUsed) return false;
             rescueUsed = true;
             money = money < 5000m ? 5000m : money;
-            SettlementToast.Notify("éå†æ­»åœ°è€Œåç”Ÿï¼šå€ºåŠ¡ä¸€ç¬”å‹¾é”€ã€‚", true);
+            SettlementToast.Notify("±éÀúËÀµØ¶øºóÉú£ºÕ®ÎñÒ»±Ê¹´Ïú¡£", true);
             return true;
         }
 
-        // ================= å­˜æ¡£ / è·¨å±€å¤ä½ =================
+        // ================= ´æµµ / ¿ç¾Ö¸´Î» =================
 
         [System.Serializable]
         public class EffectState
         {
+            // µ±ÈÕ»ù´¡Ğ§¹û¡£
             public float workMultiplier;
             public bool workOnlyToday;
             public float volatilityMultiplier;
@@ -581,8 +710,12 @@ namespace Kurumi.Core
             public float timeDriftMultiplier;
             public float workAssetPercent;
             public float workAssetMinimum;
+
+            // ³¤ÆÚÀ©ÈİĞ§¹û¡£
             public int bagBonus;
             public int shopBonus;
+
+            // Éú´æ±£»¤¼°Ç¿ÕßË¼Î¬¡£
             public float grudgeFactor;
             public bool liquidationFloor;
             public bool bankruptcyClear;
@@ -591,154 +724,348 @@ namespace Kurumi.Core
             public bool hasLastFlip;
             public float nextMagnitudeBonus;
 
-            // v5ï¼šé•¿æœŸ / å½“æ—¥çŠ¶æ€ï¼ˆè¯»æ¡£åä¸å†ä¸¢ï¼‰
+            // µ¹¼ÆÊ±¼°ĞĞÇé¡£
             public float countdownSpeed;
             public float countdownBonus;
             public float tickSpeed;
             public bool jiaHaoToday;
+            public float soaringRemaining;
+            public float clockPending;
+
+            // µ±ÈÕÌØÊâĞ§¹û¡£
             public bool freeShopToday;
             public bool halfShopToday;
             public bool eruptionToday;
             public bool crazyFaceToday;
             public bool curseToday;
+            public bool buyAllToday;
+            public int tendinitisClicks;
+
+            // ĞÒÔË±ÚÀİ¼°ÀÛ¼Æ´ÎÊı¡£
             public bool luckyWall;
-            public float soaringRemaining;
-            public float clockPending;
+            public int wallUnits;
+
+            // ÓÀ¾ÃÊıÖµ¼Ó³É¡£
+            public float upMagnitudeBonus;
+            public float downMagnitudeBonus;
+            public float permanentWorkBonus;
+
+            // Á¬ĞøÇ¿ÖÆ·­ÅÆ¡£
+            public int rampLeft;
+            public int rampN;
+            public float rampSign;
+
+            // µÈ´ıÏÂÒ»´Î·­ÅÆµÄĞ§¹û¡£
+            public bool nextFlipForced;
+            public bool nextFlipPositive;
+            public float nextFlipForcedPercent;
         }
 
-        public static string CaptureState() => JsonUtility.ToJson(new EffectState
+        // »ñÈ¡ËùÓĞÌØÊâĞ§¹ûµÄµ±Ç°×´Ì¬¡£
+        public static string CaptureState()
         {
-            workMultiplier = workMultiplier,
-            workOnlyToday = workOnlyToday,
-            volatilityMultiplier = volatilityMultiplier,
-            flipLockedToday = flipLockedToday,
-            buyLockedToday = buyLockedToday,
-            forcedDelta = forcedDelta,
-            forcedLeft = forcedLeft,
-            timeDriftMultiplier = timeDriftMultiplier,
-            workAssetPercent = workAssetPercent,
-            workAssetMinimum = workAssetMinimum,
-            bagBonus = BagBonus,
-            shopBonus = ShopBonus,
-            grudgeFactor = grudgeFactor,
-            liquidationFloor = liquidationFloor,
-            bankruptcyClear = bankruptcyClear,
-            rescueUsed = rescueUsed,
-            lastFlipPercent = lastFlipPercent,
-            hasLastFlip = hasLastFlip,
-            nextMagnitudeBonus = nextMagnitudeBonus,
-            countdownSpeed = countdownSpeed,
-            countdownBonus = countdownBonus,
-            tickSpeed = tickSpeed,
-            jiaHaoToday = jiaHaoToday,
-            freeShopToday = freeShopToday,
-            halfShopToday = halfShopToday,
-            eruptionToday = eruptionToday,
-            crazyFaceToday = crazyFaceToday,
-            curseToday = curseToday,
-            luckyWall = luckyWall,
-            soaringRemaining = Mathf.Max(0f, soaringUntil - UnityEngine.Time.time),
-            clockPending = AllInClock.CapturePending()
-        });
+            return JsonUtility.ToJson(new EffectState
+            {
+                workMultiplier = workMultiplier,
+                workOnlyToday = workOnlyToday,
+                volatilityMultiplier = volatilityMultiplier,
+                flipLockedToday = flipLockedToday,
+                buyLockedToday = buyLockedToday,
+                forcedDelta = forcedDelta,
+                forcedLeft = forcedLeft,
+                timeDriftMultiplier = timeDriftMultiplier,
+                workAssetPercent = workAssetPercent,
+                workAssetMinimum = workAssetMinimum,
 
+                bagBonus = BagBonus,
+                shopBonus = ShopBonus,
+
+                grudgeFactor = grudgeFactor,
+                liquidationFloor = liquidationFloor,
+                bankruptcyClear = bankruptcyClear,
+                rescueUsed = rescueUsed,
+                lastFlipPercent = lastFlipPercent,
+                hasLastFlip = hasLastFlip,
+                nextMagnitudeBonus = nextMagnitudeBonus,
+
+                countdownSpeed = countdownSpeed,
+                countdownBonus = countdownBonus,
+                tickSpeed = tickSpeed,
+                jiaHaoToday = jiaHaoToday,
+
+                soaringRemaining = Mathf.Max(
+                    0f, soaringUntil - UnityEngine.Time.time),
+
+                clockPending = AllInClock.CapturePending(),
+
+                freeShopToday = freeShopToday,
+                halfShopToday = halfShopToday,
+                eruptionToday = eruptionToday,
+                crazyFaceToday = crazyFaceToday,
+                curseToday = curseToday,
+                buyAllToday = buyAllToday,
+                tendinitisClicks = tendinitisClicks,
+
+                luckyWall = luckyWall,
+                wallUnits = wallUnits,
+
+                upMagnitudeBonus = upMagnitudeBonus,
+                downMagnitudeBonus = downMagnitudeBonus,
+                permanentWorkBonus = permanentWorkBonus,
+
+                rampLeft = rampLeft,
+                rampN = rampN,
+                rampSign = rampSign,
+
+                nextFlipForced = nextFlipForced,
+                nextFlipPositive = nextFlipPositive,
+                nextFlipForcedPercent = nextFlipForcedPercent
+            });
+        }
+
+        // ¼ì²é¸¡µãÊıÊÇ·ñºÏ·¨¡£
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) &&
+                   !float.IsInfinity(value);
+        }
+
+        private static bool IsNonNegative(float value)
+        {
+            return IsFinite(value) && value >= 0f;
+        }
+
+        // Ğ£ÑéÌØÊâĞ§¹û´æµµ¡£
         public static bool ValidateState(string json)
         {
-            if (string.IsNullOrEmpty(json)) return true;
-            try { return JsonUtility.FromJson<EffectState>(json) != null; }
-            catch { return false; }
+            // ÔİÊ±¼æÈİ¾É´æµµ¡£
+            if (string.IsNullOrEmpty(json))
+                return true;
+
+            try
+            {
+                var s = JsonUtility.FromJson<EffectState>(json);
+
+                if (s == null) return false;
+
+                return
+                    IsNonNegative(s.workMultiplier) &&
+                    IsNonNegative(s.volatilityMultiplier) &&
+                    IsNonNegative(s.timeDriftMultiplier) &&
+                    IsNonNegative(s.workAssetPercent) &&
+                    IsNonNegative(s.workAssetMinimum) &&
+
+                    IsFinite(s.forcedDelta) &&
+                    s.forcedLeft >= 0 &&
+                    s.forcedLeft <= 3 &&
+
+                    s.bagBonus >= 0 &&
+                    s.shopBonus >= 0 &&
+
+                    IsNonNegative(s.grudgeFactor) &&
+                    IsFinite(s.lastFlipPercent) &&
+                    IsNonNegative(s.nextMagnitudeBonus) &&
+
+                    IsNonNegative(s.countdownSpeed) &&
+                    IsNonNegative(s.countdownBonus) &&
+                    IsNonNegative(s.tickSpeed) &&
+                    IsNonNegative(s.soaringRemaining) &&
+                    IsNonNegative(s.clockPending) &&
+
+                    s.wallUnits >= 0 &&
+                    s.wallUnits <= 100 &&
+                    s.tendinitisClicks >= 0 &&
+
+                    IsNonNegative(s.upMagnitudeBonus) &&
+                    IsNonNegative(s.downMagnitudeBonus) &&
+                    IsNonNegative(s.permanentWorkBonus) &&
+
+                    s.rampLeft >= 0 &&
+                    s.rampLeft <= 3 &&
+                    s.rampN >= 0 &&
+                    s.rampN <= 50 &&
+                    IsFinite(s.rampSign) &&
+
+                    IsFinite(s.nextFlipForcedPercent);
+            }
+            catch
+            {
+                return false;
+            }
         }
 
+        // Ö±½Ó»Ö¸´×´Ì¬£¬²»ÖØĞÂÖ´ĞĞµÀ¾ß¡£
         public static void RestoreState(string json)
         {
-            if (string.IsNullOrEmpty(json) || !ValidateState(json)) return;
+            if (string.IsNullOrEmpty(json))
+            {
+                ResetForNewGame();
+                return;
+            }
 
-            EffectState s = JsonUtility.FromJson<EffectState>(json);
-            workMultiplier = s.workMultiplier <= 0f ? 1f : s.workMultiplier;
+            if (!ValidateState(json))
+            {
+                throw new System.ArgumentException(
+                    "ALL IN ÌØÊâĞ§¹û´æµµÎŞĞ§");
+            }
+
+            var s = JsonUtility.FromJson<EffectState>(json);
+
+            workMultiplier = s.workMultiplier > 0f
+                ? s.workMultiplier : 1f;
+
             workOnlyToday = s.workOnlyToday;
-            volatilityMultiplier = s.volatilityMultiplier <= 0f ? 1f : s.volatilityMultiplier;
+
+            volatilityMultiplier = s.volatilityMultiplier > 0f
+                ? s.volatilityMultiplier : 1f;
+
             flipLockedToday = s.flipLockedToday;
             buyLockedToday = s.buyLockedToday;
+
             forcedDelta = s.forcedDelta;
             forcedLeft = s.forcedLeft;
-            timeDriftMultiplier = s.timeDriftMultiplier <= 0f ? 1f : s.timeDriftMultiplier;
+
+            timeDriftMultiplier = s.timeDriftMultiplier > 0f
+                ? s.timeDriftMultiplier : 1f;
+
             workAssetPercent = s.workAssetPercent;
             workAssetMinimum = s.workAssetMinimum;
+
             BagBonus = s.bagBonus;
             ShopBonus = s.shopBonus;
+
             grudgeFactor = s.grudgeFactor;
             liquidationFloor = s.liquidationFloor;
             bankruptcyClear = s.bankruptcyClear;
             rescueUsed = s.rescueUsed;
+
             lastFlipPercent = s.lastFlipPercent;
             hasLastFlip = s.hasLastFlip;
             nextMagnitudeBonus = s.nextMagnitudeBonus;
 
-            // v5ï¼šé•¿æœŸ / å½“æ—¥çŠ¶æ€
-            countdownSpeed = s.countdownSpeed <= 0f ? 1f : s.countdownSpeed;
-            countdownBonus = Mathf.Max(0f, s.countdownBonus);
-            tickSpeed = s.tickSpeed <= 0f ? 1f : s.tickSpeed;
+            countdownSpeed = s.countdownSpeed > 0f
+                ? s.countdownSpeed : 1f;
+
+            countdownBonus = s.countdownBonus;
+
+            tickSpeed = s.tickSpeed > 0f
+                ? s.tickSpeed : 1f;
+
             jiaHaoToday = s.jiaHaoToday;
+
+            soaringUntil = s.soaringRemaining > 0f
+                ? UnityEngine.Time.time + s.soaringRemaining
+                : -1f;
+
+            AllInClock.RestorePending(s.clockPending);
+
             freeShopToday = s.freeShopToday;
             halfShopToday = s.halfShopToday;
             eruptionToday = s.eruptionToday;
             crazyFaceToday = s.crazyFaceToday;
             curseToday = s.curseToday;
+            buyAllToday = s.buyAllToday;
+
             luckyWall = s.luckyWall;
-            soaringUntil = s.soaringRemaining > 0f
-                ? UnityEngine.Time.time + s.soaringRemaining
-                : -1f;
-            AllInClock.RestorePending(s.clockPending);
+            wallUnits = s.luckyWall ? s.wallUnits : 0;
+
+            upMagnitudeBonus = s.upMagnitudeBonus;
+            downMagnitudeBonus = s.downMagnitudeBonus;
+            permanentWorkBonus = s.permanentWorkBonus;
+
+            rampLeft = s.rampLeft;
+            rampN = Mathf.Max(1, s.rampN);
+            rampSign = s.rampSign < 0f ? -1f : 1f;
+
+            nextFlipForced = s.nextFlipForced;
+            nextFlipPositive = s.nextFlipPositive;
+            nextFlipForcedPercent = s.nextFlipForcedPercent;
+
+            // ÖØĞÂ½¨Á¢ëìÇÊÑ×À¹½Ø²ã¡£
+            Kurumi.UI.ClickGateOverlay.Close();
+
+            tendinitisClicks = s.tendinitisClicks;
+
+            if (Enabled && tendinitisClicks > 0)
+            {
+                EnableTendinitis(tendinitisClicks);
+            }
         }
 
         /// <summary>
-        /// å¼€æ–°å±€ / å›ä¸»èœå•æ—¶æŠŠé•¿æœŸé“å…·æ•ˆæœä¹Ÿæ¸…æ‰ã€‚
-        /// è¿™äº›æ˜¯é™æ€å­—æ®µï¼Œä¸æ¸…ä¼šåƒ GameResultPanel.AnyShown é‚£æ ·æ®‹ç•™åˆ°ä¸‹ä¸€å±€ã€‚
+        /// ¿ªĞÂ¾Ö / »ØÖ÷²Ëµ¥Ê±°Ñ³¤ÆÚµÀ¾ßĞ§¹ûÒ²Çåµô¡£
+        /// ÕâĞ©ÊÇ¾²Ì¬×Ö¶Î£¬²»Çå»áÏñ GameResultPanel.AnyShown ÄÇÑù²ĞÁôµ½ÏÂÒ»¾Ö¡£
         /// </summary>
         public static void ResetForNewGame()
         {
+            // ÏÈÇå³ıÈ«²¿µ±ÈÕĞ§¹û¡£
             OnNewDay();
+
+            // ±³°ü¼°ÉÌµêÀ©Èİ¡£
             BagBonus = 0;
             ShopBonus = 0;
+
+            // Í¶×Ê·ù¶È¼Ó³É¡£
+            upMagnitudeBonus = 0f;
+            downMagnitudeBonus = 0f;
+
+            // ´ò¹¤ÓÀ¾ÃÊÕÒæ¼Ó³É¡£
+            permanentWorkBonus = 0f;
+
+            // ÓÀ¾Ãµ¹¼ÆÊ±¼Ó³É¡£
+            countdownBonus = 0f;
+
+            // Ç¿ÕßË¼Î¬¼°ÀúÊ··­ÅÆ¼ÇÂ¼¡£
             grudgeFactor = 0f;
-            liquidationFloor = false;
-            bankruptcyClear = false;
-            rescueUsed = false;
             lastFlipPercent = 0f;
             hasLastFlip = false;
             nextMagnitudeBonus = 0f;
-            AllInClock.TakePending();
+
+            // Éú´æ±£»¤Ğ§¹û¡£
+            liquidationFloor = false;
+            bankruptcyClear = false;
+            rescueUsed = false;
+
+            // ĞÒÔË±ÚÀİ¡£
+            luckyWall = false;
+            wallUnits = 0;
+
+            // µÈ´ıÏÂÒ»´Î·­ÅÆµÄĞ§¹û¡£
+            nextFlipForced = false;
+            nextFlipForcedPercent = 0f;
+            nextFlipPositive = false;
         }
 
         public static string Describe()
         {
             var sb = new System.Text.StringBuilder();
-            if (workOnlyToday) sb.Append("Â· ä»Šå¤©åªèƒ½æ‰“å·¥\n");
-            if (Mathf.Abs(workMultiplier - 1f) > 0.01f) sb.Append("Â· æ‰“å·¥æ”¶å…¥ x").Append(workMultiplier.ToString("0.##")).Append('\n');
-            if (Mathf.Abs(volatilityMultiplier - 1f) > 0.01f) sb.Append("Â· æ¶¨è·Œå¹… x").Append(volatilityMultiplier.ToString("0.##")).Append('\n');
-            if (flipLockedToday) sb.Append("Â· ä»Šå¤©ä¸èƒ½ç¿»ç‰Œ\n");
-            if (buyLockedToday) sb.Append("Â· ä»Šå¤©ä¸èƒ½ä¹°è‚¡ç¥¨\n");
-            if (forcedLeft > 0) sb.Append("Â· å‰ ").Append(forcedLeft).Append(" æ¬¡ç¿»ç‰Œå›ºå®š ").Append(forcedDelta.ToString("0")).Append("%\n");
-            if (Mathf.Abs(timeDriftMultiplier - 1f) > 0.01f) sb.Append("Â· æ—¶é—´æµé€æ¶¨è·Œ x").Append(timeDriftMultiplier.ToString("0.##")).Append('\n');
-            if (BagBonus > 0) sb.Append("Â· èƒŒåŒ… +").Append(BagBonus).Append('\n');
-            if (ShopBonus > 0) sb.Append("Â· å•†åº— +").Append(ShopBonus).Append('\n');
-            if (grudgeFactor > 0f) sb.Append("Â· å¼ºè€…æ€ç»´ï¼šäºå¾—è¶Šå¤šï¼Œä¸‹æ¬¡å¹…åº¦è¶Šå¤§\n");
-            if (liquidationFloor) sb.Append("Â· å±¹ç«‹ä¸å€’ï¼šå…œä½å¹³ä»“çº¿\n");
-            if (bankruptcyClear) sb.Append("Â· éå†æ­»åœ°è€Œåç”Ÿï¼šç ´äº§å‰æ¸…å€º\n");
-            return sb.Length == 0 ? "å½“å‰æ²¡æœ‰ç”Ÿæ•ˆä¸­çš„ ALL IN æ•ˆæœ\n" : sb.ToString();
+            if (workOnlyToday) sb.Append("¡¤ ½ñÌìÖ»ÄÜ´ò¹¤\n");
+            if (Mathf.Abs(workMultiplier - 1f) > 0.01f) sb.Append("¡¤ ´ò¹¤ÊÕÈë x").Append(workMultiplier.ToString("0.##")).Append('\n');
+            if (Mathf.Abs(volatilityMultiplier - 1f) > 0.01f) sb.Append("¡¤ ÕÇµø·ù x").Append(volatilityMultiplier.ToString("0.##")).Append('\n');
+            if (flipLockedToday) sb.Append("¡¤ ½ñÌì²»ÄÜ·­ÅÆ\n");
+            if (buyLockedToday) sb.Append("¡¤ ½ñÌì²»ÄÜÂò¹ÉÆ±\n");
+            if (forcedLeft > 0) sb.Append("¡¤ Ç° ").Append(forcedLeft).Append(" ´Î·­ÅÆ¹Ì¶¨ ").Append(forcedDelta.ToString("0")).Append("%\n");
+            if (Mathf.Abs(timeDriftMultiplier - 1f) > 0.01f) sb.Append("¡¤ Ê±¼äÁ÷ÊÅÕÇµø x").Append(timeDriftMultiplier.ToString("0.##")).Append('\n');
+            if (BagBonus > 0) sb.Append("¡¤ ±³°ü +").Append(BagBonus).Append('\n');
+            if (ShopBonus > 0) sb.Append("¡¤ ÉÌµê +").Append(ShopBonus).Append('\n');
+            if (grudgeFactor > 0f) sb.Append("¡¤ Ç¿ÕßË¼Î¬£º¿÷µÃÔ½¶à£¬ÏÂ´Î·ù¶ÈÔ½´ó\n");
+            if (liquidationFloor) sb.Append("¡¤ ÒÙÁ¢²»µ¹£º¶µ×¡Æ½²ÖÏß\n");
+            if (bankruptcyClear) sb.Append("¡¤ ±éÀúËÀµØ¶øºóÉú£ºÆÆ²úÇ°ÇåÕ®\n");
+            return sb.Length == 0 ? "µ±Ç°Ã»ÓĞÉúĞ§ÖĞµÄ ALL IN Ğ§¹û\n" : sb.ToString();
         }
     }
 
-    /// <summary>ALL IN å€’è®¡æ—¶çš„å†»ç»“è¯·æ±‚é˜Ÿåˆ—ï¼Œç”± AllInMode æ¯å¸§å–èµ°ã€‚</summary>
+    /// <summary>ALL IN µ¹¼ÆÊ±µÄ¶³½áÇëÇó¶ÓÁĞ£¬ÓÉ AllInMode Ã¿Ö¡È¡×ß¡£</summary>
     public static class AllInClock
     {
         static float pending;
 
         public static void Freeze(float seconds) => pending += Mathf.Max(0f, seconds);
 
-        /// <summary>æ–°å¼€ä¸€å±€æ—¶æ¸…æ‰å¾…å†»ç»“çš„æ—¶é—´ï¼ˆé™æ€çŠ¶æ€ä¸ä¼šéšåœºæ™¯é‡è½½å¤ä½ï¼‰ã€‚</summary>
+        /// <summary>ĞÂ¿ªÒ»¾ÖÊ±Çåµô´ı¶³½áµÄÊ±¼ä£¨¾²Ì¬×´Ì¬²»»áËæ³¡¾°ÖØÔØ¸´Î»£©¡£</summary>
         public static void ResetForNewGame() => pending = 0f;
 
-        /// <summary>å­˜æ¡£ç”¨ï¼šå°šæœªæ¶ˆè´¹çš„å†»ç»“ç§’æ•°ã€‚</summary>
+        /// <summary>´æµµÓÃ£ºÉĞÎ´Ïû·ÑµÄ¶³½áÃëÊı¡£</summary>
         public static float CapturePending() => pending;
         public static void RestorePending(float seconds) => pending = Mathf.Max(0f, seconds);
 

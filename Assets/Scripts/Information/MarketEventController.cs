@@ -152,6 +152,25 @@ public partial class MarketEventController : MonoBehaviour
         return pct >= 100 || (pct > 0 && Random.value * 100 < pct);
     }
     // 从有根节点、本局未触发且当前未运行的候选事件中抽取一个。
+    // 统一计算事件节点的实际持续时间。
+    private static int NodeDuration(
+        MarketEventDefinition data,
+        MarketEventDefinition.Node node,
+        Kurumi.Core.GameMode.Style style)
+    {
+        int min = style == Kurumi.Core.GameMode.Style.AllIn
+            && data.allModeOnly ? 5 : 1;
+        return Mathf.Max(min, node.duration);
+    }
+
+    // 统一计算每日自然插入事件的上限。
+    private int GetInsertCap(Kurumi.Core.GameMode.Style style)
+    {
+        return style == Kurumi.Core.GameMode.Style.AllIn
+            ? Mathf.Max(maxInserts, 2)
+            : maxInserts;
+    }
+
     private bool Draw(MarketEventDefinition[] pool, bool allOnly = false, bool ignoreLimits = false)
     {
             // ALL 模式：任何普通事件都不允许留在池子里（含读档带进来的）

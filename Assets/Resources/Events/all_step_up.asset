@@ -22,8 +22,8 @@ MonoBehaviour:
   - id: 1
     parentId: 0
     duration: 1
-    allEffect: 21
-    allParam: 1
+    allEffect: 6
+    allParam: 15
     upChancePoints: 0
     upMagnitudePoints: 0
     downMagnitudePoints: 0

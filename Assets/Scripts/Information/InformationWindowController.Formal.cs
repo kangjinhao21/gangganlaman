@@ -158,9 +158,14 @@ public partial class InformationWindowController
     {
         text = "";
 
-        if (!CanShowMarketReport()) return false;
+        if (!CanShowMarketReport())
+            return false;
 
         text = market.GetMarketReport();
+
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
         reportUsedToday = true;
 
         return true;

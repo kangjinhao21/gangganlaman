@@ -196,7 +196,8 @@ namespace Kurumi.Integration
             {
                 economy.StartNewDay();
                 // ResetDay alone emits DayStarted; never emit a duplicate notification here.
-                clock.ResetDay(12);
+                // 保留本局通过TT4增加的永久时间上限。
+                clock.ResetDay(clock.DailyMax);
                 cardBoard.ResetBoard();
                 cardUI.RefreshForNewDay();
                 ledger.CompleteNextDay();

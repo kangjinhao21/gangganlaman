@@ -69,6 +69,12 @@ namespace Kurumi.UI
             public float tickTimer;
             public float toastTimer;
             public int lineIndex;
+
+            // 砸瓦鲁多暂停状态。
+            public bool pausedUntilAction;
+
+            // 保存嘉豪效果期间冻结的倒计时文字。
+            public string countdownLabelText;
         }
 
         // 模式取模式前 ALL IN 模式模式状态模式
@@ -76,10 +82,16 @@ namespace Kurumi.UI
         {
             return new State
             {
-                countdown = this.countdown,
-                tickTimer = this.tickTimer,
-                toastTimer = this.toastTimer,
-                lineIndex = this.lineIndex
+                countdown = Mathf.Max(0f, countdown),
+                tickTimer = tickTimer,
+                toastTimer = toastTimer,
+                lineIndex = lineIndex,
+
+                pausedUntilAction = PausedUntilAction,
+
+                countdownLabelText = countdownLabel != null
+                    ? countdownLabel.text
+                    : ""
             };
         }
 
@@ -106,28 +118,46 @@ namespace Kurumi.UI
         public void RestoreState(State state)
         {
             if (!ValidateState(state))
+            {
                 throw new System.ArgumentException(
-                    "ALL IN 模式已生效");
+                    "ALL IN 快照无效。");
+            }
 
             countdown = state.countdown;
             tickTimer = state.tickTimer;
             toastTimer = state.toastTimer;
             lineIndex = state.lineIndex;
 
-            // 模式芥档模式窖撅模式街碉模式戏模式
+            // 恢复砸瓦鲁多暂停状态。
+            PausedUntilAction = state.pausedUntilAction;
+
             bustedShown = false;
 
-            // 同模式前模式津工达模式襟触凤模式介补模式
+            // 同步当前打工次数。
             lastWorkCount = work != null
                 ? work.WorkCount
                 : -1;
 
-            // 刷模式铰碉模式时模式街★模式
+            // 恢复倒计时显示。
             if (countdownLabel != null)
             {
-                countdownLabel.text =
-                    "ALL IN 倒计时 " +
-                    countdown.ToString("0.0") + "s";
+                if (PausedUntilAction)
+                {
+                    countdownLabel.text = "ALL IN 已暂停";
+                }
+                else if (!string.IsNullOrEmpty(
+                    state.countdownLabelText))
+                {
+                    countdownLabel.text =
+                        state.countdownLabelText;
+                }
+                else
+                {
+                    countdownLabel.text =
+                        "ALL IN 倒计时 " +
+                        countdown.ToString("0.0") +
+                        "s";
+                }
             }
 
             RefreshCountdownVisibility();
@@ -341,28 +371,50 @@ namespace Kurumi.UI
         private void ApplyRandomTick()
         {
             if (!CanRunGameplay) return;
+
             var economy = StockController.Instance;
+
             if (economy == null) return;
 
             float percent;
+
+            // 小概率出现大幅波动。
             if (Random.value < rareChance)
             {
-                float magnitude = Random.Range(rareMinPercent, rareMaxPercent);
-                percent = Random.value < 0.5f ? -magnitude : magnitude;
+                float magnitude = Random.Range(
+                    rareMinPercent,
+                    rareMaxPercent);
+
+                percent = Random.value < 0.5f
+                    ? -magnitude
+                    : magnitude;
             }
             else
             {
-                percent = Random.Range(-normalRangePercent, normalRangePercent);
+                // 普通自动行情。
+                percent = Random.Range(
+                    -normalRangePercent,
+                    normalRangePercent);
             }
 
-            // 模式竭价革模式涠模式涌冢模式酵讹模式竭碉模式效
+            // 计算自动行情的特殊效果。
+            percent = AllModeEffects.AdjustAutomaticPercent(
+                percent);
+
+            // 应用行情变化。
             economy.ApplyPriceChangePercent(percent);
+
             if (!CanRunGameplay) return;
 
-            // 模式桔革模式之模式教讹模式叫ｏ模式平模式竭就憋模式
+            // 保留杠杆爆仓检查。
             var margin = Kurumi.Economy.MarginAccount.Instance;
-            if (margin != null && margin.LeverOpen && margin.CheckLiquidation())
+
+            if (margin != null &&
+                margin.LeverOpen &&
+                margin.CheckLiquidation())
+            {
                 ShowBusted(margin);
+            }
         }
 
 
@@ -398,34 +450,32 @@ namespace Kurumi.UI
 
         /// <summary>模式鲁模式洁：模式时模式停模式直模式揭伙模式蔚模式</summary>
         public static bool PausedUntilAction { get; private set; }
-        private static float pausedAt;
 
         public static void PauseUntilAction()
         {
             PausedUntilAction = true;
-            pausedAt = Time.unscaledTime;
+        }
+
+        public static void ResumeAfterAction()
+        {
+            PausedUntilAction = false;
         }
 
         private void TickCountdown()
         {
             if (PausedUntilAction)
             {
-                if (Time.unscaledTime - pausedAt > 0.25f &&
-                    UnityEngine.InputSystem.Mouse.current != null &&
-                    UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame)
-                {
-                    PausedUntilAction = false;
-                }
-
                 if (countdownLabel != null)
                     countdownLabel.text = "ALL IN 暂停";
 
-                if (PausedUntilAction) return;
+                return;
             }
 
-            countdown -= Time.deltaTime * Kurumi.Core.AllModeEffects.CountdownSpeed;
+            countdown -= Time.deltaTime *
+                AllModeEffects.CountdownSpeed;
 
-            if (countdownLabel != null && !Kurumi.Core.AllModeEffects.JiaHaoActive)
+            if (countdownLabel != null &&
+                !AllModeEffects.JiaHaoActive)
             {
                 countdownLabel.text = "ALL IN 倒计时 " +
                     Mathf.Max(0f, countdown).ToString("0.0") +
