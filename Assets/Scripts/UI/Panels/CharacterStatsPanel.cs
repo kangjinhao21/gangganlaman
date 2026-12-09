@@ -210,24 +210,54 @@ namespace Kurumi.UI
             }
 
             rowTemplate.gameObject.SetActive(false);
+            int rows = 0;
+
+            // 先列「进行中的事件」：事件给的是正面还是负面效果，玩家要能直接看到
+            var market = FindAnyObjectByType<MarketEventController>();
+            if (market != null)
+            {
+                string desc = market.DescribeActiveEvents(true);
+                if (!string.IsNullOrEmpty(desc))
+                {
+                    foreach (var raw in desc.Split('\n'))
+                    {
+                        string line = raw.Trim();
+                        if (line.Length == 0) continue;
+                        AddRow("事件  " + line,
+                            "<b>进行中的事件</b>\n" + line +
+                            "\n（这条事件的涨跌影响已经算进「股票翻牌」的概率里了）");
+                        rows++;
+                    }
+                }
+            }
 
             foreach (var entry in ItemUsageLog.Entries)
             {
-                var captured = entry;
-                var row = Instantiate(rowTemplate, content);
-                row.gameObject.SetActive(true);
-                row.name = "记录_" + entry.itemName;
-
-                var label = row.GetComponentInChildren<TMP_Text>(true);
-                if (label != null) label.text = (entry.pending ? "⏳ " : "") + entry.summary;
-
-                var button = row.GetComponent<Button>();
-                if (button == null) button = row.gameObject.AddComponent<Button>();
-                button.onClick.AddListener(() => ShowDetail(captured));
+                string label = (entry.pending ? "⏳ " : "") + entry.summary;
+                string detail = "<b>" + entry.itemName + "</b>\n" +
+                                (string.IsNullOrEmpty(entry.detail) ? entry.summary : entry.detail);
+                if (entry.money > 0m) detail += "\n涉及金额：¥" + entry.money.ToString("0.00");
+                AddRow(label, detail);
+                rows++;
             }
 
-            if (ItemUsageLog.Entries.Count == 0 && detailText != null)
-                detailText.text = "还没用过道具";
+            if (rows == 0 && detailText != null)
+                detailText.text = "还没有道具或事件记录";
+        }
+
+        private void AddRow(string label, string detail)
+        {
+            var row = Instantiate(rowTemplate, content);
+            row.gameObject.SetActive(true);
+            row.name = "记录_" + label;
+
+            var text = row.GetComponentInChildren<TMP_Text>(true);
+            if (text != null) text.text = label;
+
+            var button = row.GetComponent<Button>();
+            if (button == null) button = row.gameObject.AddComponent<Button>();
+            string capturedDetail = detail;
+            button.onClick.AddListener(() => { if (detailText != null) detailText.text = capturedDetail; });
         }
 
         private void ShowDetail(ItemLogEntry entry)
