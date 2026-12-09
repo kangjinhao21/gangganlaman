@@ -31,6 +31,18 @@ namespace Kurumi.UI
         {
             Instance = this;
             if (visibleRoot != null) visibleRoot.SetActive(false);
+
+            // 按钮回调必须运行时绑：编辑器里 AddListener 的委托不会被序列化
+            if (checkButton != null)
+            {
+                checkButton.onClick.RemoveAllListeners();
+                checkButton.onClick.AddListener(CheckNow);
+            }
+            if (closeButton != null)
+            {
+                closeButton.onClick.RemoveAllListeners();
+                closeButton.onClick.AddListener(Close);
+            }
             if (entryButton != null)
             {
                 entryButton.SetActive(Kurumi.Economy.CreditEconomy.Enabled);
