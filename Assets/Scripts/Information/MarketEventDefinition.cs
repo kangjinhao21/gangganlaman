@@ -7,6 +7,7 @@ public class MarketEventDefinition : ScriptableObject
 {
     // ÿ����Դ����һ���¼�������١��ܷ���ռ�ȫ���ڵ㡣
     public string eventId;
+    public string eventName;
     public bool isTrueEvent = true;
     public bool crossesDays;
     // ֻ�� ALL IN ģʽ���¼���������ѡ

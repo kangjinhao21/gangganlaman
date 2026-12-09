@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: all_slime_monsoon
   m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
   eventId: all_slime_monsoon
+  eventName: 史莱姆季风
   isTrueEvent: 1
   crossesDays: 0
   allModeOnly: 1

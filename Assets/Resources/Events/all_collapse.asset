@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: all_collapse
   m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
   eventId: all_collapse
+  eventName: 自由落体
   isTrueEvent: 1
   crossesDays: 0
   allModeOnly: 1

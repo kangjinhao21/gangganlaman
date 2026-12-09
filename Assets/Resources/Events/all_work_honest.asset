@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: all_work_honest
   m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
   eventId: all_work_honest
+  eventName: 老实赚钱，很老实吧
   isTrueEvent: 1
   crossesDays: 0
   allModeOnly: 1

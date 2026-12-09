@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: all_silence
   m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
   eventId: all_silence
+  eventName: 唯有沉默
   isTrueEvent: 1
   crossesDays: 0
   allModeOnly: 1

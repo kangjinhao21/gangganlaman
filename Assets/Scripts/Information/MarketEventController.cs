@@ -323,9 +323,13 @@ public partial class MarketEventController : MonoBehaviour
             ? presentationCatalog.Find(data.eventId, node.id)
             : null;
 
-        return !string.IsNullOrWhiteSpace(extra?.publicTitle)
-            ? extra.publicTitle
-            : "事件动态";
+        if (!string.IsNullOrWhiteSpace(extra?.publicTitle)) return extra.publicTitle;
+
+        // ALL 模式没有展示目录，直接用事件自己的名字
+        if (Kurumi.Core.GameMode.IsAllIn && data != null && !string.IsNullOrWhiteSpace(data.eventName))
+            return data.eventName;
+
+        return "事件动态";
     }
 
     // 根据当前活动事件刷新面板。

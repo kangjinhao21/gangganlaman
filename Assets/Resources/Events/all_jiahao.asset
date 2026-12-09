@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: all_jiahao
   m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
   eventId: all_jiahao
+  eventName: 嘉豪
   isTrueEvent: 0
   crossesDays: 0
   allModeOnly: 1

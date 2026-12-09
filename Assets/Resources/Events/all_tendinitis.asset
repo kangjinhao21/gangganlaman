@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: all_tendinitis
   m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
   eventId: all_tendinitis
+  eventName: 腱鞘炎
   isTrueEvent: 1
   crossesDays: 0
   allModeOnly: 1

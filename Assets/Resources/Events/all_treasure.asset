@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: all_treasure
   m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
   eventId: all_treasure
+  eventName: 梭哈
   isTrueEvent: 1
   crossesDays: 0
   allModeOnly: 1

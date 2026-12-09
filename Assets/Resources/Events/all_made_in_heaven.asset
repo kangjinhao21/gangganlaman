@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: all_made_in_heaven
   m_EditorClassIdentifier: Assembly-CSharp::MarketEventDefinition
   eventId: all_made_in_heaven
+  eventName: 『MADE IN HEAVEN』
   isTrueEvent: 1
   crossesDays: 0
   allModeOnly: 1
