@@ -109,6 +109,18 @@ public class ShopController : MonoBehaviour
         }
 
         // 1) 保底：至少 guaranteedInfoPerDay 件信息类
+        int shelf = shopItemsNum;
+        if (Kurumi.Core.GameMode.IsAllIn)
+        {
+            shelf = Mathf.Max(shelf, 4) + Kurumi.Core.AllModeEffects.ShopBonus;
+            var mustAll = PickWeighted(pool, item => item.allModeOnly);
+            if (mustAll != null)
+            {
+                todayStock.Add(mustAll);
+                pool.Remove(mustAll);
+            }
+        }
+
         int infoPicked = 0;
         for (int i = 0; i < guaranteedInfoPerDay; i++)
         {
@@ -120,7 +132,7 @@ public class ShopController : MonoBehaviour
         }
 
         // 2) 其余按上架权重随机补齐
-        while (todayStock.Count < shopItemsNum && pool.Count > 0)
+        while (todayStock.Count < shelf && pool.Count > 0)
         {
             var picked = PickWeighted(pool, null);
             if (picked == null) break;

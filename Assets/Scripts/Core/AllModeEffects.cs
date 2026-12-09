@@ -11,7 +11,8 @@ namespace Kurumi.Core
         WorkMultiplier,      // 打工收入倍率
         VolatilityMultiplier,// 当天涨跌幅倍率
         NoFlip,              // 今天不能翻牌
-        ForcedFlipDelta,     // 前 N 次翻牌固定为某个百分比
+        ForcedFlipDelta,
+        ForcedFlipThree,   // 连续三次翻牌都强制涨（步步高升）     // 前 N 次翻牌固定为某个百分比
         WorkAssetPercent,    // 打工收入 = 总资产的百分比（有下限）
         GambleAssets,        // 50% 四倍资产 / 50% 只剩 25%
         LiquidationFloor,    // 亏损时兜住平仓警戒线
@@ -149,6 +150,10 @@ namespace Kurumi.Core
                 case AllEffect.ForcedFlipDelta:
                     forcedDelta = param;
                     forcedLeft = 1;
+                    break;
+                case AllEffect.ForcedFlipThree:
+                    forcedDelta = param;
+                    forcedLeft = 3;
                     break;
                 case AllEffect.WorkAssetPercent:
                     workAssetPercent = param;

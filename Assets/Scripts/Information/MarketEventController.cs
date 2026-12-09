@@ -137,6 +137,9 @@ public partial class MarketEventController : MonoBehaviour
         {
             if (!data || data.nodes == null || options.Contains(data)) continue;
 
+            // ALL IN 专属事件只在 ALL IN 模式里抽
+            if (data.allModeOnly && !Kurumi.Core.GameMode.IsAllIn) continue;
+
             // 排除当前正在运行的事件
             if (live.Exists(x => x.data == data)) continue;
 
@@ -186,6 +189,9 @@ public partial class MarketEventController : MonoBehaviour
     {
         run.node = node;
         run.left = Mathf.Max(1, node.duration);
+
+        if (Kurumi.Core.GameMode.IsAllIn && node.allEffect != Kurumi.Core.AllEffect.None)
+            Kurumi.Core.AllModeEffects.Apply(node.allEffect, node.allParam, node.headline);
 
         // 为实际触发的事件节点生成唯一消息标识，避免重复发布。
         string id = run.data.eventId + "/run/" + run.runId + "/node/" + node.id;
