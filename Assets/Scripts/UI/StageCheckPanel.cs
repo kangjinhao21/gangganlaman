@@ -100,6 +100,24 @@ namespace Kurumi.UI
             }
         }
 
+        private int lastAutoDay = -1;
+
+        /// <summary>到校验截止日当天自动弹出一次。</summary>
+        private void Update()
+        {
+            if (!Kurumi.Economy.CreditEconomy.Enabled) return;
+
+            var bridge = UnityEngine.Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
+            if (bridge == null) return;
+
+            int day = bridge.CurrentDay;
+            int deadline = Kurumi.Economy.CreditEconomy.NextDeadlineDay;
+            if (day < deadline || day == lastAutoDay) return;
+
+            lastAutoDay = day;
+            ShowPanel(null);
+        }
+
         private static decimal CurrentAsset()
         {
             var stock = UnityEngine.Object.FindAnyObjectByType<StockController>();
