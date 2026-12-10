@@ -56,7 +56,17 @@ public enum ItemEffect
     AllCreditInterestCap,
     AllCreditCashInterest,
     AllCreditRewardBonus,
-    AllCreditDoubleInterest
+    AllCreditDoubleInterest,
+
+    // ===== 标记类道具（ALL 专属，显式编号避免资源错位）=====
+    MarkTriangle = 600,
+    MarkDollar = 601,
+    MarkSquare = 602,
+    MarkStar = 603,
+    MarkUp = 604,
+    MarkDown = 605,
+    MarkClear = 606,
+
 }
 
 

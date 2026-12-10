@@ -155,6 +155,40 @@ public partial class CardBoardController : MonoBehaviour
     }
 
     // 玩家点击卡牌后执行
+    // ===== 标记道具：选牌模式 =====
+    public bool SelectionMode { get; private set; }
+    private System.Action<int> selectionCallback;
+
+    public void EnterSelectionMode(System.Action<int> onPick)
+    {
+        selectionCallback = onPick;
+        SelectionMode = true;
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            var b = buttons[i];
+            if (b == null) continue;
+            b.interactable = !revealed[i];
+            var label = b.GetComponentInChildren<TMP_Text>();
+            if (label != null && !revealed[i])
+                label.text = Kurumi.Core.CardMarks.Describe(i);
+        }
+    }
+
+    public void ExitSelectionMode()
+    {
+        SelectionMode = false;
+        selectionCallback = null;
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            var b = buttons[i];
+            if (b == null) continue;
+            b.interactable = !revealed[i];
+            var label = b.GetComponentInChildren<TMP_Text>();
+            if (label != null && !revealed[i])
+                label.text = "?";
+        }
+    }
+
     private void RevealCard(int index)
     {
         // 检查牌阵是否锁定、编号是否有效、卡牌是否翻开
@@ -162,6 +196,12 @@ public partial class CardBoardController : MonoBehaviour
             locked || revealed == null ||
             index < 0 || index >= revealed.Length || revealed[index])
             return;
+
+        if (SelectionMode)
+        {
+            selectionCallback?.Invoke(index);
+            return;
+        }
 
         if (timeController.Remaining < 1)
         {

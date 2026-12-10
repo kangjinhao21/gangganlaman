@@ -56,6 +56,69 @@ namespace Kurumi.Core
 
         public static void Clear(int cardIndex) => marks.Remove(cardIndex);
 
+        /// <summary>进入选牌模式，点中一张牌就打印记；点已满的牌提示。</summary>
+        public static void BeginPlacement(CardMark kind)
+        {
+            var board = Object.FindAnyObjectByType<CardBoardController>();
+            if (board == null) return;
+
+            SettlementToast.Notify("选择一张牌打上印记（点空白处取消）", true);
+            board.EnterSelectionMode(index =>
+            {
+                if (!TryAdd(index, kind))
+                {
+                    SettlementToast.Notify("这张牌已经有两个印记了", false);
+                    return;
+                }
+                board.ExitSelectionMode();
+                SettlementToast.Notify("印记已打上：" + Describe(index), true);
+            });
+        }
+
+        /// <summary>进入选牌模式，点中一张牌清空它的全部印记。</summary>
+        public static void BeginClear()
+        {
+            var board = Object.FindAnyObjectByType<CardBoardController>();
+            if (board == null) return;
+
+            SettlementToast.Notify("选择一张牌清除印记", true);
+            board.EnterSelectionMode(index =>
+            {
+                Clear(index);
+                board.ExitSelectionMode();
+                SettlementToast.Notify("已清除这张牌的印记", true);
+            });
+        }
+
+        /// <summary>选牌模式下牌面显示的印记文字。</summary>
+        public static string Describe(int cardIndex)
+        {
+            if (!marks.TryGetValue(cardIndex, out var list) || list.Count == 0)
+                return "?";
+
+            var sb = new System.Text.StringBuilder();
+            foreach (var m in list)
+            {
+                if (sb.Length > 0) sb.Append(' ');
+                sb.Append(Symbol(m));
+            }
+            return sb.ToString();
+        }
+
+        private static string Symbol(CardMark m)
+        {
+            switch (m)
+            {
+                case CardMark.Triangle: return "△";
+                case CardMark.Dollar: return "$";
+                case CardMark.Square: return "□";
+                case CardMark.Star: return "★";
+                case CardMark.Up: return "↑";
+                case CardMark.Down: return "↓";
+                default: return "?";
+            }
+        }
+
         /// <summary>存档用：index:kind,kind;index:kind</summary>
         public static string Serialize()
         {

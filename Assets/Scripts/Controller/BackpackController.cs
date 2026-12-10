@@ -622,6 +622,13 @@ investment);
             case ItemEffect.AllGrudge:
             case ItemEffect.AllDeadWood:
             case ItemEffect.AllWeakMind:
+            case ItemEffect.MarkTriangle:
+            case ItemEffect.MarkDollar:
+            case ItemEffect.MarkSquare:
+            case ItemEffect.MarkStar:
+            case ItemEffect.MarkUp:
+            case ItemEffect.MarkDown:
+            case ItemEffect.MarkClear:
             case ItemEffect.AllRevive:
             case ItemEffect.AllTT4:
             case ItemEffect.AllTT2:
@@ -700,6 +707,28 @@ investment);
 
             case ItemEffect.AllDeadWood:
                 Raise("……什么也没发生");
+                return true;
+
+            case ItemEffect.MarkTriangle:
+                Kurumi.Core.CardMarks.BeginPlacement(Kurumi.Core.CardMark.Triangle);
+                return true;
+            case ItemEffect.MarkDollar:
+                Kurumi.Core.CardMarks.BeginPlacement(Kurumi.Core.CardMark.Dollar);
+                return true;
+            case ItemEffect.MarkSquare:
+                Kurumi.Core.CardMarks.BeginPlacement(Kurumi.Core.CardMark.Square);
+                return true;
+            case ItemEffect.MarkStar:
+                Kurumi.Core.CardMarks.BeginPlacement(Kurumi.Core.CardMark.Star);
+                return true;
+            case ItemEffect.MarkUp:
+                Kurumi.Core.CardMarks.BeginPlacement(Kurumi.Core.CardMark.Up);
+                return true;
+            case ItemEffect.MarkDown:
+                Kurumi.Core.CardMarks.BeginPlacement(Kurumi.Core.CardMark.Down);
+                return true;
+            case ItemEffect.MarkClear:
+                Kurumi.Core.CardMarks.BeginClear();
                 return true;
 
             case ItemEffect.AllWeakMind:
