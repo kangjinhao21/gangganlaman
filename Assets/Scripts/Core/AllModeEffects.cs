@@ -403,17 +403,10 @@ namespace Kurumi.Core
         /// <summary>腱鞘炎：把所有按钮（暂停菜单那棵子树除外）交给全屏拦截层，连点 N 下才生效。</summary>
         static void EnableTendinitis(int clicks)
         {
-            var pauseRoot = GameObject.Find("暂停菜单(Panel)");
-            var list = new System.Collections.Generic.List<UnityEngine.UI.Button>();
-            foreach (var b in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(UnityEngine.FindObjectsInactive.Exclude))
-            {
-                if (b == null || !b.isActiveAndEnabled) continue;
-                if (b.GetComponentInParent<PauseMenu>() != null) continue;
-                if (pauseRoot != null && b.transform.IsChildOf(pauseRoot.transform)) continue;
-                list.Add(b);
-            }
-            Kurumi.UI.ClickGateOverlay.Open(list, clicks);
-            UnityEngine.Debug.Log($"[ALLIN] 腱鞘炎：接管 {list.Count} 个按钮，需连点 {clicks} 下");
+            Kurumi.UI.ClickGateOverlay.Open(clicks);
+
+            UnityEngine.Debug.Log(
+                $"[ALLIN] 腱鞘炎生效：按钮需连续点击 {clicks} 次");
         }
 
         /// <summary>道具生效入口。type 对应道具资源上的 allEffect 字段。</summary>

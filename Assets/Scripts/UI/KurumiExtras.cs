@@ -1,155 +1,319 @@
-Ôªøusing System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Kurumi.Core;
 
 namespace Kurumi.UI
 {
-    /// <summary>
-    /// ËøêË°åÊó∂Ë°•ÈΩêÂá†‰∏™„ÄåÂú∫ÊôØÈáåÊ≤°ÊëÜ„ÄÅ‰ΩÜÂäüËÉΩÈúÄË¶Å„ÄçÁöÑÊåâÈíÆÔºåÂπ∂ÂÅö‰ø°Áî®ÁÇπÊï∞ÂÄºÂêåÊ≠•„ÄÇ
-    /// ÊîæÂú®‰∏Ä‰∏™ÈöêËóèÁöÑÂ∏∏È©ªÂØπË±°‰∏äÔºåÂú∫ÊôØÂä†ËΩΩÂêéËá™Âä®Êé•ÁÆ°„ÄÇ
-    /// </summary>
     public class KurumiExtras : MonoBehaviour
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        [RuntimeInitializeOnLoadMethod(
+            RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Bootstrap()
         {
-            if (FindAnyObjectByType<KurumiExtras>() != null) return;
+            if (FindAnyObjectByType<KurumiExtras>() != null)
+                return;
+
             var go = new GameObject("KurumiExtras");
+
             DontDestroyOnLoad(go);
+
             go.AddComponent<KurumiExtras>();
         }
 
-        ShopPanel shop;
-        CardBoardController board;
+        private CardBoardController board;
 
-        readonly List<TMP_Text> moneyLabels = new List<TMP_Text>();
-        readonly List<Image> badges = new List<Image>();
-        readonly List<TMP_Text> badgeCounts = new List<TMP_Text>();
-        CardBoardController badgeOwner;
-
-        void Update()
+        // √ø’≈ø®≈∆∂‘”¶µƒ¡Ω∏ˆ”°º«œ‘ æŒª÷√°£
+        private class BadgePair
         {
-            TryInstallMarkBadges();
+            public Button owner;
+            public Image first;
+            public Image second;
+            public TMP_Text count;
         }
 
-        // ---------------- ÁâåÈù¢Âç∞ËÆ∞ËßíÊ†á ----------------
-        static readonly string[] BadgeSpriteNames = { "up", "down", "triangle", "square", "star", "dollar" };
+        private readonly List<BadgePair> badges =
+            new List<BadgePair>();
 
-        static Sprite BadgeSprite(int kindIndex)
+        private readonly Dictionary<CardMark, Sprite> sprites =
+            new Dictionary<CardMark, Sprite>();
+
+        private void Awake()
         {
-            if (kindIndex < 0 || kindIndex >= BadgeSpriteNames.Length) return null;
-            return Resources.Load<Sprite>("MarkBadges/" + BadgeSpriteNames[kindIndex]);
+            LoadSprites();
         }
 
-        void TryInstallMarkBadges()
+        // ∞¥’’ µº ”°º«¿‡–Õ∞Û∂®Õº∆¨°£
+        private void LoadSprites()
         {
-            if (board == null) board = FindAnyObjectByType<CardBoardController>(FindObjectsInactive.Include);
-            if (board == null) return;
+            sprites[CardMark.Triangle] =
+                Resources.Load<Sprite>("MarkBadges/triangle");
 
-            var field = typeof(CardBoardController).GetField("buttons", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            var list = field?.GetValue(board) as IList<Button>;
-            if (list == null || list.Count == 0) return;
+            sprites[CardMark.Dollar] =
+                Resources.Load<Sprite>("MarkBadges/dollar");
 
-            bool stale = badgeOwner != board || badges.Count != list.Count;
-            if (!stale)
+            sprites[CardMark.Square] =
+                Resources.Load<Sprite>("MarkBadges/square");
+
+            sprites[CardMark.Star] =
+                Resources.Load<Sprite>("MarkBadges/star");
+
+            sprites[CardMark.Up] =
+                Resources.Load<Sprite>("MarkBadges/up");
+
+            sprites[CardMark.Down] =
+                Resources.Load<Sprite>("MarkBadges/down");
+        }
+
+        private Sprite GetSprite(CardMark kind)
+        {
+            return sprites.TryGetValue(kind, out var sprite)
+                ? sprite
+                : null;
+        }
+
+        private void LateUpdate()
+        {
+            if (board == null)
             {
-                for (int i = 0; i < list.Count; i++)
+                badges.Clear();
+
+                board =
+                    FindAnyObjectByType<CardBoardController>();
+            }
+
+            if (board == null)
+                return;
+
+            var cards = board.MarkBadgeButtons;
+
+            if (cards == null)
+                return;
+
+            SyncBadges(cards);
+
+            for (int i = 0; i < badges.Count; i++)
+            {
+                RefreshBadge(i);
+            }
+        }
+
+        // ªª»’°¢∂¡µµªÚ÷ÿ–¬…˙≥…≈∆’Û∫Û÷ÿ–¬Ω®¡¢Õº±Í°£
+        private void SyncBadges(IReadOnlyList<Button> cards)
+        {
+            bool rebuild = badges.Count != cards.Count;
+
+            if (!rebuild)
+            {
+                for (int i = 0; i < cards.Count; i++)
                 {
-                    if (badges[i] == null || list[i] == null || badges[i].transform.parent != list[i].transform)
+                    if (badges[i] == null ||
+                        badges[i].owner != cards[i] ||
+                        badges[i].first == null ||
+                        badges[i].second == null)
                     {
-                        stale = true;
+                        rebuild = true;
                         break;
                     }
                 }
             }
-            if (stale)
+
+            if (!rebuild)
+                return;
+
+            badges.Clear();
+
+            foreach (var card in cards)
             {
-                badges.Clear();
-                badgeCounts.Clear();
-                for (int i = 0; i < list.Count; i++)
-                {
-                    var card = list[i];
-                    if (card == null) { badges.Add(null); badgeCounts.Add(null); continue; }
+                badges.Add(
+                    card != null
+                        ? CreateBadgePair(card)
+                        : null);
+            }
+        }
 
-                    var existing = card.transform.Find("Âç∞ËÆ∞ËßíÊ†á");
-                    Image img;
-                    TMP_Text count;
-                    if (existing != null)
-                    {
-                        img = existing.GetComponent<Image>();
-                        count = existing.Find("Êï∞Èáè")?.GetComponent<TMP_Text>();
-                    }
-                    else
-                    {
-                        var go = new GameObject("Âç∞ËÆ∞ËßíÊ†á", typeof(RectTransform));
-                        go.transform.SetParent(card.transform, false);
-                        img = go.AddComponent<Image>();
-                        img.raycastTarget = false;
-                        img.preserveAspect = true;
+        private BadgePair CreateBadgePair(Button card)
+        {
+            Image first = CreateImage(
+                card.transform,
+                "”°º«Ω«±Í1",
+                0.06f,
+                0.32f);
 
-                        var rt = img.rectTransform;
-                        rt.anchorMin = new Vector2(0f, 1f);
-                        rt.anchorMax = new Vector2(0f, 1f);
-                        rt.pivot = new Vector2(0f, 1f);
-                        rt.anchoredPosition = new Vector2(6f, -6f);
-                        rt.sizeDelta = new Vector2(34f, 34f);
+            Image second = CreateImage(
+                card.transform,
+                "”°º«Ω«±Í2",
+                0.36f,
+                0.62f);
 
-                        var countGo = new GameObject("Êï∞Èáè", typeof(RectTransform));
-                        countGo.transform.SetParent(go.transform, false);
-                        count = countGo.AddComponent<TextMeshProUGUI>();
-                        count.font = UiKit.Font;
-                        count.fontSize = 18f;
-                        count.enableAutoSizing = false;
-                        count.textWrappingMode = TextWrappingModes.NoWrap;
-                        count.alignment = TextAlignmentOptions.BottomRight;
-                        count.color = new Color32(0xE0, 0xE0, 0xD5, 0xFF);
-                        count.raycastTarget = false;
-                        var crt = count.rectTransform;
-                        crt.anchorMin = new Vector2(0f, 0f);
-                        crt.anchorMax = new Vector2(1f, 1f);
-                        crt.offsetMin = new Vector2(-6f, -2f);
-                        crt.offsetMax = new Vector2(10f, 10f);
-                    }
-                    badges.Add(img);
-                    badgeCounts.Add(count);
-                }
-                badgeOwner = board;
+            TMP_Text count = CreateCount(first.transform);
+
+            first.gameObject.SetActive(false);
+            second.gameObject.SetActive(false);
+
+            return new BadgePair
+            {
+                owner = card,
+                first = first,
+                second = second,
+                count = count
+            };
+        }
+
+        //  π”√œ‡∂‘√™µ„£¨  ”¶≤ªÕ¨¥Û–°µƒø®≈∆°£
+        private Image CreateImage(
+            Transform parent,
+            string objectName,
+            float left,
+            float right)
+        {
+            Transform existing = parent.Find(objectName);
+
+            if (existing != null)
+                return existing.GetComponent<Image>();
+
+            var go = new GameObject(
+                objectName,
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image),
+                typeof(LayoutElement));
+
+            go.transform.SetParent(parent, false);
+
+            var layout = go.GetComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+
+            var image = go.GetComponent<Image>();
+
+            image.raycastTarget = false;
+            image.preserveAspect = true;
+
+            RectTransform rt = image.rectTransform;
+
+            rt.anchorMin = new Vector2(left, 0.72f);
+            rt.anchorMax = new Vector2(right, 0.94f);
+
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            return image;
+        }
+
+        private TMP_Text CreateCount(Transform parent)
+        {
+            Transform existing = parent.Find(" ˝¡ø");
+
+            if (existing != null)
+                return existing.GetComponent<TMP_Text>();
+
+            var go = new GameObject(
+                " ˝¡ø",
+                typeof(RectTransform));
+
+            go.transform.SetParent(parent, false);
+
+            var text = go.AddComponent<TextMeshProUGUI>();
+
+            text.font = UiKit.Font;
+
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 8f;
+            text.fontSizeMax = 18f;
+
+            text.alignment =
+                TextAlignmentOptions.BottomRight;
+
+            text.color =
+                new Color32(0xE0, 0xE0, 0xD5, 0xFF);
+
+            text.raycastTarget = false;
+
+            RectTransform rt = text.rectTransform;
+
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            return text;
+        }
+
+        private void RefreshBadge(int index)
+        {
+            BadgePair pair = badges[index];
+
+            if (pair == null)
+                return;
+
+            var kinds = CardMarks.Get(index);
+
+            // “—∑≠ø™µƒø®≈∆≤ªœ‘ æ”°º«°£
+            if (!GameMode.IsAllIn ||
+                board.IsCardRevealed(index) ||
+                kinds == null ||
+                kinds.Count == 0)
+            {
+                ShowImage(pair.first, null);
+                ShowImage(pair.second, null);
+
+                SetCount(pair.count, "");
+
+                return;
             }
 
-            for (int i = 0; i < badges.Count; i++)
+            ShowImage(
+                pair.first,
+                GetSprite(kinds[0]));
+
+            if (kinds.Count == 1)
             {
-                if (badges[i] == null) continue;
+                ShowImage(pair.second, null);
+                SetCount(pair.count, "");
 
-                bool has = Kurumi.Core.CardMarks.Has(i);
-                int count = has ? Kurumi.Core.CardMarks.Count(i) : 0;
-                Sprite sprite = null;
-                if (has)
-                {
-                    var kinds = Kurumi.Core.CardMarks.Get(i);
-                    if (kinds != null && kinds.Count > 0) sprite = BadgeSprite((int)kinds[0]);
-                }
-                if (badges[i].sprite != sprite) badges[i].sprite = sprite;
-
-                var countText = badgeCounts[i];
-                if (countText != null)
-                {
-                    string label = count > 1 ? "x" + count : "";
-                    if (countText.text != label) countText.text = label;
-                }
-
-                var card = list[i];
-                bool revealed = false;
-                if (card != null)
-                {
-                    var flip = card.GetComponent<GH.Game.UI.CardFaceFlip>();
-                    if (flip != null) revealed = flip.IsRevealed;
-                }
-                bool show = !revealed && sprite != null;
-                if (badges[i].gameObject.activeSelf != show) badges[i].gameObject.SetActive(show);
+                return;
             }
+
+            // ¡Ω∏ˆœ‡Õ¨”°º«£∫“ª∏ˆÕº±Íº” x2°£
+            if (kinds[0] == kinds[1])
+            {
+                ShowImage(pair.second, null);
+                SetCount(pair.count, "x2");
+            }
+            else
+            {
+                // ¡Ω∏ˆ≤ªÕ¨”°º«£∫∑÷±œ‘ æ°£
+                ShowImage(
+                    pair.second,
+                    GetSprite(kinds[1]));
+
+                SetCount(pair.count, "");
+            }
+        }
+
+        private static void ShowImage(
+            Image image,
+            Sprite sprite)
+        {
+            if (image == null)
+                return;
+
+            if (image.sprite != sprite)
+                image.sprite = sprite;
+
+            bool visible = sprite != null;
+
+            if (image.gameObject.activeSelf != visible)
+                image.gameObject.SetActive(visible);
+        }
+
+        private static void SetCount(
+            TMP_Text text,
+            string value)
+        {
+            if (text != null && text.text != value)
+                text.text = value;
         }
     }
 }

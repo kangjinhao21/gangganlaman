@@ -4,6 +4,18 @@ using UnityEngine;
 
 public partial class CardBoardController
 {
+    // ¹©Ó¡¼ÇÏÔÊ¾ÏµÍ³¶ÁÈ¡¿¨ÅÆ°´Å¥¡£
+    public System.Collections.Generic.IReadOnlyList<UnityEngine.UI.Button>
+        MarkBadgeButtons => buttons;
+
+    // ²éÑ¯Ö¸¶¨¿¨ÅÆÊÇ·ñÒÑ¾­·­¿ª¡£
+    public bool IsCardRevealed(int index)
+    {
+        return revealed != null &&
+            index >= 0 &&
+            index < revealed.Length &&
+            revealed[index];
+    }
     [Serializable]
     public class State
     {
@@ -30,7 +42,7 @@ public partial class CardBoardController
     }
     public void RestoreState(State state)
     {
-        if (!ValidateState(state)) throw new ArgumentException("ç‰Œé˜µå­˜æ¡£æ— æ•ˆã€‚");
+        if (!ValidateState(state)) throw new ArgumentException("ÅÆÕó´æµµÎŞĞ§¡£");
         ResetBoard();
         revealed = (bool[])state.revealed.Clone();
         outcomes = (float[])state.outcomes.Clone();
@@ -44,6 +56,6 @@ public partial class CardBoardController
             if (label) label.text = revealed[i] ? FormatPercent(outcomes[i]) : "?";
             button.GetComponent<GH.Game.UI.CardFaceFlip>()?.RestoreFace(revealed[i]);
         }
-        // ä¸è°ƒç”¨ CardRevealedã€AfterSuccessfulFlip æˆ– DayEndRequestedã€‚
+        // ²»µ÷ÓÃ CardRevealed¡¢AfterSuccessfulFlip »ò DayEndRequested¡£
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -88,7 +88,9 @@ namespace Kurumi.Save
             GameSaveData data = Peek(slot);
             if (data == null) return Exists(slot) ? "存档损坏" : "空存档";
 
-            return "第 " + data.day + " 天　?" + data.money.ToString("0.00") + "　" + data.savedAt;
+            if (!MoneySaveCodec.TryRead(data.moneyExact, data.money, data.moneyFormat, out decimal cash))
+                return "存档损坏";
+            return "第 " + data.day + " 天　¥" + cash.ToString("0.00") + "　" + data.savedAt;
         }
 
         public static bool Save(int slot)
@@ -133,6 +135,9 @@ namespace Kurumi.Save
             data.itemLimitState = Kurumi.Core.ItemDailyLimit.CaptureState();
             data.creditState = Kurumi.Economy.CreditEconomy.CaptureState();
             data.cardMarksState = Kurumi.Core.CardMarks.Serialize();
+            var shop = ShopController.Instance;
+            if (shop == null) throw new InvalidOperationException("缺少商店控制器");
+            data.shopState = shop.CaptureShopState(data.day);
 
             var backpack = BackpackController.Instance;
             if (backpack == null)
@@ -309,20 +314,11 @@ namespace Kurumi.Save
             return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
-        private static bool IsValidMoney(float value, bool allowZero = true)
+        private static bool IsValidMoney(string exact, float legacy, int format, bool allowZero = true)
         {
-            if (!IsFinite(value) || value < 0f) return false;
-            if (!allowZero && value <= 0f) return false;
-
-            try
-            {
-                decimal converted = (decimal)value;
-                return allowZero ? converted >= 0m : converted > 0m;
-            }
-            catch (OverflowException)
-            {
+            if (!MoneySaveCodec.TryRead(exact, legacy, format, out decimal value))
                 return false;
-            }
+            return allowZero ? value >= 0m : value > 0m;
         }
 
         private static bool ValidateItemLog(string json)
@@ -338,11 +334,12 @@ namespace Kurumi.Save
                 foreach (var entry in state.entries)
                 {
                     if (entry == null || string.IsNullOrEmpty(entry.itemName) ||
-                        !IsFinite(entry.money) || entry.day < 0)
+                        entry.day < 0)
                         return false;
 
                     // 台账可以有负金额，但金额必须可安全转为 decimal。
-                    _ = (decimal)entry.money;
+                    if (!MoneySaveCodec.TryRead(entry.moneyExact, entry.money, entry.moneyFormat, out _))
+                        return false;
                 }
                 return true;
             }
@@ -350,6 +347,43 @@ namespace Kurumi.Save
             {
                 return false;
             }
+        }
+
+        // 按存档中的牌阵大小检查印记，保持第三轮校验。
+        private static bool ValidateCardMarks(GameSaveData data)
+        {
+            try
+            {
+                var snapshot = JsonUtility.FromJson<AStageSaveCoordinator.Snapshot>(data.aState);
+                if (snapshot == null || snapshot.board == null || snapshot.board.revealed == null)
+                    return false;
+                if (data.style != (int)Kurumi.Core.GameMode.Style.AllIn &&
+                    !string.IsNullOrEmpty(data.cardMarksState))
+                    return false;
+                return Kurumi.Core.CardMarks.ValidateState(data.cardMarksState, snapshot.board.revealed.Length);
+            }
+            catch { return false; }
+        }
+
+        // 免费道具的数量不能超过背包中同类道具的总数。
+        private static bool ValidateFreeBackpack(GameSaveData data)
+        {
+            if (data.freeBackpack == null) return true;
+            var counts = new Dictionary<string, int>();
+            foreach (string entry in data.backpack)
+            {
+                if (!data.TryParseBackpack(entry, out string name, out int count) ||
+                    counts.ContainsKey(name)) return false;
+                counts.Add(name, count);
+            }
+            var names = new HashSet<string>();
+            foreach (string entry in data.freeBackpack)
+            {
+                if (!data.TryParseBackpack(entry, out string name, out int free) ||
+                    !names.Add(name) || !counts.TryGetValue(name, out int total) || free > total)
+                    return false;
+            }
+            return true;
         }
 
         public static bool Validate(GameSaveData data)
@@ -372,10 +406,10 @@ namespace Kurumi.Save
             if (data.timeRemaining == 0 && !data.settled)
                 return Fail("时间耗尽但尚未完成日终");
 
-            if (!IsValidMoney(data.money)) return Fail("现金数据非法");
-            if (!IsValidMoney(data.debt)) return Fail("债务数据非法");
-            if (!IsValidMoney(data.stockPrice, false)) return Fail("股价数据非法");
-            if (!IsValidMoney(data.stockInitial)) return Fail("股票成本数据非法");
+            if (!IsValidMoney(data.moneyExact, data.money, data.moneyFormat)) return Fail("现金数据非法");
+            if (!IsValidMoney(data.debtExact, data.debt, data.moneyFormat)) return Fail("债务数据非法");
+            if (!IsValidMoney(data.stockPriceExact, data.stockPrice, data.moneyFormat, false)) return Fail("股价数据非法");
+            if (!IsValidMoney(data.stockInitialExact, data.stockInitial, data.moneyFormat)) return Fail("股票成本数据非法");
             if (data.stockShares < 0) return Fail("持股数量非法");
             if (data.debtDay < 1 || data.debtDay > Kurumi.Core.GameMode.ToDueDay(data.modeDays))
                 return Fail("债务日期非法");
@@ -412,6 +446,10 @@ namespace Kurumi.Save
                 return Fail("信用点及阶段校验快照非法");
             if (!BackpackController.ValidateEffectState(data.backpackEffectState))
                 return Fail("背包临时效果快照非法");
+            if (!ValidateCardMarks(data)) return Fail("卡牌印记快照非法");
+            if (!ValidateFreeBackpack(data)) return Fail("免费道具数据非法");
+            if (!ShopController.ValidateShopState(data.shopState, data.day))
+                return Fail("商店存档数据非法");
 
             return true;
         }
@@ -520,11 +558,15 @@ namespace Kurumi.Save
                 style = (int)Kurumi.Core.GameMode.CurrentStyle,
 
                 day = CurrentDay(),
+                moneyFormat = 1,
                 money = (float)player.Money,
+                moneyExact = MoneySaveCodec.Encode(player.Money),
                 workCount = WorkCount(),
                 stockPrice = (float)player.Stock.price,
+                stockPriceExact = MoneySaveCodec.Encode(player.Stock.price),
                 stockShares = player.Stock.has,
                 stockInitial = (float)player.Stock.initial,
+                stockInitialExact = MoneySaveCodec.Encode(player.Stock.initial),
             };
 
             TimeController clock = TimeController.Instance;
@@ -543,6 +585,7 @@ namespace Kurumi.Save
             if (debt != null)
             {
                 data.debt = (float)debt.Debt;
+                data.debtExact = MoneySaveCodec.Encode(debt.Debt);
                 data.debtDay = debt.Day;
             }
 
@@ -554,6 +597,10 @@ namespace Kurumi.Save
                 if (item == null || item.itemData == null || item.count <= 0)
                     throw new InvalidOperationException("背包存在非法道具条目");
                 data.AddBackpack(item.itemData.itemName, item.count);
+                if (item.freeCount < 0 || item.freeCount > item.count)
+                    throw new InvalidOperationException("免费道具数量非法");
+                if (item.freeCount > 0)
+                    data.freeBackpack.Add(item.itemData.itemName + "|" + item.freeCount);
             }
 
             // 背包容量（含扩容道具加成）与实际占用、道具台账
@@ -815,7 +862,8 @@ namespace Kurumi.Save
             AStageSaveCoordinator stage)
         {
             // 先恢复信用点和校验目标，后续资金/债务通知才能刷新正确数值。
-            Kurumi.Core.CardMarks.Deserialize(data.cardMarksState);
+            var markSnapshot = JsonUtility.FromJson<AStageSaveCoordinator.Snapshot>(data.aState);
+            Kurumi.Core.CardMarks.Deserialize(data.cardMarksState, markSnapshot.board.revealed.Length);
             if (!Kurumi.Economy.CreditEconomy.TryRestoreState(data.creditState))
                 throw new InvalidOperationException("信用点及阶段校验恢复失败");
 
@@ -846,6 +894,11 @@ namespace Kurumi.Save
             var backpack = BackpackController.Instance;
             if (backpack == null || !backpack.TryRestoreEffectState(data.backpackEffectState))
                 throw new InvalidOperationException("背包临时效果恢复失败");
+
+            // 在所有其他子系统恢复后恢复货架，回滚也执行此流程。
+            var shop = ShopController.Instance;
+            if (shop == null || !shop.TryRestoreShopState(data.shopState, data.day))
+                throw new InvalidOperationException("商店状态恢复失败");
         }
 
         private static void ApplySubsystems(GameSaveData data)
@@ -904,10 +957,10 @@ namespace Kurumi.Save
         {
             ApplyDay(data.day, data.settled);
 
-            player.Money = (decimal)data.money;
-            player.Stock.price = (decimal)data.stockPrice;
+            player.Money = data.ExactMoney;
+            player.Stock.price = data.ExactStockPrice;
             player.Stock.has = data.stockShares;
-            player.Stock.initial = (decimal)data.stockInitial;
+            player.Stock.initial = data.ExactStockInitial;
             // 使用 PlayerModel 的公开 setter 通知持仓界面刷新。
             player.Stock = player.Stock;
 
@@ -915,7 +968,7 @@ namespace Kurumi.Save
             if (trade != null) trade.RestoreSettled(data.settled);
 
             DebtController debt = UnityEngine.Object.FindAnyObjectByType<DebtController>();
-            if (debt != null) debt.RestoreState((decimal)data.debt, data.debtDay);
+            if (debt != null) debt.RestoreState(data.ExactDebt, data.debtDay);
 
             WorkController work = WorkController.Instance;
             if (work != null) work.RestoreWorkCount(data.workCount);
@@ -942,7 +995,7 @@ namespace Kurumi.Save
                         continue;
                     }
 
-                    player.Backpack.Add(new BackpackItemData(template, count));
+                    player.Backpack.Add(new BackpackItemData(template, count, data.GetFreeCount(itemName)));
                 }
             }
 

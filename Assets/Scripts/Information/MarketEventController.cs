@@ -497,24 +497,52 @@ public partial class MarketEventController : MonoBehaviour
 
 
     // 只叠加真实事件的修正，然后抽取涨跌方向和幅度。
+    // 保留原有无参数接口。
     public float RollPercent()
     {
-        float chance = baseUpChance, up = 0f, down = 0f;
+        return RollPercent(0f);
+    }
+
+    // 根据市场事件与卡牌印记计算涨跌。
+    public float RollPercent(float markChanceBonus)
+    {
+        float chance = baseUpChance;
+        float up = 0f;
+        float down = 0f;
+
         foreach (var run in live)
         {
-            // 等待后续节点期间，旧节点不再影响市场。
-            if (run.left <= 0) continue;
-            if (!run.data.isTrueEvent) continue;
+            if (run.left <= 0)
+                continue;
+
+            if (!run.data.isTrueEvent)
+                continue;
+
             chance += run.node.upChancePoints;
             up += run.node.upMagnitudePoints;
             down += run.node.downMagnitudePoints;
         }
-        bool rising = Chance(Mathf.Clamp(chance, 20, 80));
+
+        // 保留原有市场概率限制。
+        chance = Mathf.Clamp(chance, 20f, 80f);
+
+        // 在实际市场概率上叠加卡牌印记。
+        chance = Mathf.Clamp(
+            chance + markChanceBonus,
+            0f,
+            100f);
+
+        bool rising = Chance(chance);
+
         Vector2 range = rising ? upRange : downRange;
         float shift = rising ? up : down;
-        float magnitude = Random.Range(Mathf.Min(range.x, range.y),
-                                      Mathf.Max(range.x, range.y));
+
+        float magnitude = Random.Range(
+            Mathf.Min(range.x, range.y),
+            Mathf.Max(range.x, range.y));
+
         magnitude = Mathf.Max(0f, magnitude + shift);
+
         return rising ? magnitude : -magnitude;
     }
 }

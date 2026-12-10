@@ -1,33 +1,29 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Kurumi.Save;
 
 namespace Kurumi.Core
 {
-    /// <summary>一条道具使用记录。供“小久的状态”面板展示历史。</summary>
     public class ItemLogEntry
     {
         public string itemName;
-        public string summary;     // 一行摘要，列表里显示
-        public string detail;      // 点开后显示的详细说明
-        public decimal money;      // 涉及金额（保险赔付等），0 表示不涉及
+        public string summary;
+        public string detail;
+        public decimal money;
         public int day;
-        public bool pending;       // 已使用、等待生效（比如投资保险还没翻牌）
+        public bool pending;
     }
 
-    /// <summary>
-    /// 道具使用台账：谁在什么时候用了什么、生效了什么、赔了多少钱。
-    /// 只存内存，不写存档；重开一局清空。
-    /// </summary>
+    /// <summary>道具使用台账，保留最近30条记录。</summary>
     public static class ItemUsageLog
     {
         private const int MaxEntries = 30;
-
         public static readonly List<ItemLogEntry> Entries = new List<ItemLogEntry>();
-
         public static event Action Changed;
 
-        public static void Add(string itemName, string summary, string detail, decimal money = 0m, bool pending = false, int day = 0)
+        public static void Add(string itemName, string summary, string detail,
+            decimal money = 0m, bool pending = false, int day = 0)
         {
             var entry = new ItemLogEntry
             {
@@ -38,20 +34,14 @@ namespace Kurumi.Core
                 pending = pending,
                 day = day,
             };
-
             Entries.Insert(0, entry);
             if (Entries.Count > MaxEntries) Entries.RemoveRange(MaxEntries, Entries.Count - MaxEntries);
             Changed?.Invoke();
-
-            // 即时反馈：道具一用就弹提示条（和每日结算同一根样式）。
             string toast = pending
                 ? "「" + entry.itemName + "」已使用，下次翻牌生效"
                 : "「" + entry.itemName + "」已生效";
             if (entry.money != 0m)
-            {
                 toast += "　¥" + entry.money.ToString("0.00");
-            }
-
             SettlementToast.Notify(toast, !pending);
         }
 
@@ -61,8 +51,6 @@ namespace Kurumi.Core
             Changed?.Invoke();
         }
 
-        // ================= 存档 =================
-
         [Serializable]
         public class EntryState
         {
@@ -70,6 +58,8 @@ namespace Kurumi.Core
             public string summary;
             public string detail;
             public float money;
+            public int moneyFormat;
+            public string moneyExact = "";
             public int day;
             public bool pending;
         }
@@ -93,6 +83,8 @@ namespace Kurumi.Core
                     summary = e.summary,
                     detail = e.detail,
                     money = (float)e.money,
+                    moneyFormat = 1,
+                    moneyExact = MoneySaveCodec.Encode(e.money),
                     day = e.day,
                     pending = e.pending,
                 });
@@ -102,38 +94,31 @@ namespace Kurumi.Core
 
         public static void RestoreState(string json)
         {
-            Entries.Clear();
-
+            // 先完整解析，再替换台账。失败抛出异常，让存档事务回滚。
+            var restored = new List<ItemLogEntry>();
             if (!string.IsNullOrEmpty(json))
             {
-                try
+                var state = JsonUtility.FromJson<LogState>(json);
+                if (state == null || state.entries == null || state.entries.Count > MaxEntries)
+                    throw new ArgumentException("道具使用台账非法");
+                foreach (var e in state.entries)
                 {
-                    var state = JsonUtility.FromJson<LogState>(json);
-                    if (state != null && state.entries != null)
+                    if (e == null || string.IsNullOrEmpty(e.itemName) || e.day < 0 ||
+                        !MoneySaveCodec.TryRead(e.moneyExact, e.money, e.moneyFormat, out decimal money))
+                        throw new ArgumentException("道具使用台账金额或条目非法");
+                    restored.Add(new ItemLogEntry
                     {
-                        for (int i = 0; i < state.entries.Count && i < MaxEntries; i++)
-                        {
-                            var e = state.entries[i];
-                            if (e == null) continue;
-                            Entries.Add(new ItemLogEntry
-                            {
-                                itemName = string.IsNullOrEmpty(e.itemName) ? "?" : e.itemName,
-                                summary = e.summary ?? "",
-                                detail = e.detail ?? "",
-                                money = (decimal)e.money,
-                                day = e.day,
-                                pending = e.pending,
-                            });
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Debug.LogWarning("[ItemLog] 台账恢复失败：" + ex.Message);
-                    Entries.Clear();
+                        itemName = e.itemName,
+                        summary = e.summary ?? "",
+                        detail = e.detail ?? "",
+                        money = money,
+                        day = e.day,
+                        pending = e.pending,
+                    });
                 }
             }
-
+            Entries.Clear();
+            Entries.AddRange(restored);
             Changed?.Invoke();
         }
     }

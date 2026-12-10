@@ -48,6 +48,7 @@ public sealed class AStageSaveCoordinator : MonoBehaviour
         !GameResultPanel.AnyShown &&
         (!GameMode.IsAllIn || allIn != null) &&
         !gate.IsRestoring &&
+        !board.SelectionMode &&
         !readers.IsReading &&
         !details.IsOpen &&
         !workPanel.activeInHierarchy;

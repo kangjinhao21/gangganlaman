@@ -43,8 +43,14 @@ public partial class TimeController : MonoBehaviour
             Instance = null;
     }
 
-    // 尝试消耗指定数量的行动时间。
+    // 保留原有扣时接口。
     public bool TrySpend(int cost)
+    {
+        return TrySpend(cost, null);
+    }
+
+    // 成功扣时后，在推进市场事件之前执行结算。
+    public bool TrySpend(int cost, Action onCommitted)
     {
         if (!isActiveAndEnabled ||
             !interactionGate ||
@@ -57,7 +63,9 @@ public partial class TimeController : MonoBehaviour
 
         Remaining -= cost;
 
-        // 成功消耗行动时间后解除暂停。
+        // 扣时成功后执行翻牌及印记结算。
+        onCommitted?.Invoke();
+
         if (Kurumi.Core.GameMode.IsAllIn)
             Kurumi.UI.AllInMode.ResumeAfterAction();
 
@@ -72,13 +80,21 @@ public partial class TimeController : MonoBehaviour
     {
         var board = GetComponent<CardBoardController>();
 
-        if (!isActiveAndEnabled || !interactionGate || !interactionGate.CanAct || !board ||
-            board.IsDayEnded || Remaining <= 0)
+        if (!isActiveAndEnabled ||
+            !interactionGate ||
+            !interactionGate.CanAct ||
+            !board ||
+            board.IsDayEnded ||
+            Remaining <= 0)
+        {
             return false;
+        }
 
         if (coffeeAddedToday >= 1 ||
             Remaining >= DailyMax)
+        {
             return false;
+        }
 
         Remaining += 1;
         coffeeAddedToday += 1;
@@ -92,33 +108,45 @@ public partial class TimeController : MonoBehaviour
     // 永久提高每日时间上限（TT4 协议）。
     public void AddDailyMax(int delta)
     {
-        if (delta == 0) return;
+        if (delta == 0)
+            return;
+
         DailyMax = Mathf.Max(1, DailyMax + delta);
-        Remaining = Mathf.Clamp(Remaining + delta, 0, DailyMax);
+
+        Remaining = Mathf.Clamp(
+            Remaining + delta,
+            0,
+            DailyMax);
+
         TimeChanged?.Invoke(Remaining);
     }
 
     // 立刻回满今天的时间（TT2 协议）。
     public void RefillToday()
     {
-        if (Remaining == DailyMax) return;
+        if (Remaining == DailyMax)
+            return;
+
         Remaining = DailyMax;
+
         TimeChanged?.Invoke(Remaining);
     }
 
     // 保留 B 的通用补时接口。
     public void GainTime(int amount)
     {
-        // 旧 B 调用暂时兼容；正式背包必须改用 bool 返回的 TryUseCoffee。
-        if (amount == 1) TryUseCoffee();
+        if (amount == 1)
+            TryUseCoffee();
     }
 
     // 主动结束当天，清空剩余时间。
     public void ClearRemainingForDayEnd()
     {
-        if (Remaining == 0) return;
+        if (Remaining == 0)
+            return;
 
         Remaining = 0;
+
         TimeChanged?.Invoke(Remaining);
     }
 
@@ -135,5 +163,4 @@ public partial class TimeController : MonoBehaviour
         DayStarted?.Invoke();
         TimeChanged?.Invoke(Remaining);
     }
-
 }

@@ -4,18 +4,18 @@ using UnityEngine;
 namespace Kurumi.Core
 {
     /// <summary>
-    /// æ ‡è®°ç±»é“å…·ï¼ˆALL ä¸“å±ï¼‰ï¼šç»™ç‰Œç›˜ä¸Šçš„ç‰Œæ‰“å°è®°ï¼Œç¿»ç‰Œæ—¶ç»“ç®—ã€‚
-    /// ä¸€å¼ ç‰Œæœ€å¤šä¸¤ä¸ªå°è®°ï¼Œå¯ä»¥é‡å¤ï¼›æ–°å±€æ¸…ç©ºï¼Œè·¨å¤©ä¿ç•™ï¼ˆå­˜æ¡£é‡Œè·Ÿç‰Œç›˜ä¸€èµ·å­˜ï¼‰ã€‚
+    /// ±ê¼ÇÀàµÀ¾ß£¨ALL ×¨Êô£©£º¸øÅÆÅÌÉÏµÄÅÆ´òÓ¡¼Ç£¬·­ÅÆÊ±½áËã¡£
+    /// Ò»ÕÅÅÆ×î¶àÁ½¸öÓ¡¼Ç£¬¿ÉÒÔÖØ¸´£»ĞÂ¾ÖÇå¿Õ£¬¿çÌì±£Áô£¨´æµµÀï¸úÅÆÅÌÒ»Æğ´æ£©¡£
     /// </summary>
     public enum CardMark
     {
         None = 0,
-        Triangle = 1, // ä¸‰è§’ï¼šè¿™å¼ ç‰Œçš„æ¶¨è·Œå¹…åº¦ç¿»å€
-        Dollar = 2,   // $ï¼šç¿»ç‰Œæ—¶ 50% æ¦‚ç‡è·å¾—æ€»èµ„äº§ 1%ï¼Œè‡³å°‘ 200
-        Square = 3,   // æ–¹å—ï¼šè‹¥å› è¿™å¼ ç‰Œå¯¼è‡´ä¸‹è·Œï¼Œè·Œå¹…å½’é›¶ï¼›50% æ¦‚ç‡å°è®°æ¶ˆå¤±
-        Star = 4,     // äº”è§’æ˜Ÿï¼šç¿»ç‰Œæ—¶è·å¾— 1 ä¿¡ç”¨ç‚¹
-        Up = 5,       // â†‘ï¼šè¿™å¼ ç‰Œæ¶¨çš„æ¦‚ç‡ +5%
-        Down = 6,     // â†“ï¼šè¿™å¼ ç‰Œè·Œçš„æ¦‚ç‡ +5%
+        Triangle = 1, // Èı½Ç£ºÕâÕÅÅÆµÄÕÇµø·ù¶È·­±¶
+        Dollar = 2,   // $£º·­ÅÆÊ± 50% ¸ÅÂÊ»ñµÃ×Ü×Ê²ú 1%£¬ÖÁÉÙ 200
+        Square = 3,   // ·½¿é£ºÈôÒòÕâÕÅÅÆµ¼ÖÂÏÂµø£¬µø·ù¹éÁã£»50% ¸ÅÂÊÓ¡¼ÇÏûÊ§
+        Star = 4,     // Îå½ÇĞÇ£º·­ÅÆÊ±»ñµÃ 1 ĞÅÓÃµã
+        Up = 5,       // ¡ü£ºÕâÕÅÅÆÕÇµÄ¸ÅÂÊ +5%
+        Down = 6,     // ¡ı£ºÕâÕÅÅÆµøµÄ¸ÅÂÊ +5%
     }
 
     public static class CardMarks
@@ -39,64 +39,42 @@ namespace Kurumi.Core
 
         public static bool CanAdd(int cardIndex)
         {
-            return Count(cardIndex) < MaxMarksPerCard;
+            return cardIndex >= 0 &&
+                Count(cardIndex) < MaxMarksPerCard;
         }
 
         public static bool TryAdd(int cardIndex, CardMark kind)
         {
-            if (kind == CardMark.None || !CanAdd(cardIndex)) return false;
+            if (kind == CardMark.None ||
+                !System.Enum.IsDefined(typeof(CardMark), kind) ||
+                !CanAdd(cardIndex))
+            {
+                return false;
+            }
+
             if (!marks.TryGetValue(cardIndex, out var list))
             {
                 list = new List<CardMark>(MaxMarksPerCard);
+
                 marks[cardIndex] = list;
             }
+
             list.Add(kind);
+
             return true;
         }
 
         public static void Clear(int cardIndex) => marks.Remove(cardIndex);
 
-        /// <summary>è¿›å…¥é€‰ç‰Œæ¨¡å¼ï¼Œç‚¹ä¸­ä¸€å¼ ç‰Œå°±æ‰“å°è®°ï¼›ç‚¹å·²æ»¡çš„ç‰Œæç¤ºã€‚</summary>
-        public static void BeginPlacement(CardMark kind)
-        {
-            var board = Object.FindAnyObjectByType<CardBoardController>();
-            if (board == null) return;
 
-            SettlementToast.Notify("é€‰æ‹©ä¸€å¼ ç‰Œæ‰“ä¸Šå°è®°ï¼ˆç‚¹ç©ºç™½å¤„å–æ¶ˆï¼‰", true);
-            board.EnterSelectionMode(index =>
-            {
-                if (!TryAdd(index, kind))
-                {
-                    SettlementToast.Notify("è¿™å¼ ç‰Œå·²ç»æœ‰ä¸¤ä¸ªå°è®°äº†", false);
-                    return;
-                }
-                board.ExitSelectionMode();
-                SettlementToast.Notify("å°è®°å·²æ‰“ä¸Šï¼š" + Describe(index), true);
-            });
-        }
 
-        /// <summary>è¿›å…¥é€‰ç‰Œæ¨¡å¼ï¼Œç‚¹ä¸­ä¸€å¼ ç‰Œæ¸…ç©ºå®ƒçš„å…¨éƒ¨å°è®°ã€‚</summary>
-        public static void BeginClear()
-        {
-            var board = Object.FindAnyObjectByType<CardBoardController>();
-            if (board == null) return;
-
-            SettlementToast.Notify("é€‰æ‹©ä¸€å¼ ç‰Œæ¸…é™¤å°è®°", true);
-            board.EnterSelectionMode(index =>
-            {
-                Clear(index);
-                board.ExitSelectionMode();
-                SettlementToast.Notify("å·²æ¸…é™¤è¿™å¼ ç‰Œçš„å°è®°", true);
-            });
-        }
-
-        /// <summary>è¿™å¼ ç‰Œèº«ä¸Šæœ‰æ²¡æœ‰å°è®°ã€‚</summary>
+        /// <summary>ÕâÕÅÅÆÉíÉÏÓĞÃ»ÓĞÓ¡¼Ç¡£</summary>
         public static bool Has(int cardIndex)
         {
             return marks.TryGetValue(cardIndex, out var list) && list.Count > 0;
         }
 
-        /// <summary>é€‰ç‰Œæ¨¡å¼ä¸‹ç‰Œé¢æ˜¾ç¤ºçš„å°è®°æ–‡å­—ã€‚</summary>
+        /// <summary>Ñ¡ÅÆÄ£Ê½ÏÂÅÆÃæÏÔÊ¾µÄÓ¡¼ÇÎÄ×Ö¡£</summary>
         public static string Describe(int cardIndex)
         {
             if (!marks.TryGetValue(cardIndex, out var list) || list.Count == 0)
@@ -115,17 +93,17 @@ namespace Kurumi.Core
         {
             switch (m)
             {
-                case CardMark.Triangle: return "â–³";
+                case CardMark.Triangle: return "¡÷";
                 case CardMark.Dollar: return "$";
-                case CardMark.Square: return "â–¡";
-                case CardMark.Star: return "â˜…";
-                case CardMark.Up: return "â†‘";
-                case CardMark.Down: return "â†“";
+                case CardMark.Square: return "¡õ";
+                case CardMark.Star: return "¡ï";
+                case CardMark.Up: return "¡ü";
+                case CardMark.Down: return "¡ı";
                 default: return "?";
             }
         }
 
-        /// <summary>å­˜æ¡£ç”¨ï¼šindex:kind,kind;index:kind</summary>
+        /// <summary>´æµµÓÃ£ºindex:kind,kind;index:kind</summary>
         public static string Serialize()
         {
             var sb = new System.Text.StringBuilder();
@@ -143,30 +121,107 @@ namespace Kurumi.Core
             return sb.ToString();
         }
 
-        public static void Deserialize(string raw)
+        // ½âÎöÓ¡¼Ç´æµµ£¬µ«²»ĞŞ¸Äµ±Ç°ÓÎÏ·Êı¾İ¡£
+        private static bool TryParseState(
+            string raw,
+            int cardCount,
+            out Dictionary<int, List<CardMark>> parsed)
         {
-            marks.Clear();
-            if (string.IsNullOrEmpty(raw)) return;
+            parsed = new Dictionary<int, List<CardMark>>();
 
-            foreach (var card in raw.Split(';'))
+            if (cardCount <= 0)
+                return false;
+
+            // Ã»ÓĞÈÎºÎÓ¡¼ÇÊÇºÏ·¨×´Ì¬¡£
+            if (string.IsNullOrEmpty(raw))
+                return true;
+
+            foreach (string entry in raw.Split(';'))
             {
-                var parts = card.Split(':');
-                if (parts.Length != 2) continue;
-                if (!int.TryParse(parts[0], out int idx)) continue;
-                var list = new List<CardMark>(MaxMarksPerCard);
-                foreach (var k in parts[1].Split(','))
+                string[] parts = entry.Split(':');
+
+                if (parts.Length != 2)
+                    return false;
+
+                if (!int.TryParse(parts[0], out int index))
+                    return false;
+
+                // ±àºÅ±ØĞë´¦ÓÚÊµ¼ÊÅÆÕó·¶Î§ÄÚ¡£
+                if (index < 0 || index >= cardCount)
+                    return false;
+
+                // Í¬Ò»ÕÅÅÆ²»ÄÜ³öÏÖÖØ¸´´æµµÌõÄ¿¡£
+                if (parsed.ContainsKey(index))
+                    return false;
+
+                string[] values = parts[1].Split(',');
+
+                if (values.Length == 0 ||
+                    values.Length > MaxMarksPerCard)
                 {
-                    if (!int.TryParse(k, out int v)) continue;
-                    var kind = (CardMark)v;
-                    if (kind == CardMark.None) continue;
-                    if (list.Count >= MaxMarksPerCard) break;
+                    return false;
+                }
+
+                var list =
+                    new List<CardMark>(MaxMarksPerCard);
+
+                foreach (string value in values)
+                {
+                    if (!int.TryParse(value, out int number))
+                        return false;
+
+                    CardMark kind = (CardMark)number;
+
+                    if (kind == CardMark.None ||
+                        !System.Enum.IsDefined(
+                            typeof(CardMark), kind))
+                    {
+                        return false;
+                    }
+
                     list.Add(kind);
                 }
-                if (list.Count > 0) marks[idx] = list;
+
+                parsed.Add(index, list);
+            }
+
+            return true;
+        }
+
+        // ¹©´æµµÏµÍ³ÌáÇ°ÑéÖ¤¡£
+        public static bool ValidateState(
+            string raw,
+            int cardCount)
+        {
+            return TryParseState(
+                raw,
+                cardCount,
+                out _);
+        }
+
+        // È«²¿Êı¾İÑéÖ¤³É¹¦ºó²ÅÌæ»»ÏÖÓĞÓ¡¼Ç¡£
+        public static void Deserialize(
+            string raw,
+            int cardCount = int.MaxValue)
+        {
+            if (!TryParseState(
+                raw,
+                cardCount,
+                out var parsed))
+            {
+                throw new System.ArgumentException(
+                    "Ó¡¼Ç´æµµÊı¾İ·Ç·¨");
+            }
+
+            marks.Clear();
+
+            foreach (var pair in parsed)
+            {
+                marks.Add(pair.Key, pair.Value);
             }
         }
 
-        /// <summary>è¯¥ç‰Œçš„æ¶¨æ¦‚ç‡ä¿®æ­£ï¼ˆç™¾åˆ†ç‚¹ï¼‰ï¼šâ†‘ +5ï¼Œâ†“ -5ï¼Œå¯å åŠ ã€‚</summary>
+        /// <summary>¸ÃÅÆµÄÕÇ¸ÅÂÊĞŞÕı£¨°Ù·Öµã£©£º¡ü +5£¬¡ı -5£¬¿Éµş¼Ó¡£</summary>
         public static int ChanceBonus(int cardIndex)
         {
             if (!marks.TryGetValue(cardIndex, out var list)) return 0;
@@ -179,7 +234,7 @@ namespace Kurumi.Core
             return bonus;
         }
 
-        /// <summary>â–² çš„å¹…åº¦å€ç‡ï¼šæ¯ä¸ªä¸‰è§’ Ã—2ã€‚</summary>
+        /// <summary>¡ø µÄ·ù¶È±¶ÂÊ£ºÃ¿¸öÈı½Ç ¡Á2¡£</summary>
         public static float MagnitudeFactor(int cardIndex)
         {
             if (!marks.TryGetValue(cardIndex, out var list)) return 1f;
@@ -189,7 +244,7 @@ namespace Kurumi.Core
             return f;
         }
 
-        /// <summary>æ–¹å—ï¼šæŠŠè¿™æ¬¡ä¸‹è·Œå½’é›¶ï¼Œå¹¶æŒ‰ 50% æ¦‚ç‡æ¶ˆè€—æ‰ä¸€ä¸ªæ–¹å—å°è®°ã€‚</summary>
+        /// <summary>·½¿é£º°ÑÕâ´ÎÏÂµø¹éÁã£¬²¢°´ 50% ¸ÅÂÊÏûºÄµôÒ»¸ö·½¿éÓ¡¼Ç¡£</summary>
         public static bool TryBlockDrop(int cardIndex)
         {
             if (!marks.TryGetValue(cardIndex, out var list)) return false;
@@ -206,7 +261,7 @@ namespace Kurumi.Core
             return false;
         }
 
-        /// <summary>ç»“ç®— $ ä¸ â˜…ï¼ˆç¿»ç‰Œæ—¶è°ƒç”¨ä¸€æ¬¡ï¼‰ã€‚</summary>
+        /// <summary>½áËã $ Óë ¡ï£¨·­ÅÆÊ±µ÷ÓÃÒ»´Î£©¡£</summary>
         public static void SettleExtras(int cardIndex)
         {
             if (!marks.TryGetValue(cardIndex, out var list)) return;
@@ -230,7 +285,7 @@ namespace Kurumi.Core
             }
         }
 
-        /// <summary>ç¿»ç‰Œæ–¹å‘ä¿®æ­£ï¼šâ–²â–¼ åªæ”¹ã€Œæ¶¨è¿˜æ˜¯è·Œã€ï¼Œå¹…åº¦ç”±ä¸‰è§’å€ç‡è´Ÿè´£ã€‚</summary>
+        /// <summary>·­ÅÆ·½ÏòĞŞÕı£º¡ø¨‹ Ö»¸Ä¡¸ÕÇ»¹ÊÇµø¡¹£¬·ù¶ÈÓÉÈı½Ç±¶ÂÊ¸ºÔğ¡£</summary>
         public static float AdjustDirection(int cardIndex, float percent)
         {
             int bonus = ChanceBonus(cardIndex);

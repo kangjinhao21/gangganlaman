@@ -3,11 +3,11 @@ using System.Collections.Generic;
 
 namespace Kurumi.Save
 {
-    /// <summary>存档数据。金额沿用原有 float 序列化格式。</summary>
+    /// <summary>存档数据。新存档使用无损 decimal 字符串，旧 float 字段保留兼容。</summary>
     [Serializable]
     public class GameSaveData
     {
-        // v8：新增背包临时效果快照；保留 v7 的信用点和道具次数。旧版本不自动迁移。
+        // 保留 v9；新增字段向后兼容旧 v9。
         public const int CurrentVersion = 9;
         public int version = CurrentVersion;
         public string savedAt = "";
@@ -20,6 +20,18 @@ namespace Kurumi.Save
         public int workCount = 2;
         public bool settled;
 
+        // 0 = 旧 v9，1 = 无损金额格式（四个字段均须有效）。
+        public int moneyFormat;
+        public string moneyExact = "";
+        public string debtExact = "";
+        public string stockPriceExact = "";
+        public string stockInitialExact = "";
+
+        public decimal ExactMoney => MoneySaveCodec.Read(moneyExact, money, moneyFormat);
+        public decimal ExactDebt => MoneySaveCodec.Read(debtExact, debt, moneyFormat);
+        public decimal ExactStockPrice => MoneySaveCodec.Read(stockPriceExact, stockPrice, moneyFormat);
+        public decimal ExactStockInitial => MoneySaveCodec.Read(stockInitialExact, stockInitial, moneyFormat);
+
         public float money = 1000f;
         public float debt = 1900f;
         public int debtDay = 1;
@@ -28,11 +40,9 @@ namespace Kurumi.Save
         public float stockInitial = 100f;
         public int backpackCapacity = 64;
         public int usedCapacity;
-        // 每条为“道具名|数量”。
         public List<string> backpack = new List<string>();
 
         public string aState = "";
-        // 保留旧字段；实际倒计时恢复由 A 快照统一执行。
         public string allInState = "";
         public string marginState = "";
         public string allModeState = "";
@@ -41,8 +51,23 @@ namespace Kurumi.Save
         public string itemLimitState = "";
         public string creditState = "";
         public string backpackEffectState = "";
-        // v9：牌盘标记（index:kind,kind;...）
         public string cardMarksState = "";
+
+        // 商店库存和当日刷新次数。
+        public string shopState = "";
+        // 免费道具，格式：道具名称|免费数量。
+        public List<string> freeBackpack = new List<string>();
+
+        public int GetFreeCount(string itemName)
+        {
+            if (freeBackpack == null) return 0;
+            foreach (string entry in freeBackpack)
+            {
+                if (TryParseBackpack(entry, out string name, out int count) && name == itemName)
+                    return count;
+            }
+            return 0;
+        }
 
         public void AddBackpack(string itemName, int count)
         {

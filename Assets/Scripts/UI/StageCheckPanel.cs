@@ -2,15 +2,18 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Kurumi.Core;
+using Kurumi.Economy;
+using Kurumi.Save;
 
 namespace Kurumi.UI
 {
-    /// <summary>ALL ³¤ÖÜÆÚÄ£Ê½µÄ½×¶Î×Ê²úĞ£ÑéÃæ°å¡£</summary>
+    /// <summary>ALL IN é•¿å‘¨æœŸçš„é˜¶æ®µèµ„äº§æ ¡éªŒé¢æ¿ã€‚</summary>
     public sealed class StageCheckPanel : MonoBehaviour
     {
         public static StageCheckPanel Instance { get; private set; }
 
-        [Header("ÏÔÊ¾")]
+        [Header("æ˜¾ç¤º")]
         [SerializeField] private GameObject visibleRoot;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
@@ -18,10 +21,15 @@ namespace Kurumi.UI
         [SerializeField] private Button checkButton;
         [SerializeField] private Button closeButton;
         [SerializeField] private GameObject entryButton;
+        [Header("æ–‡æ¡ˆ")]
+        [SerializeField] private string checkedButtonLabel = "æ ¡éªŒ";
 
-        [Header("ÎÄ°¸")]
-        [SerializeField] private string checkedButtonLabel = "Ğ£Ñé";
         private Action onChecked;
+        private DebtController debt;
+        private bool completedThisOpen;
+        private string checkFeedback = "";
+
+        private bool IsOpen => visibleRoot != null && visibleRoot.activeInHierarchy;
 
         private void Awake()
         {
@@ -53,134 +61,155 @@ namespace Kurumi.UI
             if (Instance == this) Instance = null;
         }
 
-        private static bool CanCheck()
+        private DebtController GetDebt()
         {
-            if (!Kurumi.Economy.CreditEconomy.Enabled || Kurumi.Save.SaveSystem.PendingRestore ||
-                Time.timeScale <= 0f || GameResultPanel.AnyShown) return false;
-            var gate = UnityEngine.Object.FindAnyObjectByType<AInteractionGate>();
-            return gate == null || (!gate.IsRestoring && !gate.IsGameOver);
+            if (debt == null) debt = FindAnyObjectByType<DebtController>();
+            return debt;
+        }
+
+        private bool CanCheck()
+        {
+            if (!CreditEconomy.Enabled || SaveSystem.PendingRestore ||
+                Time.timeScale <= 0f || GameSession.IsOver || GameResultPanel.AnyShown)
+                return false;
+            var controller = GetDebt();
+            if (controller == null || !controller.CanRunStageCheck) return false;
+            var gate = FindAnyObjectByType<AInteractionGate>();
+            return gate == null || gate.CanAct;
         }
 
         public static void ShowPanel(Action onDone = null)
         {
-            if (Instance == null || !CanCheck()) return;
-            Instance.onChecked = onDone;
-            Instance.Refresh();
-            if (Instance.visibleRoot != null) Instance.visibleRoot.SetActive(true);
+            var panel = Instance;
+            if (panel == null || !panel.CanCheck() || panel.IsOpen ||
+                panel.visibleRoot == null) return;
+            var gate = UnityEngine.Object.FindAnyObjectByType<AInteractionGate>();
+            if (gate != null && gate.AnyWindowOpen) return;
+            panel.onChecked = onDone;
+            panel.completedThisOpen = false;
+            panel.checkFeedback = "";
+            if (panel.resultText != null) panel.resultText.text = "";
+            panel.visibleRoot.SetActive(true);
+            panel.Refresh();
         }
 
         private void Refresh()
         {
-            decimal asset = CurrentAsset();
-            long target = Kurumi.Economy.CreditEconomy.NextTarget;
-            int day = Kurumi.Economy.CreditEconomy.NextDeadlineDay;
-            int ext = Kurumi.Economy.CreditEconomy.DeadlineExtension;
-            bool ok = asset >= target;
-            if (titleText != null) titleText.text = "½×¶Î×Ê²úĞ£Ñé";
+            bool ready = DebtController.TryGetNetAssets(out decimal asset);
+            long target = CreditEconomy.NextTarget;
+            int day = CreditEconomy.NextDeadlineDay;
+            int ext = CreditEconomy.DeadlineExtension;
+            bool ok = ready && asset >= target;
+            if (titleText != null && titleText.text != "é˜¶æ®µèµ„äº§æ ¡éªŒ")
+                titleText.text = "é˜¶æ®µèµ„äº§æ ¡éªŒ";
             if (bodyText != null)
             {
-                bodyText.text =
-                    "Ä¿±ê×Ê²ú£º" + target.ToString("N0") +
-                    "\nµ±Ç°×Ü×Ê²ú£¨²»º¬½è´û£©£º" + asset.ToString("N0") +
-                    "\n½ØÖ¹ÈÕ£ºµÚ " + day + " Ìì" +
-                    (ext > 0 ? "£¨º¬µÀ¾ßÑÓ³¤ " + ext + " Ìì£©" : string.Empty) +
-                    "\n³ÖÓĞĞÅÓÃµã£º" + Kurumi.Economy.CreditEconomy.Credits +
-                    "\n\nÌáÇ°Ğ£Ñé³É¹¦¿É»ñµÃ£º»ù´¡ " + Kurumi.Economy.CreditEconomy.RewardBase +
-                    " + ÌáÇ°ÌìÊı + ĞÅÓÃµãÀûÏ¢£¨ÉÏÏŞ " +
-                    Kurumi.Economy.CreditEconomy.EffectiveInterestCap + "£©";
-                bodyText.text +=
-    "\nµ±Ç°ĞÅÓÃµãÀûÏ¢£º" +
-    Kurumi.Economy.CreditEconomy.CurrentInterest;
+                string text = "ç›®æ ‡èµ„äº§ï¼š" + target.ToString("N0") +
+                    "\nå½“å‰å‡€èµ„äº§ï¼ˆå«å¯å…‘ç°æ æ†æƒç›Šï¼Œå·²æ‰£è´·æ¬¾ï¼‰ï¼š" +
+                    (ready ? asset.ToString("N0") : "æš‚ä¸å¯ç”¨") +
+                    "\næˆªæ­¢æ—¥ï¼šç¬¬ " + day + " å¤©" +
+                    (ext > 0 ? "ï¼ˆå«é“å…·å»¶é•¿ " + ext + " å¤©ï¼‰" : string.Empty) +
+                    "\næŒæœ‰ä¿¡ç”¨ç‚¹ï¼š" + CreditEconomy.Credits +
+                    "\n\næå‰æ ¡éªŒæˆåŠŸå¯è·å¾—ï¼šåŸºç¡€ " + CreditEconomy.RewardBase +
+                    " + æå‰å¤©æ•° + ä¿¡ç”¨ç‚¹åˆ©æ¯ï¼ˆä¸Šé™ " + CreditEconomy.EffectiveInterestCap + "ï¼‰" +
+                    "\nå½“å‰ä¿¡ç”¨ç‚¹åˆ©æ¯ï¼š" + CreditEconomy.CurrentInterest;
+                int remaining = CreditEconomy.DoubleInterestChecksRemaining;
+                if (remaining > 0) text += "\nåŒå€åˆ©æ¯å‰©ä½™æ ¡éªŒæ¬¡æ•°ï¼š" + remaining;
 
-                int remaining =
-                    Kurumi.Economy.CreditEconomy
-                        .DoubleInterestChecksRemaining;
+                if (completedThisOpen)
+                    text += "\n\næœ¬æ¬¡æ ¡éªŒå·²é€šè¿‡ã€‚ä»¥ä¸Šä¸ºä¸‹ä¸€é˜¶æ®µæ•°æ®ï¼Œå…³é—­åé‡æ–°æ‰“å¼€å¯ç»§ç»­æ ¡éªŒã€‚";
+                else if (!ready)
+                    text += "\n\nç»æµç³»ç»Ÿå°šæœªå°±ç»ªã€‚";
+                else
+                    text += ok ? "\n\nå½“å‰èµ„äº§å·²è¾¾æ ‡ï¼Œå¯ä»¥ç›´æ¥æ ¡éªŒã€‚" :
+                        "\n\nå½“å‰èµ„äº§ä¸è¶³ï¼Œç»§ç»­èµšé’±å§ã€‚";
 
-                if (remaining > 0)
-                {
-                    bodyText.text +=
-                        "\nË«±¶ÀûÏ¢Ê£ÓàĞ£Ñé´ÎÊı£º" +
-                        remaining;
-                }
-                bodyText.text += ok ? "\n\nµ±Ç°×Ê²úÒÑ´ï±ê£¬¿ÉÒÔÖ±½ÓĞ£Ñé¡£" : "\n\nµ±Ç°×Ê²ú²»×ã£¬¼ÌĞø×¬Ç®°É¡£";
+                if (!string.IsNullOrEmpty(checkFeedback)) text += "\n\n" + checkFeedback;
+                if (bodyText.text != text) bodyText.text = text;
             }
             if (checkButton != null)
             {
-                checkButton.interactable = ok;
+                checkButton.interactable = !completedThisOpen && CanCheck() && ok;
                 var label = checkButton.GetComponentInChildren<TMP_Text>();
-                if (label != null) label.text = checkedButtonLabel;
+                if (label != null && label.text != checkedButtonLabel) label.text = checkedButtonLabel;
             }
         }
-
-        private int lastAutoDay = -1;
 
         private void Update()
         {
-            // µÈ´ı¶Áµµ³õÊ¼»¯ºÍÊÂÎñ½áÊøºó£¬ÔÙ¼ì²é½ØÖ¹ÈÕ¡£
-            if (!CanCheck()) return;
-            var hud = UnityEngine.Object
-    .FindAnyObjectByType<DebtHud>();
-
-            if (hud != null &&
-                hud.CanShowFinalRepayment())
-                return;
-            var bridge = UnityEngine.Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
-            if (bridge == null) return;
-            int day = bridge.CurrentDay;
-            int deadline = Kurumi.Economy.CreditEconomy.NextDeadlineDay;
-            if (day <= deadline || day == lastAutoDay) return;
-            lastAutoDay = day;
-
-            // ½ØÖ¹ÈÕÓ²ÅĞ¶¨£º´ï±ê×Ô¶¯Í¨¹ı£¬²»´ï±êÖ±½Ó½áÊø±¾¾Ö¡£
-            if (CurrentAsset() >= Kurumi.Economy.CreditEconomy.NextTarget)
+            var controller = GetDebt();
+            var gate = FindAnyObjectByType<AInteractionGate>();
+            if (SaveSystem.PendingRestore || (gate != null && gate.IsRestoring))
             {
-                AutoPass();
+                if (IsOpen) Close();
                 return;
             }
+            if (controller != null && !controller.CanRunStageCheck)
+            {
+                if (IsOpen) Close();
+                return;
+            }
+            if (!CanCheck()) return;
 
-            var debt = UnityEngine.Object
-                .FindAnyObjectByType<DebtController>();
-            if (debt != null)
-                debt.ForceBankrupt();
-            else
-                ShowPanel(null);
-        }
+            // åŒä¸€çª—å£æˆåŠŸä¸€æ¬¡åä¸è‡ªåŠ¨é‡ç½®æŒ‰é’®ï¼›å®æ—¶åˆ·æ–°èµ„äº§åŠä¸‹ä¸€é˜¶æ®µä¿¡æ¯ã€‚
+            if (IsOpen) Refresh();
 
-        private void AutoPass()
-        {
-            var bridge = UnityEngine.Object
-                .FindAnyObjectByType<Kurumi.Integration.GameBridge>();
-            int day = bridge != null ? bridge.CurrentDay : 1;
-            Kurumi.Economy.CreditEconomy.RunCheck(CurrentAsset(), day);
-        }
+            var bridge = FindAnyObjectByType<Kurumi.Integration.GameBridge>();
+            if (bridge == null || bridge.CurrentDay <= CreditEconomy.NextDeadlineDay) return;
+            if (!DebtController.TryGetNetAssets(out decimal asset)) return;
 
-        private static decimal CurrentAsset()
-        {
-            var stock = UnityEngine.Object.FindAnyObjectByType<StockController>();
-            if (stock == null || stock.Stock == null) return 0m;
-            decimal asset = stock.Money + stock.Stock.has * stock.Stock.price;
-            var margin = UnityEngine.Object.FindAnyObjectByType<Kurumi.Economy.MarginAccount>();
-            if (margin != null) asset -= margin.TotalDebt;
-            return asset;
+            // ä¿ç•™åŸæœ‰è·¨è¿‡æˆªæ­¢æ—¥æ—¶çš„è‡ªåŠ¨æ ¡éªŒï¼›æˆåŠŸåæˆªæ­¢æ—¥æ¨è¿›ï¼Œæ— éœ€é¢å¤–æ—¥å·é”ã€‚
+            if (asset >= CreditEconomy.NextTarget)
+            {
+                var result = CreditEconomy.RunCheck(asset, bridge.CurrentDay);
+                if (result.passed)
+                {
+                    SettlementToast.Notify("é˜¶æ®µèµ„äº§æ ¡éªŒè‡ªåŠ¨é€šè¿‡", true);
+                    if (IsOpen)
+                    {
+                        completedThisOpen = true;
+                        checkFeedback = result.Describe();
+                        Refresh();
+                        var callback = onChecked;
+                        onChecked = null;
+                        callback?.Invoke();
+                    }
+                }
+                return;
+            }
+            Close();
+            controller.ForceBankrupt();
         }
 
         public void CheckNow()
         {
-            if (!CanCheck()) return;
-            var bridge = UnityEngine.Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
-            int day = bridge != null ? bridge.CurrentDay : 1;
-            var result = Kurumi.Economy.CreditEconomy.RunCheck(CurrentAsset(), day);
-            if (bodyText != null) bodyText.text += "\n\n" + result.Describe();
-            if (checkButton != null) checkButton.interactable = false;
-            var cb = onChecked;
-            onChecked = null;
-            cb?.Invoke();
+            if (!IsOpen || completedThisOpen || !CanCheck()) return;
+            var bridge = FindAnyObjectByType<Kurumi.Integration.GameBridge>();
+            if (bridge == null || !DebtController.TryGetNetAssets(out decimal asset)) return;
+            if (asset < CreditEconomy.NextTarget)
+            {
+                checkFeedback = "èµ„äº§å·²ç»å˜åŒ–ï¼Œå½“å‰æœªè¾¾æ ‡ã€‚";
+                Refresh();
+                return;
+            }
+            var result = CreditEconomy.RunCheck(asset, bridge.CurrentDay);
+            checkFeedback = result.Describe();
+            completedThisOpen = result.passed;
+            Refresh();
+            if (result.passed)
+            {
+                var callback = onChecked;
+                onChecked = null;
+                callback?.Invoke();
+            }
         }
 
         public void Close()
         {
-            if (visibleRoot != null)
-                visibleRoot.SetActive(false);
+            if (visibleRoot != null) visibleRoot.SetActive(false);
+            completedThisOpen = false;
+            checkFeedback = "";
+            onChecked = null;
         }
     }
 }

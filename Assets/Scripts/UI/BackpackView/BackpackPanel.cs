@@ -13,10 +13,10 @@ public class BackpackPanel : MonoBehaviour
     public Button UseItem;
     public Button DiscardItem;
 
-    [Tooltip("å·²åˆ›å»ºå‡ºæ¥çš„æ ¼å­è§†å›¾ï¼Œåªç”±æœ¬é¢æ¿åˆ›å»ºå’Œä½¿ç”¨")]
+    [Tooltip("ÒÑ´´½¨³öÀ´µÄ¸ñ×ÓÊÓÍ¼£¬Ö»ÓÉ±¾Ãæ°å´´½¨ºÍÊ¹ÓÃ")]
     public List<BackpackItems> itemButtonList = new List<BackpackItems>();
 
-    [Tooltip("æ ¼å­é¢„åˆ¶ä½“ï¼ˆä¸æ˜¯åœºæ™¯é‡Œçš„å®ä¾‹ï¼‰")]
+    [Tooltip("¸ñ×ÓÔ¤ÖÆÌå£¨²»ÊÇ³¡¾°ÀïµÄÊµÀı£©")]
     public BackpackItems itemButton;
 
     public BackpackItems nowItem;
@@ -37,14 +37,14 @@ public class BackpackPanel : MonoBehaviour
 
     void CreateSellButton()
     {
-        // å‡ºå”®æŒ‰é’®ç”± KurumiExtras åœ¨é¢æ¿æ‰“å¼€æ—¶åˆ›å»ºï¼Œè¿™é‡Œä¿ç•™ç©ºå®ç°é¿å…é‡å¤åˆ›å»º
+        // ³öÊÛ°´Å¥ÓÉ KurumiExtras ÔÚÃæ°å´ò¿ªÊ±´´½¨£¬ÕâÀï±£Áô¿ÕÊµÏÖ±ÜÃâÖØ¸´´´½¨
     }
 
     public void OnSellItem()
     {
         if (nowItem == null)
         {
-            SettlementToast.Notify("å‡ºå”®ï¼šå…ˆåœ¨èƒŒåŒ…é‡Œç‚¹é€‰ä¸€ä»¶é“å…·", false);
+            SettlementToast.Notify("³öÊÛ£ºÏÈÔÚ±³°üÀïµãÑ¡Ò»¼şµÀ¾ß", false);
             return;
         }
         BackpackController.Instance.SellItem(nowItem);
@@ -69,13 +69,29 @@ public class BackpackPanel : MonoBehaviour
 
     void OnUseItem()
     {
-        if (nowItem == null) return;
+        if (nowItem == null ||
+            nowItem.itemData == null)
+            return;
+
+        bool isMark = BackpackController.IsMarkItem(
+            nowItem.itemData.effect);
+
         bool ok = BackpackController.Instance.UseItem(nowItem);
+
         nowItem = null;
+
         UpdateSelf();
         DefaultItemDes();
 
-        // ä½¿ç”¨ç»“æœï¼ˆé‰´åˆ«ç»“è®º / è¡Œæƒ…æŠ¥å‘Šï¼‰è¦ç›–ä½é»˜è®¤æè¿°
+        // ±ê¼ÇµÀ¾ß½øÈëÑ¡Ôñ×´Ì¬ºó¹Ø±Õ±³°ü¡£
+        if (ok && isMark)
+        {
+            pendingMessage = null;
+            gameObject.SetActive(false);
+            return;
+        }
+
+        // ±£ÁôÔ­ÓĞÆÕÍ¨µÀ¾ß·´À¡¡£
         if (!string.IsNullOrEmpty(pendingMessage))
         {
             ItemDescription.text = pendingMessage;
@@ -83,11 +99,11 @@ public class BackpackPanel : MonoBehaviour
         }
         else if (!ok)
         {
-            ItemDescription.text = "è¿™ä¸ªé“å…·ç°åœ¨ç”¨ä¸äº†";
+            ItemDescription.text = "Õâ¸öµÀ¾ßÏÖÔÚÓÃ²»ÁË";
         }
     }
 
-    /// <summary>ä¸¢å¼ƒå½“å‰é€‰ä¸­çš„é“å…·ï¼Œè¿”è¿˜ 0 å…ƒã€‚ä¹Ÿç»™æŒ‰é’®çš„ OnClick ç›´æ¥æŒ‚ã€‚</summary>
+    /// <summary>¶ªÆúµ±Ç°Ñ¡ÖĞµÄµÀ¾ß£¬·µ»¹ 0 Ôª¡£Ò²¸ø°´Å¥µÄ OnClick Ö±½Ó¹Ò¡£</summary>
     public void OnDiscardItem()
     {
         if (nowItem == null) return;
@@ -105,7 +121,7 @@ public class BackpackPanel : MonoBehaviour
         if (DiscardItem != null) DiscardItem.gameObject.SetActive(false);
     }
 
-    /// <summary>æŒ‰æ•°æ®å…¨é‡åˆ·æ–°ï¼šæ•°é‡ä¸å¤Ÿå°±è¡¥æ ¼å­ï¼Œå¤šä½™çš„éšè—ã€‚</summary>
+    /// <summary>°´Êı¾İÈ«Á¿Ë¢ĞÂ£ºÊıÁ¿²»¹»¾Í²¹¸ñ×Ó£¬¶àÓàµÄÒş²Ø¡£</summary>
     public void UpdateSelf()
     {
         DefaultItemDes();
@@ -128,11 +144,11 @@ public class BackpackPanel : MonoBehaviour
             view.UpdateSelf();
         }
 
-        Capacity.text = "å®¹é‡  " + BackpackController.Instance.UsedCapacity
+        Capacity.text = "ÈİÁ¿  " + BackpackController.Instance.UsedCapacity
                        + " / " + BackpackController.Instance.BackpackCapacity;
     }
 
-    /// <summary>åªè´Ÿè´£ä¿è¯æ ¼å­è§†å›¾æ•°é‡å¤Ÿç”¨ï¼Œä¸ç¢°å†…å®¹ã€‚</summary>
+    /// <summary>Ö»¸ºÔğ±£Ö¤¸ñ×ÓÊÓÍ¼ÊıÁ¿¹»ÓÃ£¬²»ÅöÄÚÈİ¡£</summary>
     void EnsureViewCount(int need)
     {
         while (itemButtonList.Count < need)
@@ -153,7 +169,7 @@ public class BackpackPanel : MonoBehaviour
         nowItem = itemView;
     }
 
-    /// <summary>é“å…·ä½¿ç”¨ç»“æœï¼ˆé‰´åˆ«ç»“è®º / è¡Œæƒ…æŠ¥å‘Šï¼‰æ˜¾ç¤ºåœ¨è¯¦æƒ…æ ã€‚</summary>
+    /// <summary>µÀ¾ßÊ¹ÓÃ½á¹û£¨¼ø±ğ½áÂÛ / ĞĞÇé±¨¸æ£©ÏÔÊ¾ÔÚÏêÇéÀ¸¡£</summary>
     void ShowItemMessage(string message)
     {
         if (string.IsNullOrEmpty(message)) return;

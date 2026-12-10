@@ -76,7 +76,7 @@ public partial class CardBoardController : MonoBehaviour
             Debug.LogError("CardBoard: missing references.");
             return;
         }
-
+        ExitSelectionMode();
         // 重置牌阵状态
         boardInitialized = true;
         locked = false;
@@ -156,37 +156,150 @@ public partial class CardBoardController : MonoBehaviour
 
     // 玩家点击卡牌后执行
     // ===== 标记道具：选牌模式 =====
-    public bool SelectionMode { get; private set; }
-    private System.Action<int> selectionCallback;
+    // ================= 印记选择模式 =================
 
-    public void EnterSelectionMode(System.Action<int> onPick)
+    public bool SelectionMode { get; private set; }
+
+    private Action<int> selectionCallback;
+
+    // 进入选择模式。
+    public bool EnterSelectionMode(
+        Action<int> onPick,
+        Func<int, bool> validTarget = null)
     {
+        if (SelectionMode ||
+            !boardInitialized ||
+            !isActiveAndEnabled ||
+            locked ||
+            dayEndSent ||
+            revealed == null ||
+            onPick == null ||
+            !interactionGate ||
+            !interactionGate.CanAct)
+            return false;
+
+        // 至少存在一张可用卡牌。
+        bool hasTarget = false;
+
+        for (int i = 0; i < revealed.Length; i++)
+        {
+            if (revealed[i])
+                continue;
+
+            if (validTarget == null || validTarget(i))
+            {
+                hasTarget = true;
+                break;
+            }
+        }
+
+        if (!hasTarget)
+            return false;
+
         selectionCallback = onPick;
         SelectionMode = true;
-        for (int i = 0; i < buttons.Count; i++)
-        {
-            var b = buttons[i];
-            if (b == null) continue;
-            b.interactable = !revealed[i];
-            var label = b.GetComponentInChildren<TMP_Text>();
-            if (label != null && !revealed[i])
-                label.text = Kurumi.Core.CardMarks.Describe(i);
-        }
+
+        RefreshSelectionCards();
+
+        return true;
     }
 
+    // 退出选择模式。
     public void ExitSelectionMode()
     {
         SelectionMode = false;
         selectionCallback = null;
+
+        RefreshSelectionCards();
+    }
+
+    // 恢复牌阵正常状态。
+    private void RefreshSelectionCards()
+    {
+        if (revealed == null)
+            return;
+
         for (int i = 0; i < buttons.Count; i++)
         {
-            var b = buttons[i];
-            if (b == null) continue;
-            b.interactable = !revealed[i];
-            var label = b.GetComponentInChildren<TMP_Text>();
+            if (i >= revealed.Length)
+                break;
+
+            Button b = buttons[i];
+
+            if (b == null)
+                continue;
+
+            b.interactable =
+                !locked &&
+                !dayEndSent &&
+                !revealed[i];
+
+            TMP_Text label =
+                b.GetComponentInChildren<TMP_Text>();
+
             if (label != null && !revealed[i])
-                label.text = Kurumi.Core.CardMarks.Describe(i);
+            {
+                label.text =
+                    Kurumi.Core.CardMarks.Describe(i);
+            }
         }
+    }
+
+    // 窗口切换、终局等情况下自动取消选择。
+    private void Update()
+    {
+        if (!SelectionMode)
+            return;
+
+        if (!interactionGate ||
+            !interactionGate.CanEnter ||
+            locked ||
+            dayEndSent ||
+            GameSession.IsOver ||
+            GameResultPanel.AnyShown)
+        {
+            ExitSelectionMode();
+        }
+    }
+
+    // 统一计算单张卡牌的涨跌及印记效果。
+    private float ResolveFlipPercent(int index)
+    {
+        bool allIn = Kurumi.Core.GameMode.IsAllIn;
+
+        int chanceBonus = allIn
+            ? Kurumi.Core.CardMarks.ChanceBonus(index)
+            : 0;
+
+        // 市场事件与印记概率共同参与抽取。
+        float percent = marketEvents.RollPercent(
+            chanceBonus);
+
+        // 保留原有特殊事件、道具及强制涨跌效果。
+        percent = Kurumi.Core.AllModeEffects
+            .AdjustFlipPercent(percent);
+
+        if (allIn)
+        {
+            // 三角印记放大涨跌幅。
+            percent *= Kurumi.Core.CardMarks
+                .MagnitudeFactor(index);
+
+            // 方块印记阻止下跌。
+            if (percent < 0f &&
+                Kurumi.Core.CardMarks.TryBlockDrop(index))
+            {
+                percent = 0f;
+            }
+
+            // 结算美元及星星印记。
+            Kurumi.Core.CardMarks.SettleExtras(index);
+        }
+
+        // 记录最终翻牌结果。
+        Kurumi.Core.AllModeEffects.OnFlip(percent);
+
+        return percent;
     }
 
     private void RevealCard(int index)
@@ -221,20 +334,18 @@ public partial class CardBoardController : MonoBehaviour
             return;
         }
 
-        float percent = Kurumi.Core.AllModeEffects.AdjustFlipPercent(marketEvents.RollPercent());
+        float percent = 0f;
 
-        // 标记：▲▼ 改方向概率，三角放大幅度，$ / ★ 直接结算，方块挡下跌
-        if (Kurumi.Core.GameMode.IsAllIn && Kurumi.Core.CardMarks.Count(index) > 0)
+        // 成功扣除行动时间后才计算并应用印记。
+        if (!timeController.TrySpend(
+            1,
+            () =>
+            {
+                percent = ResolveFlipPercent(index);
+            }))
         {
-            percent = Kurumi.Core.CardMarks.AdjustDirection(index, percent);
-            percent *= Kurumi.Core.CardMarks.MagnitudeFactor(index);
-            Kurumi.Core.CardMarks.SettleExtras(index);
-            if (percent < 0f && Kurumi.Core.CardMarks.TryBlockDrop(index))
-                percent = 0f;
+            return;
         }
-
-        Kurumi.Core.AllModeEffects.OnFlip(percent);
-        if (!timeController.TrySpend(1)) return;
         revealed[index] = true;
         outcomes[index] = lastOutcome = percent;
         hasLastOutcome = true;
@@ -297,23 +408,47 @@ public partial class CardBoardController : MonoBehaviour
 
     private void RevealNeighbour(int target)
     {
-        if (target < 0 || target >= revealed.Length || revealed[target]) return;
-        if (buttons == null || target >= buttons.Count) return;
+        // 本局已经结束时停止连带翻牌。
+        if (GameSession.IsOver ||
+            GameResultPanel.AnyShown)
+            return;
+
+        if (revealed == null ||
+            target < 0 ||
+            target >= revealed.Length ||
+            revealed[target])
+            return;
+
+        if (buttons == null ||
+            target >= buttons.Count)
+            return;
 
         Button b = buttons[target];
-        if (b == null) return;
 
-        float percent = Kurumi.Core.AllModeEffects.AdjustFlipPercent(marketEvents.RollPercent());
-        Kurumi.Core.AllModeEffects.OnFlip(percent);
+        if (b == null)
+            return;
+
+        // 连带翻牌不额外消耗行动时间，
+        // 但正常执行全部印记效果。
+        float percent = ResolveFlipPercent(target);
+
         revealed[target] = true;
         outcomes[target] = lastOutcome = percent;
         hasLastOutcome = true;
 
         b.interactable = false;
-        TMP_Text label = b.GetComponentInChildren<TMP_Text>();
-        if (label != null) label.text = FormatPercent(percent);
-        b.GetComponent<GH.Game.UI.CardFaceFlip>()?.RevealAfterCommit();
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlip();
+
+        TMP_Text label =
+            b.GetComponentInChildren<TMP_Text>();
+
+        if (label != null)
+            label.text = FormatPercent(percent);
+
+        b.GetComponent<GH.Game.UI.CardFaceFlip>()
+            ?.RevealAfterCommit();
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayCardFlip();
 
         CardRevealed?.Invoke(percent);
     }
@@ -329,9 +464,13 @@ public partial class CardBoardController : MonoBehaviour
     {
         locked = true;
 
-        // 禁用所有卡牌按钮
+        ExitSelectionMode();
+
         foreach (Button b in buttons)
-            if (b != null) b.interactable = false;
+        {
+            if (b != null)
+                b.interactable = false;
+        }
     }
 
     // 请求结束当天

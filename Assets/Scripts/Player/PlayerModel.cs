@@ -10,12 +10,12 @@ public class PlayerModel
     public event UnityAction OnBackpackCapacityChanged;
     public event UnityAction OnBackpackChanged;
 
-    // 以下数值来自《游戏基础配置表》Sheet2
-    public const decimal DefaultStartingMoney = 1000m;   // 初始现金
-    public const decimal InitialDebt = 2000m;            // 初始负债
-    public const int DailyTimeSlots = 10;                // 每日总时间格
-    public const int maxWorkCount = 2;                   // 每日打工上限
-    public const int DefaultCapacity = 64;               // 背包容量（道具栏槽位另由 BackpackController.maxItemSlots 控制）
+    // 以下数值来自《游戏基础配置表》Sheet2。
+    public const decimal DefaultStartingMoney = 1000m;
+    public const decimal InitialDebt = 2000m;
+    public const int DailyTimeSlots = 10;
+    public const int maxWorkCount = 2;
+    public const int DefaultCapacity = 64;
 
     decimal money = DefaultStartingMoney;
     Stock stock;
@@ -95,18 +95,32 @@ public class PlayerModel
         return null;
     }
 
-    /// <summary>数量减一；减到 0 就从背包移除并回收容量。找不到返回 false。</summary>
+    // 保留原有单参数接口。
     public bool ItemSubtract(string itemName)
     {
+        return ItemSubtract(itemName, false);
+    }
+
+    // 使用时优先消耗免费道具，出售时仅消耗可出售道具。
+    public bool ItemSubtract(string itemName, bool paidOnly)
+    {
         var item = GetItem(itemName);
-        if (item == null) return false;
+        if (item == null || item.itemData == null || item.count <= 0 ||
+            item.freeCount < 0 || item.freeCount > item.count || item.itemData.size < 0)
+            return false;
 
-        if (item.count > 0) item.count--;
+        if (paidOnly && item.count <= item.freeCount)
+            return false;
 
-        if (item.itemData != null)
-            UsedCapacity = Mathf.Max(0, UsedCapacity - item.itemData.size);
+        if (!paidOnly && item.freeCount > 0)
+            item.freeCount--;
 
-        if (item.count <= 0) backpack.Remove(item);
+        item.count--;
+        int size = item.itemData.size;
+        if (item.count == 0)
+            backpack.Remove(item);
+
+        usedCapacity = Mathf.Max(0, usedCapacity - size);
         OnBackpackChanged?.Invoke();
         return true;
     }
@@ -121,7 +135,6 @@ public class PlayerModel
         }
     }
 
-    /// <summary>外部直接改了 backpack 列表内容（例如读档）后，手动通知界面刷新。</summary>
     public void NotifyBackpackChanged()
     {
         OnBackpackChanged?.Invoke();
