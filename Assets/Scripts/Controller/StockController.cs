@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// ¾­¼ÃÏµÍ³µÄÎ¨Ò»Êı¾İÔ´£ºÏÖ½ğ¡¢¹É¼Û¡¢³Ö²Ö¶¼ÔÚÕâÀï¸Ä¡£
-/// ÆäËûÄ£¿éÖ»¶ÁÊı¾İ¡¢·¢ÇëÇó£¬²»Ö±½Ó¸Ä×Ö¶Î¡£
+/// ç»æµç³»ç»Ÿçš„å”¯ä¸€æ•°æ®æºï¼šç°é‡‘ã€è‚¡ä»·ã€æŒä»“éƒ½åœ¨è¿™é‡Œæ”¹ã€‚
+/// å…¶ä»–æ¨¡å—åªè¯»æ•°æ®ã€å‘è¯·æ±‚ï¼Œä¸ç›´æ¥æ”¹å­—æ®µã€‚
 /// </summary>
 public class StockController : MonoBehaviour
 {
@@ -13,7 +13,7 @@ public class StockController : MonoBehaviour
     public event UnityAction<decimal> OnMoneyChanged;
     public event UnityAction<Stock> OnStockChanged;
 
-    [Header("²âÊÔ²ÎÊı£¨²ß»®È·ÈÏºóÌæ»»£©")]
+    [Header("æµ‹è¯•å‚æ•°ï¼ˆç­–åˆ’ç¡®è®¤åæ›¿æ¢ï¼‰")]
     [SerializeField] private int startingMoney = 1000;
     [SerializeField] private float basePrice = 100f;
 
@@ -32,7 +32,7 @@ public class StockController : MonoBehaviour
         set => playerModel.Stock = value;
     }
 
-    /// <summary>µ±ÌìÊÇ·ñÒÑ¾­½áËã¹ı£¨·ÀÖ¹Éú»î·Ñ¿ÛÁ½´Î£©¡£</summary>
+    /// <summary>å½“å¤©æ˜¯å¦å·²ç»ç»“ç®—è¿‡ï¼ˆé˜²æ­¢ç”Ÿæ´»è´¹æ‰£ä¸¤æ¬¡ï¼‰ã€‚</summary>
     public bool SettledToday => settledToday;
 
     private void Awake()
@@ -44,7 +44,7 @@ public class StockController : MonoBehaviour
         }
         Instance = this;
 
-        // ¶µµ×£ºÈç¹û GameRoot Ã»×¢Èë£¬ÕâÀïÒ²ÄÜ¶ÀÁ¢ÅÜÆğÀ´
+        // å…œåº•ï¼šå¦‚æœ GameRoot æ²¡æ³¨å…¥ï¼Œè¿™é‡Œä¹Ÿèƒ½ç‹¬ç«‹è·‘èµ·æ¥
         var model = new PlayerModel();
         model.Money = startingMoney;
         model.Stock = new Stock((decimal)basePrice);
@@ -53,13 +53,13 @@ public class StockController : MonoBehaviour
         OnInit?.Invoke();
     }
 
-    /// <summary>ÓÉ GameRoot Í³Ò»×¢ÈëÍ¬Ò»·İ PlayerModel¡£</summary>
+    /// <summary>ç”± GameRoot ç»Ÿä¸€æ³¨å…¥åŒä¸€ä»½ PlayerModelã€‚</summary>
     public void InitPlayerModel(PlayerModel model)
     {
         if (model == null) return;
         BindModel(model);
 
-        // ĞÂ½¨µÄ´æµµÄ¬ÈÏ¸øÆô¶¯×Ê½ğ£»ÒÑ¾­ÓĞÇ®µÄ´æµµ²»¸²¸Ç
+        // æ–°å»ºçš„å­˜æ¡£é»˜è®¤ç»™å¯åŠ¨èµ„é‡‘ï¼›å·²ç»æœ‰é’±çš„å­˜æ¡£ä¸è¦†ç›–
         if (model.Money <= 0m) model.Money = startingMoney;
         if (model.Stock == null) model.Stock = new Stock((decimal)basePrice);
     }
@@ -88,21 +88,21 @@ public class StockController : MonoBehaviour
     private void ForwardMoney(decimal value) => OnMoneyChanged?.Invoke(value);
     private void ForwardStock(Stock stock) => OnStockChanged?.Invoke(stock);
 
-    // ================= ½»Ò× =================
+    // ================= äº¤æ˜“ =================
 
-    /// <summary>°´½ğ¶îÂòÈë£º·İ¶î = ½ğ¶î / µ±Ç°¹É¼Û£¨ÏòÏÂÈ¡Õû£©¡£</summary>
+    /// <summary>æŒ‰é‡‘é¢ä¹°å…¥ï¼šä»½é¢ = é‡‘é¢ / å½“å‰è‚¡ä»·ï¼ˆå‘ä¸‹å–æ•´ï¼‰ã€‚</summary>
     public bool BuyStock(decimal amount)
     {
         if (!Kurumi.Core.AllModeEffects.CanBuy)
         {
-            SettlementToast.Notify("½ñÌì±»ÊÂ¼şÏŞÖÆ£¬²»ÄÜÂò¹ÉÆ±¡£", false);
+            SettlementToast.Notify("ä»Šå¤©è¢«äº‹ä»¶é™åˆ¶ï¼Œä¸èƒ½ä¹°è‚¡ç¥¨ã€‚", false);
             return false;
         }
 
         var stock = playerModel.Stock;
         if (stock == null || stock.price <= 0m) return false;
 
-        // ¡¸Ëó¹ş£¡¡¹ÊÂ¼şÆÚ¼ä£º²»ÈÏÊäÈë½ğ¶î£¬Ö±½ÓÑºÉÏÈ«²¿ÏÖ½ğ
+        // ã€Œæ¢­å“ˆï¼ã€äº‹ä»¶æœŸé—´ï¼šä¸è®¤è¾“å…¥é‡‘é¢ï¼Œç›´æ¥æŠ¼ä¸Šå…¨éƒ¨ç°é‡‘
         if (Kurumi.Core.AllModeEffects.BuyAllToday) amount = playerModel.Money;
 
         if (amount <= 0m || amount > playerModel.Money) return false;
@@ -118,7 +118,7 @@ public class StockController : MonoBehaviour
         return true;
     }
 
-    /// <summary>°´·İ¶îÂô³ö¡£</summary>
+    /// <summary>æŒ‰ä»½é¢å–å‡ºã€‚</summary>
     public bool SellStock(int shares)
     {
         var stock = playerModel.Stock;
@@ -134,30 +134,49 @@ public class StockController : MonoBehaviour
         return true;
     }
 
-    /// <summary>·­ÅÆ½á¹û£º°Ù·Ö±È£¬+10 ±íÊ¾ÉÏÕÇ 10%¡£Í¶×ÊÀàµÀ¾ß»áÔÚÕâÀïĞŞÕıÕÇµø·ù¡£</summary>
+    /// <summary>ç¿»ç‰Œç»“æœï¼šç™¾åˆ†æ¯”ï¼Œ+10 è¡¨ç¤ºä¸Šæ¶¨ 10%ã€‚æŠ•èµ„ç±»é“å…·ä¼šåœ¨è¿™é‡Œä¿®æ­£æ¶¨è·Œå¹…ã€‚</summary>
     public void ApplyPriceChangePercent(float percent)
     {
-        var stock = playerModel.Stock;
-        if (stock == null) return;
+        ApplyPriceChangePercent(percent, true);
+    }
 
-        // Í¶×Ê±£ÏÕ / ¸Ü¸ËĞ­Òé / Ö¹ËğĞ­Òé£ºÔÚ¼Û¸ñ±ä¶¯Ç°ĞŞÕı
+    public void ApplyPriceChangePercent(
+        float percent,
+        bool resolveInvestment)
+    {
+        var stock = playerModel.Stock;
+
+        if (stock == null)
+            return;
+
         decimal cashDelta = 0m;
+
         var resolver = InvestmentItemResolver.Instance;
-        if (resolver != null)
-            percent = resolver.ResolvePercent(percent, stock.price, stock.has, out cashDelta);
+
+        // åªæœ‰ä¸»åŠ¨ç¿»ç‰Œæ‰æ¶ˆè€—å¾…ç”Ÿæ•ˆæŠ•èµ„é“å…·ã€‚
+        if (resolveInvestment && resolver != null)
+        {
+            percent = resolver.ResolvePercent(
+                percent,
+                stock.price,
+                stock.has,
+                out cashDelta);
+        }
 
         stock.ApplyPriceChangePercent(percent);
 
         if (cashDelta != 0m)
         {
             playerModel.Money += cashDelta;
-            Debug.Log($"[Stock] Í¶×Ê±£ÏÕ²¹³¥µ½ÕË {cashDelta:0.00}£¬µ±Ç°ÏÖ½ğ {playerModel.Money:0.00}");
+
+            Debug.Log(
+                $"[Stock] æŠ•èµ„ä¿é™©è¡¥å¿åˆ°è´¦ {cashDelta:0.00}");
         }
 
         OnStockChanged?.Invoke(stock);
     }
 
-    /// <summary>µ÷ÊÔÓÃ£º³ËÊı£¬1.1 ±íÊ¾ÉÏÕÇ 10%¡£</summary>
+    /// <summary>è°ƒè¯•ç”¨ï¼šä¹˜æ•°ï¼Œ1.1 è¡¨ç¤ºä¸Šæ¶¨ 10%ã€‚</summary>
     public void ApplyPriceMultiplier(float multiplier)
     {
         var stock = playerModel.Stock;
@@ -166,35 +185,35 @@ public class StockController : MonoBehaviour
         OnStockChanged?.Invoke(stock);
     }
 
-    // ================= ÈÕÖÕ / ´ÎÈÕ =================
+    // ================= æ—¥ç»ˆ / æ¬¡æ—¥ =================
 
-    /// <summary>ÈÕÖÕ½áËã£ºÇå²Ö + ¿ÛÉú»î·Ñ¡£Í¬Ò»ÌìÖØ¸´µ÷ÓÃ»á±»¾Ü¾ø¡£</summary>
+    /// <summary>æ—¥ç»ˆç»“ç®—ï¼šæ¸…ä»“ + æ‰£ç”Ÿæ´»è´¹ã€‚åŒä¸€å¤©é‡å¤è°ƒç”¨ä¼šè¢«æ‹’ç»ã€‚</summary>
     public bool SettleDay(decimal expense)
     {
         if (settledToday) return false;
         settledToday = true;
 
         var stock = playerModel.Stock;
-        // ALL IN£º½áËã²»×Ô¶¯Çå²Ö£¬¹ÉÆ±Áôµ½µÚ¶şÌì£¬Ö»Çå×ßÊÆ
+        // ALL INï¼šç»“ç®—ä¸è‡ªåŠ¨æ¸…ä»“ï¼Œè‚¡ç¥¨ç•™åˆ°ç¬¬äºŒå¤©ï¼Œåªæ¸…èµ°åŠ¿
         if (stock != null && stock.has > 0 && !Kurumi.Core.GameMode.IsAllIn) SellStock(stock.has);
-        // Éú»î·Ñ×î¶à¿Ûµ½ 0£º¸ºÏÖ½ğ»á±»´æµµĞ£ÑéÅĞÎªËğ»µ£¬Ò²»áÈÃ UI ÏÔÊ¾³É¸ºÊı
+        // ç”Ÿæ´»è´¹æœ€å¤šæ‰£åˆ° 0ï¼šè´Ÿç°é‡‘ä¼šè¢«å­˜æ¡£æ ¡éªŒåˆ¤ä¸ºæŸåï¼Œä¹Ÿä¼šè®© UI æ˜¾ç¤ºæˆè´Ÿæ•°
         if (expense > 0m) playerModel.Money = System.Math.Max(0m, playerModel.Money - expense);
 
-        // Í¶×ÊÀàµÀ¾ßµ±ÈÕÄÚÎ´ÓÃµô¾ÍÊ§Ğ§£¨"ÒÑ¼¤»îĞ§¹ûÔÚÈÕÖÕÇå¿Õ"£©
+        // æŠ•èµ„ç±»é“å…·å½“æ—¥å†…æœªç”¨æ‰å°±å¤±æ•ˆï¼ˆ"å·²æ¿€æ´»æ•ˆæœåœ¨æ—¥ç»ˆæ¸…ç©º"ï¼‰
         if (InvestmentItemResolver.Instance != null) InvestmentItemResolver.Instance.ClearPending();
 
         if (stock != null) OnStockChanged?.Invoke(stock);
         return true;
     }
 
-    /// <summary>¶ÁµµÓÃ£º»Ö¸´"½ñÈÕÊÇ·ñÒÑ½áËã"£¬±ÜÃâ¶ÁµµºóÄÜÖØ¸´½áËã¡£</summary>
+    /// <summary>è¯»æ¡£ç”¨ï¼šæ¢å¤"ä»Šæ—¥æ˜¯å¦å·²ç»“ç®—"ï¼Œé¿å…è¯»æ¡£åèƒ½é‡å¤ç»“ç®—ã€‚</summary>
     public void RestoreSettled(bool settled)
     {
         settledToday = settled;
     }
 
-    /// <summary>½øÈë´ÎÈÕ£ºÖØÖÃ¹É¼ÛÓë´ò¹¤´ÎÊı£¬±£ÁôÏÖ½ğ¡£</summary>
-    // ALL IN ÓÃÀ´¼Ç×¡»ù×¼¼Û£¬Ã¿ÌìÎ§ÈÆËü ¡À10% ¿ªÅÌ
+    /// <summary>è¿›å…¥æ¬¡æ—¥ï¼šé‡ç½®è‚¡ä»·ä¸æ‰“å·¥æ¬¡æ•°ï¼Œä¿ç•™ç°é‡‘ã€‚</summary>
+    // ALL IN ç”¨æ¥è®°ä½åŸºå‡†ä»·ï¼Œæ¯å¤©å›´ç»•å®ƒ Â±10% å¼€ç›˜
     private decimal allInInitialBasePrice;
 
     public bool StartNewDay()
@@ -205,16 +224,16 @@ public class StockController : MonoBehaviour
 
     public bool StartNewDay(decimal newBasePrice)
     {
-        // ĞÂµÄÒ»Ìì£ºÉÏÒ»ÌìÃ»ÓÃµôµÄÍ¶×ÊÀàµÀ¾ß×÷·Ï
+        // æ–°çš„ä¸€å¤©ï¼šä¸Šä¸€å¤©æ²¡ç”¨æ‰çš„æŠ•èµ„ç±»é“å…·ä½œåºŸ
         if (InvestmentItemResolver.Instance != null) InvestmentItemResolver.Instance.ClearPending();
 
         var stock = playerModel.Stock ?? new Stock(newBasePrice);
-        // ALL IN£º±£Áô³Ö²ÖÓëÍ¶Èë±¾½ğ£¬Ö»Ë¢ĞÂ¼Û¸ñ¡¢Çå¿Õ×ßÊÆ
+        // ALL INï¼šä¿ç•™æŒä»“ä¸æŠ•å…¥æœ¬é‡‘ï¼Œåªåˆ·æ–°ä»·æ ¼ã€æ¸…ç©ºèµ°åŠ¿
         if (Kurumi.Core.GameMode.IsAllIn)
         {
             if (allInInitialBasePrice <= 0m) allInInitialBasePrice = newBasePrice;
 
-            // ALL IN ²»ÖØÖÃ£ºÒÔ×òÌìµÄÊÕÅÌ¼ÛÎª»ù×¼Ëæ»úÕÇµø ¡À10%£¬ÇÒ²»µÍÓÚ³õÊ¼¼ÛµÄ 30%
+            // ALL IN ä¸é‡ç½®ï¼šä»¥æ˜¨å¤©çš„æ”¶ç›˜ä»·ä¸ºåŸºå‡†éšæœºæ¶¨è·Œ Â±10%ï¼Œä¸”ä¸ä½äºåˆå§‹ä»·çš„ 30%
             decimal yesterdayClose = stock.price > 0m ? stock.price : allInInitialBasePrice;
             float drift = UnityEngine.Random.Range(-0.1f, 0.1f);
             decimal opening = yesterdayClose * (decimal)(1f + drift);

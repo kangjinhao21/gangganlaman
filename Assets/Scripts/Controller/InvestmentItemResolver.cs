@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -45,7 +45,8 @@ public class InvestmentItemResolver : MonoBehaviour
 
         ItemsDic dic = ItemsDic.Instance;
         ItemData template = dic != null ? dic.GetItemByName(itemName) : null;
-        if (template == null)
+        if (template == null ||
+    !IsInvestmentEffect(template.effect))
         {
             Debug.LogWarning("[Investment] 存档里的待生效道具找不到：" + itemName);
             return false;
@@ -79,12 +80,18 @@ public class InvestmentItemResolver : MonoBehaviour
     /// <summary>能不能激活（已有别的投资道具待生效时不能）。</summary>
     public bool CanActivate(ItemData item)
     {
-        if (item == null || !IsInvestmentEffect(item.effect)) return false;
-        if (pending != null && pending != item)
+        if (item == null ||
+            !IsInvestmentEffect(item.effect))
+            return false;
+
+        if (pending != null)
         {
-            Debug.LogWarning($"[Investment] 本次翻牌已经有“{pending.itemName}”待生效，同一时间只能用一件投资道具。");
+            Debug.LogWarning(
+                $"[Investment] 已有“{pending.itemName}”待生效");
+
             return false;
         }
+
         return true;
     }
 
@@ -148,7 +155,7 @@ public class InvestmentItemResolver : MonoBehaviour
                     float cappedPercent = -(float)(totalLoss / position * 100m);
                     if (capped)
                     {
-                        Debug.Log($"[Investment] 止损协议生效：{percent:0.##}% 截断为 {cappedPercent:0.##}%（覆盖本金 ¥{covered:0.00}，未覆盖 ¥{uncovered:0.00}）");
+                        Debug.Log($"[Investment] 止损协议生效：{percent:0.##}% 截断为 {cappedPercent:0.##}%（覆盖本金 ?{covered:0.00}，未覆盖 ?{uncovered:0.00}）");
                         percent = cappedPercent;
                     }
                 }
@@ -159,7 +166,7 @@ public class InvestmentItemResolver : MonoBehaviour
             {
                 // 只有被覆盖的那部分仓位享受放大倍数
                 float multiplier = 1f + (leverageMultiplier - 1f) * coverRatio;
-                Debug.Log($"[Investment] 杠杆协议生效：{percent:0.##}% × {multiplier:0.###}（覆盖本金 ¥{covered:0.00}）= {percent * multiplier:0.##}%");
+                Debug.Log($"[Investment] 杠杆协议生效：{percent:0.##}% × {multiplier:0.###}（覆盖本金 ?{covered:0.00}）= {percent * multiplier:0.##}%");
                 percent *= multiplier;
                 break;
             }
@@ -171,7 +178,7 @@ public class InvestmentItemResolver : MonoBehaviour
                     decimal refund = Math.Min(loss * (decimal)insuranceRefundRatio,
                                               (decimal)insuranceMaxRefund);
                     cashDelta = Math.Round(refund, 2, MidpointRounding.AwayFromZero);
-                    Debug.Log($"[Investment] 投资保险生效：覆盖本金 ¥{covered:0.00} 浮亏 {loss:0.00}，补偿 {cashDelta:0.00}");
+                    Debug.Log($"[Investment] 投资保险生效：覆盖本金 ?{covered:0.00} 浮亏 {loss:0.00}，补偿 {cashDelta:0.00}");
                 }
                 else
                 {
