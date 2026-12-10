@@ -27,31 +27,6 @@ public class ShopPanel : MonoBehaviour
             StockController.Instance.OnMoneyChanged += UpdateSelf;
 
         DefaultText();
-        CreateRefreshButton();
-    }
-
-    void CreateRefreshButton()
-    {
-        if (buyButton == null) return;
-
-        var clone = Instantiate(buyButton.gameObject, buyButton.transform.parent);
-        clone.name = "ˢ����Ʒ��ť";
-        var rt = (RectTransform)clone.transform;
-        rt.anchoredPosition = ((RectTransform)buyButton.transform).anchoredPosition + new Vector2(-210f, 0f);
-
-        var btn = clone.GetComponent<Button>();
-        btn.onClick.RemoveAllListeners();
-        btn.onClick.AddListener(OnRefresh);
-        btn.gameObject.SetActive(true);
-
-        var label = clone.GetComponentInChildren<TMP_Text>();
-        if (label != null) label.text = "ˢ����Ʒ";
-    }
-
-    void OnRefresh()
-    {
-        if (ShopController.Instance == null) return;
-        if (ShopController.Instance.TryRefreshWithCredit()) Init();
     }
 
     void OnDestroy()
@@ -82,7 +57,7 @@ public class ShopPanel : MonoBehaviour
         buyButton.gameObject.SetActive(true);
     }
 
-    /// <summary>把控制器算好的当日货架渲染到格子上�1�7�1�7</summary>
+    /// <summary>把控制器算好的当日货架渲染到格子上。</summary>
     public void Init()
     {
         var shop = ShopController.Instance;
@@ -116,7 +91,7 @@ public class ShopPanel : MonoBehaviour
     public void UpdateSelf(decimal _ = 0)
     {
         if (Kurumi.Economy.CreditEconomy.Enabled)
-            money.text = "信用炄1�7  " + Kurumi.Economy.CreditEconomy.Credits;
+            money.text = "信用点  " + Kurumi.Economy.CreditEconomy.Credits;
         else
             money.text = "余额  ¥ " + StockController.Instance.Money.ToString("F2");
     }
@@ -130,11 +105,11 @@ public class ShopPanel : MonoBehaviour
     {
         if (nowItem == null || nowItem.itemData == null)
         {
-            Debug.LogWarning("[Shop] 还没有�1�7�中商品（nowItem 为空）�1�7�1�7");
+            Debug.LogWarning("[Shop] 还没有选中商品（nowItem 为空）。");
             return;
         }
 
-        // 背包物品是纯数据对象，直掄1�7 new；不再复制整个商店面杄1�7
+        // 背包物品是纯数据对象，直接 new；不再复制整个商店面板
         var source = nowItem.itemData;
         var toBuy = new BackpackItemData((ItemData)source.Clone(), 1);
 
