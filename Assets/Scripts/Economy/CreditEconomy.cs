@@ -44,24 +44,25 @@ namespace Kurumi.Economy
 
         // ================= ½×¶ÎÄ¿±ê =================
 
-        public static int TargetForStage(int index)
+        public static long TargetForStage(int index)
         {
             if (index <= 1)
                 return FirstTarget;
 
-            float v = FirstTarget;
-            float growth = FirstGrowth;
+            double v = FirstTarget;
+            double growth = FirstGrowth;
 
             for (int i = 2; i <= index; i++)
             {
                 v *= growth;
                 growth += GrowthStep;
+                if (v >= 9e15) { v = 9e15; break; }
             }
 
-            return Mathf.RoundToInt(v);
+            return (long)System.Math.Round(v);
         }
 
-        public static int NextTarget =>
+        public static long NextTarget =>
             TargetForStage(StageIndex + 1);
 
         private static int deadlineBaseDay = 7;
@@ -308,7 +309,7 @@ namespace Kurumi.Economy
         public struct CheckResult
         {
             public bool passed;
-            public int target;
+            public long target;
             public decimal asset;
             public int baseReward;
             public int earlyBonus;

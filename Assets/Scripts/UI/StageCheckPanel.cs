@@ -72,7 +72,7 @@ namespace Kurumi.UI
         private void Refresh()
         {
             decimal asset = CurrentAsset();
-            int target = Kurumi.Economy.CreditEconomy.NextTarget;
+            long target = Kurumi.Economy.CreditEconomy.NextTarget;
             int day = Kurumi.Economy.CreditEconomy.NextDeadlineDay;
             int ext = Kurumi.Economy.CreditEconomy.DeadlineExtension;
             bool ok = asset >= target;
@@ -137,7 +137,10 @@ namespace Kurumi.UI
         {
             var stock = UnityEngine.Object.FindAnyObjectByType<StockController>();
             if (stock == null || stock.Stock == null) return 0m;
-            return stock.Money + stock.Stock.has * stock.Stock.price;
+            decimal asset = stock.Money + stock.Stock.has * stock.Stock.price;
+            var margin = UnityEngine.Object.FindAnyObjectByType<Kurumi.Economy.MarginAccount>();
+            if (margin != null) asset -= margin.TotalDebt;
+            return asset;
         }
 
         public void CheckNow()

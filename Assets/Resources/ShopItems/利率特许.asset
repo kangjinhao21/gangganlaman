@@ -20,7 +20,7 @@ MonoBehaviour:
   size: 1
   price: 12
   unlockDay: 1
-  shopWeight: 100
+  shopWeight: 0
   allModeOnly: 1
   dailyUseLimit: 0
   runUseLimit: 0
