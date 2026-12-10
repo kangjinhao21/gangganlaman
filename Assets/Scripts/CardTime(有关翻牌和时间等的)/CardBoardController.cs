@@ -141,7 +141,7 @@ public partial class CardBoardController : MonoBehaviour
             TMP_Text label = b.GetComponentInChildren<TMP_Text>();
 
             // 未翻开的卡牌显示问号
-            if (label != null) label.text = "?";
+            if (label != null) label.text = Kurumi.Core.CardMarks.Describe(i);
 
             // 允许玩家点击
             b.interactable = true;
@@ -185,7 +185,7 @@ public partial class CardBoardController : MonoBehaviour
             b.interactable = !revealed[i];
             var label = b.GetComponentInChildren<TMP_Text>();
             if (label != null && !revealed[i])
-                label.text = "?";
+                label.text = Kurumi.Core.CardMarks.Describe(i);
         }
     }
 
