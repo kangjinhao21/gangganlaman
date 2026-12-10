@@ -61,7 +61,19 @@ namespace Kurumi.UI
             var list = field?.GetValue(board) as IList<Button>;
             if (list == null || list.Count == 0) return;
 
-            if (badgeOwner != board || badges.Count != list.Count)
+            bool stale = badgeOwner != board || badges.Count != list.Count;
+            if (!stale)
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (badges[i] == null || list[i] == null || badges[i].transform.parent != list[i].transform)
+                    {
+                        stale = true;
+                        break;
+                    }
+                }
+            }
+            if (stale)
             {
                 badges.Clear();
                 for (int i = 0; i < list.Count; i++)
