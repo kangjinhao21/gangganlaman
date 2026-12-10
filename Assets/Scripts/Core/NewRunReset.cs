@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -48,6 +48,7 @@ namespace Kurumi.Core
             Kurumi.Economy.CreditEconomy.ResetForNewGame();
             ItemDailyLimit.ResetAll();
             ItemUsageLog.Clear();
+            CardMarks.Reset();
             Kurumi.UI.AllInMode.ResumeAfterAction();
             Kurumi.UI.ClickGateOverlay.Close();
             GameMode.PendingNewRun = false;

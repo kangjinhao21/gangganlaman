@@ -71,7 +71,7 @@ public class ShopPanel : MonoBehaviour
         buyButton.gameObject.SetActive(true);
     }
 
-    /// <summary>鎶婃帶鍒跺櫒绠楀ソ鐨勫綋鏃ヨ揣鏋舵覆鏌撳埌鏍煎瓙涓娿????</summary>
+    /// <summary>把控制器算好的当日货架渲染到格子上。</summary>
     public void Init()
     {
         var shop = ShopController.Instance;
@@ -105,7 +105,7 @@ public class ShopPanel : MonoBehaviour
     public void UpdateSelf(decimal _ = 0)
     {
         if (Kurumi.Economy.CreditEconomy.Enabled)
-            money.text = "淇＄敤鐐??  " + Kurumi.Economy.CreditEconomy.Credits;
+            money.text = "信用点  " + Kurumi.Economy.CreditEconomy.Credits;
         else
             money.text = "浣欓  楼 " + StockController.Instance.Money.ToString("F2");
     }
@@ -119,11 +119,11 @@ public class ShopPanel : MonoBehaviour
     {
         if (nowItem == null || nowItem.itemData == null)
         {
-            Debug.LogWarning("[Shop] 杩樻病鏈夐??変腑鍟嗗搧锛坣owItem 涓虹┖锛夈????");
+            Debug.LogWarning("[Shop] 还没有选中商品（nowItem 为空）。");
             return;
         }
 
-        // 鑳屽寘鐗╁搧鏄函鏁版嵁瀵硅薄锛岀洿鎺?? new锛涗笉鍐嶅鍒舵暣涓晢搴楅潰鏉??
+        // 背包物品是纯数据对象，直接 new；不再复制整个商店面板
         var source = nowItem.itemData;
         var toBuy = new BackpackItemData((ItemData)source.Clone(), 1);
 
