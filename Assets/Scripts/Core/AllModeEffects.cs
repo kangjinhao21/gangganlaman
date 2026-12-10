@@ -564,26 +564,56 @@ namespace Kurumi.Core
                     break;
                 case AllEffect.ClearEvents:
                     {
-                        var events = UnityEngine.Object.FindAnyObjectByType<MarketEventController>();
-                        if (events != null) events.ClearAllActive();
+                        var events = UnityEngine.Object
+                            .FindAnyObjectByType<MarketEventController>();
+
+                        if (events == null ||
+                            events.ActiveEventCount == 0)
+                        {
+                            return false;
+                        }
+
+                        events.ClearAllActive();
                     }
                     break;
                 case AllEffect.GenerateItems:
                     {
-                        var bag = UnityEngine.Object.FindAnyObjectByType<BackpackController>();
-                        var dic = ItemsDic.Instance;
-                        if (bag == null || dic == null || dic.itemsList == null) break;
+                        var bag = UnityEngine.Object
+                            .FindAnyObjectByType<BackpackController>();
 
-                        var pool = new System.Collections.Generic.List<ItemData>();
+                        var dic = ItemsDic.Instance;
+
+                        if (bag == null ||
+                            dic == null ||
+                            dic.itemsList == null)
+                        {
+                            return false;
+                        }
+
+                        var pool =
+                            new System.Collections.Generic.List<ItemData>();
+
                         foreach (var data in dic.itemsList)
-                            if (data != null && data.shopWeight > 0) pool.Add(data);
+                        {
+                            if (data != null && data.shopWeight > 0)
+                                pool.Add(data);
+                        }
+
+                        int added = 0;
 
                         for (int i = 0; i < 2 && pool.Count > 0; i++)
                         {
-                            var pick = pool[UnityEngine.Random.Range(0, pool.Count)];
+                            var pick = pool[
+                                UnityEngine.Random.Range(0, pool.Count)];
+
                             pool.Remove(pick);
-                            bag.AddItem(new BackpackItemData(pick));
+
+                            if (bag.AddItem(new BackpackItemData(pick)))
+                                added++;
                         }
+
+                        if (added == 0)
+                            return false;
                     }
                     break;
                 case AllEffect.RandomEvent:

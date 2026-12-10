@@ -139,13 +139,17 @@ public partial class MarketEventController
             !AStageModeRules.IsValidMode(modeDays, style) ||
             !AStageModeRules.IsValidDay(state.day, modeDays) ||
             state.created < 0 ||
-            state.created > maxNewPerDay ||
+            state.created > state.runSerial ||
+            (style != Kurumi.Core.GameMode.Style.AllIn &&
+            state.created > maxNewPerDay) ||
             state.inserted < 0 ||
             state.inserted > GetInsertCap(style) ||
             state.inserted > state.created ||
             state.runSerial < 0 ||
             state.live == null ||
-            state.live.Count > maxActive ||
+            state.live.Count > state.runSerial ||
+            (style != Kurumi.Core.GameMode.Style.AllIn &&
+             state.live.Count > maxActive) ||
             state.triggeredEventIds == null)
             return false;
 
@@ -163,16 +167,19 @@ public partial class MarketEventController
             if (!data) return false;
 
             // 普通及宝宝模式不能存在 ALL IN 专属事件。
-            if (data.allModeOnly &&
-                style != Kurumi.Core.GameMode.Style.AllIn)
+            if (data.allModeOnly !=
+    (style == Kurumi.Core.GameMode.Style.AllIn))
                 return false;
         }
 
         // 7天模式禁止重复抽取。
         // 长周期模式允许事件循环。
-        if (modeDays == 7
-            ? history.Count != state.runSerial
-            : history.Count > state.runSerial)
+        if (history.Count > state.runSerial)
+            return false;
+
+        if (modeDays == 7 &&
+            style != Kurumi.Core.GameMode.Style.AllIn &&
+            history.Count != state.runSerial)
             return false;
 
         var ids = new HashSet<int>();
@@ -195,8 +202,8 @@ public partial class MarketEventController
                 return false;
 
             // 检查活动事件是否符合玩法模式。
-            if (data.allModeOnly &&
-                style != Kurumi.Core.GameMode.Style.AllIn)
+            if (data.allModeOnly !=
+    (style == Kurumi.Core.GameMode.Style.AllIn))
                 return false;
 
             var node = Array.Find(

@@ -3,30 +3,30 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-/// <summary>±³°ü£ºÎïÆ·µÄÔöÉ¾¡¢ÈİÁ¿Ğ£Ñé¡¢µÀ¾ßĞ§¹ûÈë¿Ú¡£</summary>
-public class BackpackController : MonoBehaviour
+/// <summary>èƒŒåŒ…ï¼šç‰©å“çš„å¢åˆ ã€å®¹é‡æ ¡éªŒã€é“å…·æ•ˆæœå…¥å£ã€‚</summary>
+public partial class BackpackController : MonoBehaviour
 {
     public event UnityAction<BackpackItems> OnClickItemButton;
     public event UnityAction OnBackpackCapacityChanged;
 
-    /// <summary>µÀ¾ßÊ¹ÓÃ½á¹û£¨¼ø±ğ½áÂÛ¡¢ĞĞÇé±¨¸æÎÄ±¾µÈ£©£¬½çÃæÉÏÓÃÀ´ÏÔÊ¾¡£</summary>
+    /// <summary>é“å…·ä½¿ç”¨ç»“æœï¼ˆé‰´åˆ«ç»“è®ºã€è¡Œæƒ…æŠ¥å‘Šæ–‡æœ¬ç­‰ï¼‰ï¼Œç•Œé¢ä¸Šç”¨æ¥æ˜¾ç¤ºã€‚</summary>
     public event Action<string> OnItemMessage;
 
     public static BackpackController Instance { get; set; }
 
-    [Header("²âÊÔ²ÎÊı£¨²ß»®È·ÈÏºóÌæ»»£©")]
-    [SerializeField] private int itemTimeGain = 1;   // Ê±¼äÀàµÀ¾ßÓÃµôºóÔö¼Ó¼¸¸ñÊ±¼ä
-    [SerializeField] private int maxItemSlots = 8;   // µÀ¾ßÀ¸²ÛÎ»£º9 ÖÖµÀ¾ß£¬Áô 8 ¸ñ¹»Ò»Ì×´ò·¨
+    [Header("æµ‹è¯•å‚æ•°ï¼ˆç­–åˆ’ç¡®è®¤åæ›¿æ¢ï¼‰")]
+    [SerializeField] private int itemTimeGain = 1;   // æ—¶é—´ç±»é“å…·ç”¨æ‰åå¢åŠ å‡ æ ¼æ—¶é—´
+    [SerializeField] private int maxItemSlots = 8;   // é“å…·æ æ§½ä½ï¼š9 ç§é“å…·ï¼Œç•™ 8 æ ¼å¤Ÿä¸€å¥—æ‰“æ³•
 
-    [Header("ĞÅÏ¢ÀàµÀ¾ß²ÎÊı£¨A ²à¶ÁÇşµÀÊ±À´ÎÊ B£©")]
-    [SerializeField] private float rumorAccuracy = 0.8f;   // Ò¥ÑÔ¼ø±ğÆ÷ÉúĞ§ºóµÄ×¼È·ÂÊ
-    [SerializeField] private int mailAdvanceSlots = 2;     // ÓÊ¼ş¼Ó¼±È¯£ºÓÊ¼şÌáÇ°¼¸¸ñ
+    [Header("ä¿¡æ¯ç±»é“å…·å‚æ•°ï¼ˆA ä¾§è¯»æ¸ é“æ—¶æ¥é—® Bï¼‰")]
+    [SerializeField] private float rumorAccuracy = 0.8f;   // è°£è¨€é‰´åˆ«å™¨ç”Ÿæ•ˆåçš„å‡†ç¡®ç‡
+    [SerializeField] private int mailAdvanceSlots = 2;     // é‚®ä»¶åŠ æ€¥åˆ¸ï¼šé‚®ä»¶æå‰å‡ æ ¼
 
     PlayerModel playerModel;
 
-    // ÒÑ¼¤»î¡¢»¹Ã»±» A ²àÓÃÍêµÄĞÅÏ¢ÀàµÀ¾ß£ºµÀ¾ßÃû ¡ú Ê£Óà´ÎÊı
+    // å·²æ¿€æ´»ã€è¿˜æ²¡è¢« A ä¾§ç”¨å®Œçš„ä¿¡æ¯ç±»é“å…·ï¼šé“å…·å â†’ å‰©ä½™æ¬¡æ•°
     readonly Dictionary<string, int> infoCharges = new Dictionary<string, int>();
-    // ÕâĞ©´ÎÊıÔÚµ±Ìì½áÊø¾Í×÷·Ï£¨¸ßËÙÍøÂçÊÇ¡°µ±ÈÕÏÂÒ»´Î¡±£©
+    // è¿™äº›æ¬¡æ•°åœ¨å½“å¤©ç»“æŸå°±ä½œåºŸï¼ˆé«˜é€Ÿç½‘ç»œæ˜¯â€œå½“æ—¥ä¸‹ä¸€æ¬¡â€ï¼‰
     readonly HashSet<string> dailyCharges = new HashSet<string>();
     bool subscribedDayStart;
 
@@ -46,29 +46,29 @@ public class BackpackController : MonoBehaviour
         if (pm != null) playerModel = pm;
     }
 
-    /// <summary>Ê¹ÓÃÒ»¼şÎïÆ·£¨²ÎÊıÊÇ±³°ü½çÃæÉÏµÄ¸ñ×Ó£¬ÓÃÀ´È¡ÎïÆ·Êı¾İ£©¡£</summary>
+    /// <summary>ä½¿ç”¨ä¸€ä»¶ç‰©å“ï¼ˆå‚æ•°æ˜¯èƒŒåŒ…ç•Œé¢ä¸Šçš„æ ¼å­ï¼Œç”¨æ¥å–ç‰©å“æ•°æ®ï¼‰ã€‚</summary>
 
     private static void MarkUsed(string itemName)
     {
         Kurumi.Core.ItemDailyLimit.MarkUsed(itemName);
     }
 
-    /// <summary>Ê¹ÓÃµÀ¾ßºó¸øÍæ¼ÒµÄ½á¹ûÌáÊ¾£¨×ßÃ¿ÈÕ½áËãÄÇÖÖµ¯´°£©¡£</summary>
+    /// <summary>ä½¿ç”¨é“å…·åç»™ç©å®¶çš„ç»“æœæç¤ºï¼ˆèµ°æ¯æ—¥ç»“ç®—é‚£ç§å¼¹çª—ï¼‰ã€‚</summary>
     private static string UseResultText(ItemData data)
     {
-        if (data == null) return "µÀ¾ßÒÑÊ¹ÓÃ";
+        if (data == null) return "é“å…·å·²ä½¿ç”¨";
         string n = data.itemName;
         switch (data.effect)
         {
-            case ItemEffect.GainTime: return "¡¸" + n + "¡¹ÒÑÊ¹ÓÃ£ºÊ±¼ä +1 ¸ñ";
-            case ItemEffect.ReduceInfoCost: return "¡¸" + n + "¡¹ÒÑÊ¹ÓÃ£º½ñÌìµÄĞÅÏ¢·ÑÒÑ¼õÃâ";
-            case ItemEffect.InfoDiscount: return "¡¸" + n + "¡¹ÒÑÊ¹ÓÃ£ºĞÅÏ¢·ÑÕÛ¿ÛÉúĞ§";
-            case ItemEffect.ReduceMailWait: return "¡¸" + n + "¡¹ÒÑÊ¹ÓÃ£ºÓÊ¼ş¼Ó¼±ÉúĞ§";
-            case ItemEffect.RaiseAccuracy: return "¡¸" + n + "¡¹ÒÑÊ¹ÓÃ£ºÇé±¨×¼È·ÂÊÌáÉı";
-            case ItemEffect.Insurance: return "¡¸" + n + "¡¹ÒÑµÇ¼Ç£ºÏÂ´Î·­ÅÆ¿÷ËğÊ±²¹³¥";
-            case ItemEffect.StopLoss: return "¡¸" + n + "¡¹ÒÑµÇ¼Ç£ºÏÂ´Î·­ÅÆÏŞÖÆ¿÷Ëğ";
-            case ItemEffect.Leverage: return "¡¸" + n + "¡¹ÒÑµÇ¼Ç£ºÏÂ´Î·­ÅÆ·Å´óÊÕÒæ";
-            default: return "¡¸" + n + "¡¹ÒÑÊ¹ÓÃ";
+            case ItemEffect.GainTime: return "ã€Œ" + n + "ã€å·²ä½¿ç”¨ï¼šæ—¶é—´ +1 æ ¼";
+            case ItemEffect.ReduceInfoCost: return "ã€Œ" + n + "ã€å·²ä½¿ç”¨ï¼šä»Šå¤©çš„ä¿¡æ¯è´¹å·²å‡å…";
+            case ItemEffect.InfoDiscount: return "ã€Œ" + n + "ã€å·²ä½¿ç”¨ï¼šä¿¡æ¯è´¹æŠ˜æ‰£ç”Ÿæ•ˆ";
+            case ItemEffect.ReduceMailWait: return "ã€Œ" + n + "ã€å·²ä½¿ç”¨ï¼šé‚®ä»¶åŠ æ€¥ç”Ÿæ•ˆ";
+            case ItemEffect.RaiseAccuracy: return "ã€Œ" + n + "ã€å·²ä½¿ç”¨ï¼šæƒ…æŠ¥å‡†ç¡®ç‡æå‡";
+            case ItemEffect.Insurance: return "ã€Œ" + n + "ã€å·²ç™»è®°ï¼šä¸‹æ¬¡ç¿»ç‰ŒäºæŸæ—¶è¡¥å¿";
+            case ItemEffect.StopLoss: return "ã€Œ" + n + "ã€å·²ç™»è®°ï¼šä¸‹æ¬¡ç¿»ç‰Œé™åˆ¶äºæŸ";
+            case ItemEffect.Leverage: return "ã€Œ" + n + "ã€å·²ç™»è®°ï¼šä¸‹æ¬¡ç¿»ç‰Œæ”¾å¤§æ”¶ç›Š";
+            default: return "ã€Œ" + n + "ã€å·²ä½¿ç”¨";
         }
     }
 
@@ -90,32 +90,32 @@ public class BackpackController : MonoBehaviour
         var owned = playerModel.GetItem(data.itemName);
 
         if (owned == null || owned.count <= 0)
-            return RejectUse("±³°üÀïÃ»ÓĞÕâ¸öµÀ¾ß");
+            return RejectUse("èƒŒåŒ…é‡Œæ²¡æœ‰è¿™ä¸ªé“å…·");
 
         if (!data.canUse)
-            return RejectUse("¸ÃµÀ¾ß²»ÄÜÖ÷¶¯Ê¹ÓÃ");
+            return RejectUse("è¯¥é“å…·ä¸èƒ½ä¸»åŠ¨ä½¿ç”¨");
 
         var gate = UnityEngine.Object
             .FindAnyObjectByType<AInteractionGate>();
 
         if (gate == null || !gate.CanAct)
-            return RejectUse("µ±Ç°×´Ì¬²»ÄÜÊ¹ÓÃµÀ¾ß");
+            return RejectUse("å½“å‰çŠ¶æ€ä¸èƒ½ä½¿ç”¨é“å…·");
 
-        // Ã¿ÈÕ / Õû¾ÖÊ¹ÓÃÉÏÏŞ£¨0 = ²»ÏŞ£©
+        // æ¯æ—¥ / æ•´å±€ä½¿ç”¨ä¸Šé™ï¼ˆ0 = ä¸é™ï¼‰
         if (!Kurumi.Core.ItemDailyLimit.CanUse(data.itemName, data.dailyUseLimit, true, data.runUseLimit))
         {
-            Raise(data.itemName + " ½ñÌìÒÑ¾­ÓÃ¹ıÁË");
+            Raise(data.itemName + " ä»Šå¤©å·²ç»ç”¨è¿‡äº†");
             return false;
         }
 
-        // ¢Ù ÓĞ A ²àÕıÊ½½Ó¿ÚµÄµÀ¾ß£¨ËÙÈÜ¿§·È / ¸ßËÙÍøÂç / ÁÙÊ±¶©ÔÄ»áÔ±£©ÏÈ×ß A£º
-        //    Ö»ÓĞ A Ö´ĞĞ³É¹¦²Å¿ÛÎï£¬±ÜÃâ"Ğ§¹ûÃ»ÉúĞ§µ«µÀ¾ß±»ÍÌ"¡£
+        // â‘  æœ‰ A ä¾§æ­£å¼æ¥å£çš„é“å…·ï¼ˆé€Ÿæº¶å’–å•¡ / é«˜é€Ÿç½‘ç»œ / ä¸´æ—¶è®¢é˜…ä¼šå‘˜ï¼‰å…ˆèµ° Aï¼š
+        //    åªæœ‰ A æ‰§è¡ŒæˆåŠŸæ‰æ‰£ç‰©ï¼Œé¿å…"æ•ˆæœæ²¡ç”Ÿæ•ˆä½†é“å…·è¢«å"ã€‚
         if (TryUseThroughAStage(data, out string stageReason, out bool handled))
             {
                 if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
                 Kurumi.Core.ItemUsageLog.Add(data.itemName,
-                    data.itemName + " ÒÑÊ¹ÓÃ",
-                    "×ß A ²àÕıÊ½½Ó¿ÚÉúĞ§£¨¿§·È / ÍøÂç / »áÔ±£©");
+                    data.itemName + " å·²ä½¿ç”¨",
+                    "èµ° A ä¾§æ­£å¼æ¥å£ç”Ÿæ•ˆï¼ˆå’–å•¡ / ç½‘ç»œ / ä¼šå‘˜ï¼‰");
                 global::SettlementToast.Notify(UseResultText(data), true);
                 MarkUsed(data.itemName);
                 return true;
@@ -125,31 +125,31 @@ public class BackpackController : MonoBehaviour
         {
             return RejectUse(
                 string.IsNullOrEmpty(stageReason)
-                    ? "µÀ¾ßÊ¹ÓÃÊ§°Ü"
+                    ? "é“å…·ä½¿ç”¨å¤±è´¥"
                     : stageReason);
         }
 
-        // ¢Ù.5 ALL IN ×¨ÊôµÀ¾ß£ºÍ³Ò»½»¸ø AllModeEffects Ö´ĞĞ
+        // â‘ .5 ALL IN ä¸“å±é“å…·ï¼šç»Ÿä¸€äº¤ç»™ AllModeEffects æ‰§è¡Œ
         if (IsAllModeItem(data))
         {
             if (!Kurumi.Core.GameMode.IsAllIn)
             {
                 return RejectUse(
-                    data.itemName + " Ö»ÔÚ ALL IN Ä£Ê½¿ÉÓÃ");
+                    data.itemName + " åªåœ¨ ALL IN æ¨¡å¼å¯ç”¨");
             }
 
-            // ÏÈÖ´ĞĞĞ§¹û£¬Ö´ĞĞÊ§°ÜÔò±£ÁôµÀ¾ß¡£
+            // å…ˆæ‰§è¡Œæ•ˆæœï¼Œæ‰§è¡Œå¤±è´¥åˆ™ä¿ç•™é“å…·ã€‚
             if (!ApplyAllModeItem(data))
             {
                 return RejectUse(
-                    data.itemName + " Î´Âú×ãÊ¹ÓÃÌõ¼ş");
+                    data.itemName + " æœªæ»¡è¶³ä½¿ç”¨æ¡ä»¶");
             }
 
-            // Ğ§¹û³É¹¦ºó¿Û³ı¿â´æ¡£
+            // æ•ˆæœæˆåŠŸåæ‰£é™¤åº“å­˜ã€‚
             if (!playerModel.ItemSubtract(data.itemName))
             {
                 Debug.LogError(
-                    "[Item] Ğ§¹ûÒÑÖ´ĞĞ£¬µ«¿Û³ı¿â´æÊ§°Ü£º" +
+                    "[Item] æ•ˆæœå·²æ‰§è¡Œï¼Œä½†æ‰£é™¤åº“å­˜å¤±è´¥ï¼š" +
                     data.itemName);
 
                 return false;
@@ -157,28 +157,36 @@ public class BackpackController : MonoBehaviour
 
             Kurumi.Core.ItemUsageLog.Add(
                 data.itemName,
-                data.itemName + " ÒÑÊ¹ÓÃ",
-                "ALL IN ×¨ÊôĞ§¹û£º" +
+                data.itemName + " å·²ä½¿ç”¨",
+                "ALL IN ä¸“å±æ•ˆæœï¼š" +
                 Kurumi.Core.AllModeEffects.Describe());
 
             MarkUsed(data.itemName);
 
-            Raise(data.itemName + " ÒÑÊ¹ÓÃ");
+            Raise(data.itemName + " å·²ä½¿ç”¨");
 
             return true;
         }
 
-        // ¢Ú ÆäÓàµÀ¾ß×ß B ×Ô¼ºµÄÊµÏÖ
-        // ÏÈÅĞ¶Ï"ÄÜ²»ÄÜÓÃ"£¬Í¨¹ıÁË²Å¿ÛÎïÆ·£º±ÜÃâĞ§¹ûÊ§°Ü»¹°ÑµÀ¾ßÍÌµô
+        // â‘¡ å…¶ä½™é“å…·èµ° B è‡ªå·±çš„å®ç°
+        // å…ˆåˆ¤æ–­"èƒ½ä¸èƒ½ç”¨"ï¼Œé€šè¿‡äº†æ‰æ‰£ç‰©å“ï¼šé¿å…æ•ˆæœå¤±è´¥è¿˜æŠŠé“å…·åæ‰
         if (!CanApplyEffect(data, out string reason))
         {
-            Debug.LogWarning($"[Item] ÎŞ·¨Ê¹ÓÃ¡°{data.itemName}¡±£º{reason}");
+            Debug.LogWarning($"[Item] æ— æ³•ä½¿ç”¨â€œ{data.itemName}â€ï¼š{reason}");
             return false;
         }
 
-        if (!playerModel.ItemSubtract(data.itemName)) return false;
+        // æ•ˆæœæˆåŠŸåæ‰æ‰£é™¤é“å…·ã€‚
+        if (!ApplyItemEffect(data))
+            return RejectUse("é“å…·æœªæˆåŠŸç”Ÿæ•ˆ");
 
-        ApplyItemEffect(data);
+        if (!playerModel.ItemSubtract(data.itemName))
+        {
+            Debug.LogError(
+                "[Item] æ•ˆæœå·²ç”Ÿæ•ˆï¼Œä½†åº“å­˜æ‰£é™¤å¤±è´¥ï¼š" +
+                data.itemName);
+            return false;
+        }
         global::SettlementToast.Notify(UseResultText(data), true);
         if (AudioManager.Instance != null) AudioManager.Instance.PlayItemUse();
 
@@ -189,11 +197,11 @@ public class BackpackController : MonoBehaviour
         Kurumi.Core.ItemUsageLog.Add(
             data.itemName,
             investment
-                ? data.itemName + " ÒÑÊ¹ÓÃ£¬µÈ´ıÏÂÒ»´Î·­ÅÆÉúĞ§"
-                : data.itemName + " ÒÑÊ¹ÓÃ",
+                ? data.itemName + " å·²ä½¿ç”¨ï¼Œç­‰å¾…ä¸‹ä¸€æ¬¡ç¿»ç‰Œç”Ÿæ•ˆ"
+                : data.itemName + " å·²ä½¿ç”¨",
             investment
-                ? "µ¥´Î·­ÅÆÖ»ÔÊĞíÒ»¼şÍ¶×ÊµÀ¾ßÉúĞ§£¬ÏÂ´Î·­ÅÆÊ±½áËã"
-                : "Ğ§¹ûÒÑÉúĞ§",
+                ? "å•æ¬¡ç¿»ç‰Œåªå…è®¸ä¸€ä»¶æŠ•èµ„é“å…·ç”Ÿæ•ˆï¼Œä¸‹æ¬¡ç¿»ç‰Œæ—¶ç»“ç®—"
+                : "æ•ˆæœå·²ç”Ÿæ•ˆ",
             0m,
 investment);
 
@@ -203,9 +211,9 @@ investment);
     }
 
     /// <summary>
-    /// A ²àÒÑ¾­Ìá¹©ÕıÊ½½Ó¿ÚµÄµÀ¾ß£¬Í³Ò»ÔÚÕâÀïÖ´ĞĞ¡£
-    /// handled=false ±íÊ¾"Õâ²»ÊÇ A ²àµÀ¾ß"£¬½»¸ø B ×Ô¼ºµÄÂß¼­¡£
-    /// ÆõÔ¼£ºA ·µ»Ø false Ê± B ²»¿ÛÎï¡¢²»¿ÛÇ®¡¢²»¸ÄÈÎºÎ×´Ì¬¡£
+    /// A ä¾§å·²ç»æä¾›æ­£å¼æ¥å£çš„é“å…·ï¼Œç»Ÿä¸€åœ¨è¿™é‡Œæ‰§è¡Œã€‚
+    /// handled=false è¡¨ç¤º"è¿™ä¸æ˜¯ A ä¾§é“å…·"ï¼Œäº¤ç»™ B è‡ªå·±çš„é€»è¾‘ã€‚
+    /// å¥‘çº¦ï¼šA è¿”å› false æ—¶ B ä¸æ‰£ç‰©ã€ä¸æ‰£é’±ã€ä¸æ”¹ä»»ä½•çŠ¶æ€ã€‚
     /// </summary>
     private bool TryUseThroughAStage(ItemData data, out string reason, out bool handled)
     {
@@ -214,26 +222,26 @@ investment);
 
         if (data == null) return false;
 
-        // ËÙÈÜ¿§·È£ºA µÄ TimeController.TryUseCoffee() ×Ô´ø"Ã¿Ìì 1 ´Î / Ê±¼ä²»ÄÜ³¬ÉÏÏŞ / ÅÆÕóÎ´½áÊø"Ğ£Ñé
-        if (data.itemName == "ËÙÈÜ¿§·È" && data.effect == ItemEffect.GainTime)
+        // é€Ÿæº¶å’–å•¡ï¼šA çš„ TimeController.TryUseCoffee() è‡ªå¸¦"æ¯å¤© 1 æ¬¡ / æ—¶é—´ä¸èƒ½è¶…ä¸Šé™ / ç‰Œé˜µæœªç»“æŸ"æ ¡éªŒ
+        if (data.itemName == "é€Ÿæº¶å’–å•¡" && data.effect == ItemEffect.GainTime)
         {
             handled = true;
 
             TimeController clock = TimeController.Instance;
-            if (clock == null) { reason = "³¡¾°ÀïÃ»ÓĞ TimeController"; return false; }
-            if (playerModel.GetItem(data.itemName) == null) { reason = "±³°üÀïÃ»ÓĞÕâ¸öµÀ¾ß"; return false; }
-            if (clock.Remaining >= clock.DailyMax) { reason = "½ñÌìµÄÊ±¼äÒÑ¾­ÂúÁË£¬ÏÈ·­Ò»ÕÅÅÆÔÙÓÃ"; return false; }
+            if (clock == null) { reason = "åœºæ™¯é‡Œæ²¡æœ‰ TimeController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "èƒŒåŒ…é‡Œæ²¡æœ‰è¿™ä¸ªé“å…·"; return false; }
+            if (clock.Remaining >= clock.DailyMax) { reason = "ä»Šå¤©çš„æ—¶é—´å·²ç»æ»¡äº†ï¼Œå…ˆç¿»ä¸€å¼ ç‰Œå†ç”¨"; return false; }
 
-            if (!clock.TryUseCoffee()) { reason = "½ñÌìÒÑ¾­ºÈ¹ı¿§·ÈÁË£¨»òÅÆÕóÒÑ½áÊø£©"; return false; }
+            if (!clock.TryUseCoffee()) { reason = "ä»Šå¤©å·²ç»å–è¿‡å’–å•¡äº†ï¼ˆæˆ–ç‰Œé˜µå·²ç»“æŸï¼‰"; return false; }
 
             playerModel.ItemSubtract(data.itemName);
-            Debug.Log("[Item] Ê¹ÓÃ¡°ËÙÈÜ¿§·È¡±£¬Ê±¼ä +1 ¸ñ£¨×ß A µÄ TryUseCoffee£©¡£");
+            Debug.Log("[Item] ä½¿ç”¨â€œé€Ÿæº¶å’–å•¡â€ï¼Œæ—¶é—´ +1 æ ¼ï¼ˆèµ° A çš„ TryUseCoffeeï¼‰ã€‚");
             return true;
         }
 
-        // ¸ßËÙÍøÂç(2) / ÁÙÊ±¶©ÔÄ»áÔ±(8)£ºA µÄ InformationWindowController ¸ºÔğ"µ±ÈÕ¼õÃâÒ»´Î/Á½´ÎÔÄ¶Á"
-        int infoItemId = data.itemName == "¸ßËÙÍøÂç" ? 2
-                       : data.itemName == "ÁÙÊ±¶©ÔÄ»áÔ±" ? 8
+        // é«˜é€Ÿç½‘ç»œ(2) / ä¸´æ—¶è®¢é˜…ä¼šå‘˜(8)ï¼šA çš„ InformationWindowController è´Ÿè´£"å½“æ—¥å‡å…ä¸€æ¬¡/ä¸¤æ¬¡é˜…è¯»"
+        int infoItemId = data.itemName == "é«˜é€Ÿç½‘ç»œ" ? 2
+                       : data.itemName == "ä¸´æ—¶è®¢é˜…ä¼šå‘˜" ? 8
                        : 0;
 
         if (infoItemId != 0)
@@ -241,12 +249,12 @@ investment);
             handled = true;
 
             var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
-            if (info == null) { reason = "³¡¾°ÀïÃ»ÓĞ InformationWindowController"; return false; }
-            if (playerModel.GetItem(data.itemName) == null) { reason = "±³°üÀïÃ»ÓĞÕâ¸öµÀ¾ß"; return false; }
+            if (info == null) { reason = "åœºæ™¯é‡Œæ²¡æœ‰ InformationWindowController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "èƒŒåŒ…é‡Œæ²¡æœ‰è¿™ä¸ªé“å…·"; return false; }
 
-            // A ÅĞ¶Ï"ÄÜ²»ÄÜ¼õÃâ"Ê±»á»ØÍ·ÎÊ B »¹ÓĞÃ»ÓĞ»íÃâ´ÎÊı£»
-            // ÏÈÌæÍæ¼Ò¼ÇÒ»´Î£¬¼¤»îÊ§°ÜÔÙ»Ø¹ö£¬±ÜÃâ"ÓÀÔ¶Ã»´ÎÊı -> ÓÀÔ¶ÓÃ²»ÁË"
-            string chargeKey = infoItemId == 2 ? "¸ßËÙÍøÂç" : "ÁÙÊ±¶©ÔÄ»áÔ±";
+            // A åˆ¤æ–­"èƒ½ä¸èƒ½å‡å…"æ—¶ä¼šå›å¤´é—® B è¿˜æœ‰æ²¡æœ‰è±å…æ¬¡æ•°ï¼›
+            // å…ˆæ›¿ç©å®¶è®°ä¸€æ¬¡ï¼Œæ¿€æ´»å¤±è´¥å†å›æ»šï¼Œé¿å…"æ°¸è¿œæ²¡æ¬¡æ•° -> æ°¸è¿œç”¨ä¸äº†"
+            string chargeKey = infoItemId == 2 ? "é«˜é€Ÿç½‘ç»œ" : "ä¸´æ—¶è®¢é˜…ä¼šå‘˜";
             bool seeded = false;
             if (!infoCharges.ContainsKey(chargeKey))
             {
@@ -258,55 +266,55 @@ investment);
             if (!info.CanActivateInfoDiscount(infoItemId))
             {
                 if (seeded) { infoCharges.Remove(chargeKey); dailyCharges.Remove(chargeKey); }
-                reason = infoItemId == 8 ? "ÁÙÊ±¶©ÔÄ»áÔ±ÒªµÚ 2 Ìì²Å¿ª·Å£¨½ñÌìµÚ 1 Ìì£©" : "ÏÖÔÚÓÃ²»ÁË£¨½ñÌìÒÑÓÃ¹ı»ò±¾ÈÕÔÄ¶Á´ÎÊıÒÑÓÃÍê£©";
+                reason = infoItemId == 8 ? "ä¸´æ—¶è®¢é˜…ä¼šå‘˜è¦ç¬¬ 2 å¤©æ‰å¼€æ”¾ï¼ˆä»Šå¤©ç¬¬ 1 å¤©ï¼‰" : "ç°åœ¨ç”¨ä¸äº†ï¼ˆä»Šå¤©å·²ç”¨è¿‡æˆ–æœ¬æ—¥é˜…è¯»æ¬¡æ•°å·²ç”¨å®Œï¼‰";
                 return false;
             }
 
             if (!info.TryActivateInfoDiscount(infoItemId))
             {
                 if (seeded) { infoCharges.Remove(chargeKey); dailyCharges.Remove(chargeKey); }
-                reason = "¼õÃâ¼¤»îÊ§°Ü";
+                reason = "å‡å…æ¿€æ´»å¤±è´¥";
                 return false;
             }
 
             playerModel.ItemSubtract(data.itemName);
-            Debug.Log($"[Item] Ê¹ÓÃ¡°{data.itemName}¡±£¬±¾´ÎÔÄ¶ÁºÄÊ±¼õÃâ£¨×ß A µÄ InfoDiscount£©¡£");
+            Debug.Log($"[Item] ä½¿ç”¨â€œ{data.itemName}â€ï¼Œæœ¬æ¬¡é˜…è¯»è€—æ—¶å‡å…ï¼ˆèµ° A çš„ InfoDiscountï¼‰ã€‚");
             return true;
         }
 
-        // Í£ÓÃ£ºÓÊ¼ş¼Ó¼±È¯£º¼õÉÙÑ¡ÖĞÓÊ¼şµÄµÈ´ı 2 ¸ñ£¬Ã¿ÈÕÒ»´Î£¬µ½´ïÅĞ¶¨¹é A
-        if (data.itemName == "ÓÊ¼ş¼Ó¼±È¯")
+        // åœç”¨ï¼šé‚®ä»¶åŠ æ€¥åˆ¸ï¼šå‡å°‘é€‰ä¸­é‚®ä»¶çš„ç­‰å¾… 2 æ ¼ï¼Œæ¯æ—¥ä¸€æ¬¡ï¼Œåˆ°è¾¾åˆ¤å®šå½’ A
+        if (data.itemName == "é‚®ä»¶åŠ æ€¥åˆ¸")
         {
             handled = true;
-            reason = "ÓÊ¼ş¼Ó¼±È¯ÒÑÏÂÏß£º¿ÉÒÔÔÚ±³°üÀï¶ªÆú£¬²»·µ»¹½ğÇ®";
+            reason = "é‚®ä»¶åŠ æ€¥åˆ¸å·²ä¸‹çº¿ï¼šå¯ä»¥åœ¨èƒŒåŒ…é‡Œä¸¢å¼ƒï¼Œä¸è¿”è¿˜é‡‘é’±";
             return false;
         }
 
-        // Ò¥ÑÔ¼ø±ğÆ÷£ºÁ¢¿ÌÅĞ¶¨µ±Ç°Ñ¡ÖĞµÄ¿ÉÒÉĞÅÏ¢£¬½á¹ûÓÉ A ¸ø³ö
-        if (data.itemName == "Ò¥ÑÔ¼ø±ğÆ÷")
+        // è°£è¨€é‰´åˆ«å™¨ï¼šç«‹åˆ»åˆ¤å®šå½“å‰é€‰ä¸­çš„å¯ç–‘ä¿¡æ¯ï¼Œç»“æœç”± A ç»™å‡º
+        if (data.itemName == "è°£è¨€é‰´åˆ«å™¨")
         {
             handled = true;
 
             var info = UnityEngine.Object.FindAnyObjectByType<InformationWindowController>();
-            if (info == null) { reason = "³¡¾°ÀïÃ»ÓĞ InformationWindowController"; return false; }
-            if (playerModel.GetItem(data.itemName) == null) { reason = "±³°üÀïÃ»ÓĞÕâ¸öµÀ¾ß"; return false; }
+            if (info == null) { reason = "åœºæ™¯é‡Œæ²¡æœ‰ InformationWindowController"; return false; }
+            if (playerModel.GetItem(data.itemName) == null) { reason = "èƒŒåŒ…é‡Œæ²¡æœ‰è¿™ä¸ªé“å…·"; return false; }
 
             if (!info.CanIdentifySelectedRumor())
             {
-                reason = "ÏÈÔÚĞÅÏ¢ÀïÑ¡ÖĞÒ»Ìõ¶Á¹ı¡¢ÇÒ»¹Ã»ÅĞ¶¨¹ıµÄ¿ÉÒÉÏûÏ¢";
+                reason = "å…ˆåœ¨ä¿¡æ¯é‡Œé€‰ä¸­ä¸€æ¡è¯»è¿‡ã€ä¸”è¿˜æ²¡åˆ¤å®šè¿‡çš„å¯ç–‘æ¶ˆæ¯";
                 return false;
             }
 
-            if (!info.TryIdentifySelectedRumor(out bool judgedTrue)) { reason = "¼ø±ğÊ§°Ü"; return false; }
+            if (!info.TryIdentifySelectedRumor(out bool judgedTrue)) { reason = "é‰´åˆ«å¤±è´¥"; return false; }
 
             playerModel.ItemSubtract(data.itemName);
-            Raise(judgedTrue ? "¼ø±ğ½á¹û£ºÕâÌõÏûÏ¢ÊÇÕæµÄ" : "¼ø±ğ½á¹û£ºÕâÌõÏûÏ¢ÊÇÒ¥ÑÔ");
-            Debug.Log("[Item] Ê¹ÓÃ¡°Ò¥ÑÔ¼ø±ğÆ÷¡±£¬ÅĞ¶¨½á¹û judgedTrue=" + judgedTrue);
+            Raise(judgedTrue ? "é‰´åˆ«ç»“æœï¼šè¿™æ¡æ¶ˆæ¯æ˜¯çœŸçš„" : "é‰´åˆ«ç»“æœï¼šè¿™æ¡æ¶ˆæ¯æ˜¯è°£è¨€");
+            Debug.Log("[Item] ä½¿ç”¨â€œè°£è¨€é‰´åˆ«å™¨â€ï¼Œåˆ¤å®šç»“æœ judgedTrue=" + judgedTrue);
             return true;
         }
 
-        // ĞĞÇé·ÖÎö±¨¸æ£º¶ÁÈ¡Ò»·İµ±ÈÕĞĞÇéÅĞ¶Ï£¬ÎÄ°¸ÓÉ A Éú³É
-        if (data.itemName == "ĞĞÇé·ÖÎö±¨¸æ")
+        // è¡Œæƒ…åˆ†ææŠ¥å‘Šï¼šè¯»å–ä¸€ä»½å½“æ—¥è¡Œæƒ…åˆ¤æ–­ï¼Œæ–‡æ¡ˆç”± A ç”Ÿæˆ
+        if (data.itemName == "è¡Œæƒ…åˆ†ææŠ¥å‘Š")
         {
             handled = true;
 
@@ -315,32 +323,32 @@ investment);
 
             if (info == null)
             {
-                reason = "ĞÅÏ¢ÏµÍ³Î´³õÊ¼»¯";
+                reason = "ä¿¡æ¯ç³»ç»Ÿæœªåˆå§‹åŒ–";
                 return false;
             }
 
             if (playerModel.GetItem(data.itemName) == null)
             {
-                reason = "±³°üÀïÃ»ÓĞÕâ¸öµÀ¾ß";
+                reason = "èƒŒåŒ…é‡Œæ²¡æœ‰è¿™ä¸ªé“å…·";
                 return false;
             }
 
             if (!info.CanShowMarketReport())
             {
-                reason = "µ±Ç°ÎŞ·¨Éú³ÉĞĞÇé·ÖÎö±¨¸æ";
+                reason = "å½“å‰æ— æ³•ç”Ÿæˆè¡Œæƒ…åˆ†ææŠ¥å‘Š";
                 return false;
             }
 
             if (!info.TryShowMarketReport(out string report) ||
                 string.IsNullOrWhiteSpace(report))
             {
-                reason = "ĞĞÇé±¨¸æÉú³ÉÊ§°Ü";
+                reason = "è¡Œæƒ…æŠ¥å‘Šç”Ÿæˆå¤±è´¥";
                 return false;
             }
 
             if (!playerModel.ItemSubtract(data.itemName))
             {
-                reason = "±³°ü¿â´æÒì³£";
+                reason = "èƒŒåŒ…åº“å­˜å¼‚å¸¸";
                 return false;
             }
 
@@ -352,22 +360,22 @@ investment);
         return false;
     }
 
-    /// <summary>°ÑµÀ¾ßÊ¹ÓÃ½á¹ûÅ×¸ø½çÃæ£¨±³°üÏêÇéÀ¸»áÏÔÊ¾£©¡£</summary>
+    /// <summary>æŠŠé“å…·ä½¿ç”¨ç»“æœæŠ›ç»™ç•Œé¢ï¼ˆèƒŒåŒ…è¯¦æƒ…æ ä¼šæ˜¾ç¤ºï¼‰ã€‚</summary>
     private void Raise(string message)
     {
         if (string.IsNullOrEmpty(message)) return;
         OnItemMessage?.Invoke(message);
     }
 
-    /// <summary>ÎïÆ·Ğ§¹ûÏÖÔÚÄÜ²»ÄÜÉúĞ§£¨²»²úÉúÈÎºÎ¸±×÷ÓÃ£©¡£</summary>
+    /// <summary>ç‰©å“æ•ˆæœç°åœ¨èƒ½ä¸èƒ½ç”Ÿæ•ˆï¼ˆä¸äº§ç”Ÿä»»ä½•å‰¯ä½œç”¨ï¼‰ã€‚</summary>
     private bool CanApplyEffect(ItemData data, out string reason)
     {
         reason = null;
-        if (data == null) { reason = "ÎïÆ·Êı¾İÎª¿Õ"; return false; }
+        if (data == null) { reason = "ç‰©å“æ•°æ®ä¸ºç©º"; return false; }
 
         if (!data.canUse)
         {
-            reason = "ÊÇ³ÖÓĞĞÍµÀ¾ß£¬²»ÄÜÖ÷¶¯Ê¹ÓÃ";
+            reason = "æ˜¯æŒæœ‰å‹é“å…·ï¼Œä¸èƒ½ä¸»åŠ¨ä½¿ç”¨";
             return false;
         }
 
@@ -378,126 +386,110 @@ investment);
         switch (effect)
         {
             case ItemEffect.GainTime:
-                if (TimeController.Instance == null) { reason = "³¡¾°ÀïÃ»ÓĞ TimeController"; return false; }
+                if (TimeController.Instance == null) { reason = "åœºæ™¯é‡Œæ²¡æœ‰ TimeController"; return false; }
                 return true;
 
             case ItemEffect.Insurance:
             case ItemEffect.Leverage:
             case ItemEffect.StopLoss:
-                if (InvestmentItemResolver.Instance == null) { reason = "³¡¾°ÀïÈ±ÉÙ InvestmentItemResolver"; return false; }
-                if (!InvestmentItemResolver.Instance.CanActivate(data)) { reason = "ÒÑ¾­ÓĞÍ¶×ÊÀàµÀ¾ß´ıÉúĞ§"; return false; }
+                if (InvestmentItemResolver.Instance == null) { reason = "åœºæ™¯é‡Œç¼ºå°‘ InvestmentItemResolver"; return false; }
+                if (!InvestmentItemResolver.Instance.CanActivate(data)) { reason = "å·²ç»æœ‰æŠ•èµ„ç±»é“å…·å¾…ç”Ÿæ•ˆ"; return false; }
                 return true;
 
             case ItemEffect.ReduceInfoCost:
-                if (dailyCharges.Contains(data.itemName)) { reason = "½ñÌìÒÑ¾­ÉúĞ§¹ıÁË"; return false; }
+                if (dailyCharges.Contains(data.itemName)) { reason = "ä»Šå¤©å·²ç»ç”Ÿæ•ˆè¿‡äº†"; return false; }
                 return true;
 
             case ItemEffect.InfoDiscount:
-                if (infoCharges.ContainsKey(data.itemName)) { reason = "Ê£Óà´ÎÊı»¹Ã»ÓÃÍê"; return false; }
+                if (infoCharges.ContainsKey(data.itemName)) { reason = "å‰©ä½™æ¬¡æ•°è¿˜æ²¡ç”¨å®Œ"; return false; }
                 return true;
 
             case ItemEffect.ReduceMailWait:
-                if (mailWaitReduced) { reason = "ÒÑ¾­ÔÚÉúĞ§ÖĞ"; return false; }
+                if (mailWaitReduced) { reason = "å·²ç»åœ¨ç”Ÿæ•ˆä¸­"; return false; }
                 return true;
 
             case ItemEffect.RaiseAccuracy:
-                if (accuracyBoosted) { reason = "ÒÑ¾­ÔÚÉúĞ§ÖĞ"; return false; }
+                if (accuracyBoosted) { reason = "å·²ç»åœ¨ç”Ÿæ•ˆä¸­"; return false; }
                 return true;
 
             default:
-                reason = "Ã»ÓĞÅäÖÃ effect£¬Ğ§¹ûÎ´ÊµÏÖ";
+                reason = "æ²¡æœ‰é…ç½® effectï¼Œæ•ˆæœæœªå®ç°";
                 return false;
         }
     }
 
-    /// <summary>µÀ¾ßĞ§¹û¡£°´ ItemData.effect ·Ö·¢£»effect »¹ÊÇ Auto Ê±»ØÍËµ½ ItemType µÄ¾ÉÂß¼­¡£</summary>
-    private void ApplyItemEffect(ItemData data)
+    /// <summary>é“å…·æ•ˆæœã€‚æŒ‰ ItemData.effect åˆ†å‘ï¼›effect è¿˜æ˜¯ Auto æ—¶å›é€€åˆ° ItemType çš„æ—§é€»è¾‘ã€‚</summary>
+    private bool ApplyItemEffect(ItemData data)
     {
-        if (!data.canUse)
-        {
-            Debug.Log($"[Item] ¡°{data.itemName}¡± ÊÇ³ÖÓĞĞÍµÀ¾ß£¬²»ÄÜÖ÷¶¯Ê¹ÓÃ¡£");
-            return;
-        }
+        if (data == null || !data.canUse)
+            return false;
 
         var effect = data.effect;
         if (effect == ItemEffect.Auto)
-        {
-            // ¼æÈİÀÏ×Ê²ú£ºÊ±¼äÀà×ß¼ÓÊ±¼ä£¬ÆäÓàÏÈ¼ÇÈÕÖ¾
-            effect = data.ItemType == ItemType.Time ? ItemEffect.GainTime : ItemEffect.Auto;
-        }
+            effect = data.ItemType == ItemType.Time
+                ? ItemEffect.GainTime : ItemEffect.Auto;
 
         switch (effect)
         {
             case ItemEffect.GainTime:
-                if (TimeController.Instance != null)
-                {
-                    TimeController.Instance.GainTime(itemTimeGain);
-                    Debug.Log($"[Item] Ê¹ÓÃ¡°{data.itemName}¡±£¬Ê±¼ä +{itemTimeGain} ¸ñ¡£");
-                }
-                break;
-
+            {
+                var clock = TimeController.Instance;
+                return clock != null && itemTimeGain == 1 &&
+                    clock.TryUseCoffee();
+            }
             case ItemEffect.Insurance:
             case ItemEffect.Leverage:
             case ItemEffect.StopLoss:
-                if (InvestmentItemResolver.Instance == null)
-                {
-                    Debug.LogWarning("[Item] ³¡¾°ÀïÈ±ÉÙ InvestmentItemResolver£¬Í¶×ÊÀàµÀ¾ßÎŞ·¨ÉúĞ§¡£");
-                    break;
-                }
-                if (InvestmentItemResolver.Instance.Activate(data))
-                    Debug.Log($"[Item] Ê¹ÓÃ¡°{data.itemName}¡±£¬ÏÂÒ»´Î·­ÅÆÉúĞ§¡£");
-                break;
-
+            {
+                var resolver = InvestmentItemResolver.Instance;
+                return resolver != null && resolver.Activate(data);
+            }
             case ItemEffect.ReduceInfoCost:
                 infoCharges[data.itemName] = 1;
                 dailyCharges.Add(data.itemName);
-                Debug.Log($"[Item] Ê¹ÓÃ¡°{data.itemName}¡±£¬µ±ÌìÏÂÒ»´ÎÔÄ¶ÁÉÙ»¨ 1 ¸ñÊ±¼ä¡£");
-                break;
+                return true;
 
             case ItemEffect.InfoDiscount:
                 infoCharges[data.itemName] = 2;
-                Debug.Log($"[Item] Ê¹ÓÃ¡°{data.itemName}¡±£¬Ö®ºó 2 ´ÎÔÄ¶Á¸÷ÉÙ»¨ 1 ¸ñÊ±¼ä¡£");
-                break;
+                return true;
 
             case ItemEffect.ReduceMailWait:
                 mailWaitReduced = true;
-                Debug.Log($"[Item] Ê¹ÓÃ¡°{data.itemName}¡±£¬ÓÊ¼şÌáÇ° {mailAdvanceSlots} ¸ñµ½´ï¡£");
-                break;
+                return true;
 
             case ItemEffect.RaiseAccuracy:
                 accuracyBoosted = true;
-                Debug.Log($"[Item] Ê¹ÓÃ¡°{data.itemName}¡±£¬Çé±¨×¼È·ÂÊÌáÉıµ½ {rumorAccuracy:P0}¡£");
-                break;
+                return true;
 
             default:
-                Debug.LogWarning($"[Item] ¡°{data.itemName}¡±({data.ItemType}) Ã»ÓĞÅäÖÃ effect£¬Ğ§¹ûÎ´ÊµÏÖ¡£");
-                break;
+                Debug.LogWarning("[Item] æœªå®ç°çš„é“å…·æ•ˆæœï¼š" + data.itemName);
+                return false;
         }
     }
 
-    /// <summary>°ÑÒ»¼şÎïÆ··Å½ø±³°ü£º²ÛÎ»¡¢Í¬ÖÖÉÏÏŞ¡¢ÈİÁ¿ÈıÖØĞ£Ñé£¬ÈÎÒ»²»¹ı·µ»Ø false¡£</summary>
+    /// <summary>æŠŠä¸€ä»¶ç‰©å“æ”¾è¿›èƒŒåŒ…ï¼šæ§½ä½ã€åŒç§ä¸Šé™ã€å®¹é‡ä¸‰é‡æ ¡éªŒï¼Œä»»ä¸€ä¸è¿‡è¿”å› falseã€‚</summary>
     public bool AddItem(BackpackItemData item)
     {
         if (item == null || item.itemData == null) return false;
 
-        // Í¬ÖÖÉÏÏŞ 1£¨µÀ¾ßÓëÉÌµê±í£©
+        // åŒç§ä¸Šé™ 1ï¼ˆé“å…·ä¸å•†åº—è¡¨ï¼‰
         if (playerModel.GetItem(item.itemData.itemName) != null)
         {
-            Debug.LogWarning($"[Backpack] ÒÑ¾­ÓĞ¡°{item.itemData.itemName}¡±ÁË£¬Í¬ÖÖµÀ¾ß×î¶à³ÖÓĞ 1 ¸ö¡£");
+            Debug.LogWarning($"[Backpack] å·²ç»æœ‰â€œ{item.itemData.itemName}â€äº†ï¼ŒåŒç§é“å…·æœ€å¤šæŒæœ‰ 1 ä¸ªã€‚");
             return false;
         }
 
-        // µÀ¾ßÀ¸²ÛÎ»ÉÏÏŞ
+        // é“å…·æ æ§½ä½ä¸Šé™
         if (playerModel.Backpack.Count >= maxItemSlots)
         {
-            Debug.LogWarning($"[Backpack] µÀ¾ßÀ¸ÒÑÂú£¨{maxItemSlots} ¸ñ£©£¬ÏÈ¶ªÒ»¼şÔÙÓÃ¡£");
+            Debug.LogWarning($"[Backpack] é“å…·æ å·²æ»¡ï¼ˆ{maxItemSlots} æ ¼ï¼‰ï¼Œå…ˆä¸¢ä¸€ä»¶å†ç”¨ã€‚");
             return false;
         }
 
         int need = item.itemData.size * Mathf.Max(1, item.count);
         if (UsedCapacity + need > BackpackCapacity)
         {
-            Debug.LogWarning($"[Backpack] ÈİÁ¿²»×ã£ºÒÑÓÃ {UsedCapacity}/{BackpackCapacity}£¬ĞèÒª {need}¡£");
+            Debug.LogWarning($"[Backpack] å®¹é‡ä¸è¶³ï¼šå·²ç”¨ {UsedCapacity}/{BackpackCapacity}ï¼Œéœ€è¦ {need}ã€‚");
             return false;
         }
 
@@ -506,7 +498,7 @@ investment);
         return true;
     }
 
-    /// <summary>¶ªÆúµÀ¾ß£¬°´ÅäÖÃ±í·µ»¹ 0 Ôª¡£</summary>
+    /// <summary>ä¸¢å¼ƒé“å…·ï¼ŒæŒ‰é…ç½®è¡¨è¿”è¿˜ 0 å…ƒã€‚</summary>
     public bool DiscardItem(string itemName)
     {
         var data = playerModel.GetItem(itemName);
@@ -515,7 +507,7 @@ investment);
         int size = data.itemData != null ? data.itemData.size * Mathf.Max(1, data.count) : 0;
         playerModel.Backpack.Remove(data);
         UsedCapacity = Mathf.Max(0, UsedCapacity - size);
-        Debug.Log($"[Backpack] ¶ªÆú¡°{itemName}¡±£¬·µ»¹ 0 Ôª¡£");
+        Debug.Log($"[Backpack] ä¸¢å¼ƒâ€œ{itemName}â€ï¼Œè¿”è¿˜ 0 å…ƒã€‚");
         return true;
     }
 
@@ -525,26 +517,26 @@ investment);
         return DiscardItem(itemView.itemData.itemName);
     }
 
-    // ---------------- ¸ø A ²àĞÅÏ¢ÇşµÀµ÷ÓÃµÄ½Ó¿Ú ----------------
-    // ÓÃ·¨£ºA ÔÚ¶ÁÄ³ÌõÇé±¨Ö®Ç°ÏÈÎÊ CanActivateInfoDiscount£¬¿ÛÊ±¼äÊ±ÔÙµ÷ TryActivateInfoDiscount£»
-    // ÓÊ¼şÅÅÆÚÊ±¶Á MailAdvanceSlots£»Ëã×¼È·ÂÊÊ±¶Á IsAccuracyBoosted¡£
+    // ---------------- ç»™ A ä¾§ä¿¡æ¯æ¸ é“è°ƒç”¨çš„æ¥å£ ----------------
+    // ç”¨æ³•ï¼šA åœ¨è¯»æŸæ¡æƒ…æŠ¥ä¹‹å‰å…ˆé—® CanActivateInfoDiscountï¼Œæ‰£æ—¶é—´æ—¶å†è°ƒ TryActivateInfoDiscountï¼›
+    // é‚®ä»¶æ’æœŸæ—¶è¯» MailAdvanceSlotsï¼›ç®—å‡†ç¡®ç‡æ—¶è¯» IsAccuracyBoostedã€‚
 
     bool mailWaitReduced;
     bool accuracyBoosted;
 
-    /// <summary>ÓÊ¼şÒªÌáÇ°¼¸¸ñ£¨0 ±íÊ¾Ã»ÓĞ¼Ó¼±È¯£©¡£</summary>
+    /// <summary>é‚®ä»¶è¦æå‰å‡ æ ¼ï¼ˆ0 è¡¨ç¤ºæ²¡æœ‰åŠ æ€¥åˆ¸ï¼‰ã€‚</summary>
     public int MailAdvanceSlots => mailWaitReduced ? mailAdvanceSlots : 0;
 
-    /// <summary>ÊÇ·ñÒÑ¾­ÓÃÁËÒ¥ÑÔ¼ø±ğÆ÷¡£</summary>
+    /// <summary>æ˜¯å¦å·²ç»ç”¨äº†è°£è¨€é‰´åˆ«å™¨ã€‚</summary>
     public bool IsAccuracyBoosted => accuracyBoosted;
 
-    /// <summary>Ò¥ÑÔ¼ø±ğÆ÷ÉúĞ§ºóµÄ×¼È·ÂÊ¡£</summary>
+    /// <summary>è°£è¨€é‰´åˆ«å™¨ç”Ÿæ•ˆåçš„å‡†ç¡®ç‡ã€‚</summary>
     public float BoostedAccuracy => rumorAccuracy;
 
-    /// <summary>Ö±½Ó°Ñ¡°ËÙÈÜ¿§·È¡±ÓÃµô»»Ê±¼ä£¨²»¾­¹ı±³°ü UI£©¡£</summary>
+    /// <summary>ç›´æ¥æŠŠâ€œé€Ÿæº¶å’–å•¡â€ç”¨æ‰æ¢æ—¶é—´ï¼ˆä¸ç»è¿‡èƒŒåŒ… UIï¼‰ã€‚</summary>
     public bool TryUseCoffee()
     {
-        var owned = playerModel.GetItem("ËÙÈÜ¿§·È");
+        var owned = playerModel.GetItem("é€Ÿæº¶å’–å•¡");
 
         if (owned == null ||
             owned.itemData == null ||
@@ -577,7 +569,7 @@ investment);
         return true;
     }
 
-    /// <summary>Õâ¸öµÀ¾ßÏÖÔÚÄÜ²»ÄÜ¼õÒ»´ÎÔÄ¶ÁºÄÊ±¡£</summary>
+    /// <summary>è¿™ä¸ªé“å…·ç°åœ¨èƒ½ä¸èƒ½å‡ä¸€æ¬¡é˜…è¯»è€—æ—¶ã€‚</summary>
     public bool CanActivateInfoDiscount(string itemId)
     {
         return !string.IsNullOrEmpty(itemId)
@@ -585,7 +577,7 @@ investment);
                && left > 0;
     }
 
-    /// <summary>¿ÛµôÒ»´Î¼õÃâ¡£·µ»Ø true ±íÊ¾Õâ´ÎÔÄ¶ÁÉÙ»¨ 1 ¸ñ¡£</summary>
+    /// <summary>æ‰£æ‰ä¸€æ¬¡å‡å…ã€‚è¿”å› true è¡¨ç¤ºè¿™æ¬¡é˜…è¯»å°‘èŠ± 1 æ ¼ã€‚</summary>
     public bool TryActivateInfoDiscount(string itemId)
     {
         if (!CanActivateInfoDiscount(itemId)) return false;
@@ -599,7 +591,7 @@ investment);
         return true;
     }
 
-    /// <summary>È¡ÓÃÒ»´ÎÓÊ¼ş¼Ó¼±¡£</summary>
+    /// <summary>å–ç”¨ä¸€æ¬¡é‚®ä»¶åŠ æ€¥ã€‚</summary>
     public bool ConsumeMailAdvance()
     {
         if (!mailWaitReduced) return false;
@@ -609,13 +601,13 @@ investment);
 
     private void Update()
     {
-        // TimeController ¿ÉÄÜÍíÓÚ±¾×é¼ş³öÏÖ£¬ËùÒÔÑÓ³Ù¶©ÔÄ
+        // TimeController å¯èƒ½æ™šäºæœ¬ç»„ä»¶å‡ºç°ï¼Œæ‰€ä»¥å»¶è¿Ÿè®¢é˜…
         if (subscribedDayStart || TimeController.Instance == null) return;
         subscribedDayStart = true;
         TimeController.Instance.DayStarted += HandleNewDay;
     }
 
-    /// <summary>ÊÇ²»ÊÇ ALL IN Ä£Ê½×¨ÊôµÄÄÇÅúµÀ¾ß¡£</summary>
+    /// <summary>æ˜¯ä¸æ˜¯ ALL IN æ¨¡å¼ä¸“å±çš„é‚£æ‰¹é“å…·ã€‚</summary>
     private static bool IsAllModeItem(ItemData data)
     {
         switch (data.effect)
@@ -674,7 +666,7 @@ investment);
 
             case ItemEffect.AllBagSlot:
                 BackpackCapacity += 1;
-                Raise("±³°üÈİÁ¿ +1");
+                Raise("èƒŒåŒ…å®¹é‡ +1");
                 return true;
 
             case ItemEffect.AllOrNothing:
@@ -695,7 +687,7 @@ investment);
 
             case ItemEffect.AllFreezeTimer:
                 Kurumi.Core.AllInClock.Freeze(10f);
-                Raise("ALL IN µ¹¼ÆÊ±ÔİÍ£ 10 Ãë");
+                Raise("ALL IN å€’è®¡æ—¶æš‚åœ 10 ç§’");
                 return true;
 
             case ItemEffect.AllGrudge:
@@ -703,7 +695,7 @@ investment);
                     Kurumi.Core.AllEffect.GrudgeMagnitude, 0.05f, data.itemName);
 
             case ItemEffect.AllDeadWood:
-                Raise("¡­¡­Ê²Ã´Ò²Ã»·¢Éú");
+                Raise("â€¦â€¦ä»€ä¹ˆä¹Ÿæ²¡å‘ç”Ÿ");
                 return true;
 
             case ItemEffect.AllWeakMind:
@@ -775,7 +767,7 @@ investment);
 
     private void HandleNewDay()
     {
-        // ¡°µ±ÈÕÏÂÒ»´Î¡±ÀàµÄ¼õÃâ¿çÌì×÷·Ï
+        // â€œå½“æ—¥ä¸‹ä¸€æ¬¡â€ç±»çš„å‡å…è·¨å¤©ä½œåºŸ
         foreach (var name in dailyCharges) infoCharges.Remove(name);
         dailyCharges.Clear();
     }
@@ -801,7 +793,7 @@ investment);
         }
     }
 
-    /// <summary>¶ÁµµÓÃ£º±³°ü±»ÕûÌåÌæ»»ºó£¬Í¨ÖªËùÓĞ½çÃæË¢ĞÂ¡£</summary>
+    /// <summary>è¯»æ¡£ç”¨ï¼šèƒŒåŒ…è¢«æ•´ä½“æ›¿æ¢åï¼Œé€šçŸ¥æ‰€æœ‰ç•Œé¢åˆ·æ–°ã€‚</summary>
     public void NotifyBackpackRestored()
     {
         OnBackpackCapacityChanged?.Invoke();

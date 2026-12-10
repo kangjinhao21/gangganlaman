@@ -3,30 +3,17 @@ using System.Collections.Generic;
 
 namespace Kurumi.Save
 {
-    /// <summary>
-    /// ´æµµÄÚÈİ¡£JsonUtility ²»Ö§³Ö decimal£¬ËùÒÔ½ğ¶îÍ³Ò»ÓÃ float ´æÈ¡£¬¶Á»ØÀ´ÔÙ×ª decimal¡£
-    /// </summary>
+    /// <summary>å­˜æ¡£æ•°æ®ã€‚é‡‘é¢æ²¿ç”¨åŸæœ‰ float åºåˆ—åŒ–æ ¼å¼ã€‚</summary>
     [Serializable]
     public class GameSaveData
     {
-        /// <summary>
-        /// µ±Ç°ÄÜ¶ÁĞ´µÄ´æµµ°æ±¾¡£¸Ä¹æÔò£¨ÌìÊı/Ê±¼ä¸ñ/×Ö¶Îº¬Òå£©Ê±±ØĞë +1£¬²¢ÔÚ SaveSystem ÀïĞ´Ç¨ÒÆ¡£
-        /// v2£º¼ÓÈë A ²à¿ìÕÕ£¨Ê±¼ä / ÅÆÕó / ÊĞ³¡ÊÂ¼ş / ÔÄ¶ÁÆ÷£©£¬Óë B Êı¾İĞ´ÔÚÍ¬Ò»¸ö²ÛÎ»¡£
-        /// </summary>
-        // v3£ºÃ¿ÈÕ12¸ñĞĞ¶¯Ê±¼ä¡¢ĞÂ°æÊÂ¼şÊı¾İ¼°ÍÆ½ø¹æÔò¡£
-        // v4£º¼ÇÂ¼ÌìÊıÄ£Ê½ / Íæ·¨·ç¸ñ£¬ÒÔ¼° ALL IN µÄ´û¿î¡¢¸Ü¸Ë¡¢µÀ¾ßĞ§¹û¡¢´ıÉúĞ§Í¶×ÊµÀ¾ß¡£
-        // v5£º±³°üÈİÁ¿ÓëÊµ¼ÊÕ¼ÓÃ¡¢µÀ¾ßÊ¹ÓÃÌ¨ÕË¡¢ALL IN ³¤ÆÚĞ§¹û£¨ĞÒÔË±ÚÀİ / ÕÇ·ùÉı¼¶ / Ã¿ÈÕ±ê¼Ç£©È«²¿Èëµµ¡£
-        public const int CurrentVersion = 6;
-
+        // v8ï¼šæ–°å¢èƒŒåŒ…ä¸´æ—¶æ•ˆæœå¿«ç…§ï¼›ä¿ç•™ v7 çš„ä¿¡ç”¨ç‚¹å’Œé“å…·æ¬¡æ•°ã€‚æ—§ç‰ˆæœ¬ä¸è‡ªåŠ¨è¿ç§»ã€‚
+        public const int CurrentVersion = 8;
         public int version = CurrentVersion;
         public string savedAt = "";
 
         public int day = 1;
-
-        /// <summary>ÌìÊıÄ£Ê½£º7 / 21 / 60 / 365 / 0£¨ÎŞÏŞÆÚ£©¡£</summary>
         public int modeDays = 7;
-
-        /// <summary>Íæ·¨·ç¸ñ£º0 ÆÕÍ¨¡¢1 ±¦±¦¡¢2 ALL IN¡£</summary>
         public int style = 0;
         public int timeRemaining = 12;
         public int timeMax = 12;
@@ -36,40 +23,25 @@ namespace Kurumi.Save
         public float money = 1000f;
         public float debt = 1900f;
         public int debtDay = 1;
-
         public float stockPrice = 100f;
         public int stockShares;
         public float stockInitial = 100f;
-
-        /// <summary>±³°üÈİÁ¿ÉÏÏŞ£¨º¬¡°±³°üÀ©Èİ¡±´øÀ´µÄ¼Ó³É£©ÓëÊµ¼ÊÕ¼ÓÃ¸ñÊı¡£</summary>
         public int backpackCapacity = 64;
         public int usedCapacity;
-
-        /// <summary>¸ñÊ½ "µÀ¾ßÃû|ÊıÁ¿"¡£</summary>
+        // æ¯æ¡ä¸ºâ€œé“å…·å|æ•°é‡â€ã€‚
         public List<string> backpack = new List<string>();
 
-        /// <summary>
-        /// A ²à¿ìÕÕ£¨AStageSaveCoordinator.TryCaptureJson µÄ½á¹û£¬JSON ×Ö·û´®£©¡£
-        /// Ê±¼ä / ÅÆÕó / ÊĞ³¡ÊÂ¼ş / ÔÄ¶ÁÆ÷ È«ÔÚÀïÃæ£»B ²»ÔÙ×Ô¼ºÍÆËãÕâĞ©×´Ì¬¡£
-        /// </summary>
         public string aState = "";
-
-        /// <summary>ALL IN µ¹¼ÆÊ±×´Ì¬£¨AllInMode.CaptureState£©¡£ÆäËû·ç¸ñÎª¿Õ¡£</summary>
+        // ä¿ç•™æ—§å­—æ®µï¼›å®é™…å€’è®¡æ—¶æ¢å¤ç”± A å¿«ç…§ç»Ÿä¸€æ‰§è¡Œã€‚
         public string allInState = "";
-
-        /// <summary>´û¿î / ¸Ü¸ËÕË»§£¨MarginAccount.CaptureState£©¡£</summary>
         public string marginState = "";
-
-        /// <summary>ALL IN ¾²Ì¬µÀ¾ßĞ§¹û£¨AllModeEffects.CaptureState£©¡£</summary>
         public string allModeState = "";
-
-        /// <summary>ÒÑ¼¤»î¡¢µÈ´ı·­ÅÆÉúĞ§µÄÍ¶×ÊµÀ¾ß£¨InvestmentItemResolver.CaptureState£©¡£</summary>
         public string investmentState = "";
-
-        /// <summary>µÀ¾ßÊ¹ÓÃÌ¨ÕË£¨Ğ¡¾Ã×´Ì¬Ãæ°åÀïµÄÀúÊ·ÁĞ±í£©¡£</summary>
         public string itemLogState = "";
-        // µÀ¾ßÃ¿ÈÕ¼°Õû¾ÖÊ¹ÓÃ´ÎÊı¡£
         public string itemLimitState = "";
+        public string creditState = "";
+        public string backpackEffectState = "";
+
         public void AddBackpack(string itemName, int count)
         {
             backpack.Add(itemName + "|" + count);
@@ -80,10 +52,8 @@ namespace Kurumi.Save
             itemName = null;
             count = 0;
             if (string.IsNullOrEmpty(entry)) return false;
-
             int split = entry.LastIndexOf('|');
             if (split <= 0) return false;
-
             itemName = entry.Substring(0, split);
             return int.TryParse(entry.Substring(split + 1), out count) && count > 0;
         }

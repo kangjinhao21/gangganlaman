@@ -1,32 +1,51 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using UnityEngine;
 
 namespace Kurumi.Save
 {
     /// <summary>
-    /// ´æµµ¶ÁĞ´¡£ÓÃ JSON ´æÔÚ Application.persistentDataPath/saves/slot{n}.json¡£
-    /// Ö»ÒÀÀµ¸÷ Controller µÄ¹«¿ª½Ó¿Ú£»ÉÙÊı private set µÄ×Ö¶Î£¨GameBridge µÄÌìÊı£©ÓÃ·´Éä¶µµ×¡£
+    /// å­˜æ¡£è¯»å†™ã€‚ç”¨ JSON å­˜åœ¨ Application.persistentDataPath/saves/slot{n}.jsonã€‚
+    /// é€šè¿‡å„ Controller çš„å…¬å¼€æ¥å£é‡‡é›†å’Œæ¢å¤çŠ¶æ€ã€‚
     /// </summary>
     public static class SaveSystem
     {
         public const int SlotCount = 3;
 
-        /// <summary>ÒÑÏÂÏß¡¢¶ÁµµÊ±ÒªÇåµôµÄµÀ¾ß£¨A ²à 2026-12-06 È¡ÏûÓÊ¼ş¼Ó¼±È¯£©¡£</summary>
-        public const string RetiredMailTicket = "ÓÊ¼ş¼Ó¼±È¯";
+        // B ä¾§åœºæ™¯åˆå§‹åŒ–ä¾èµ–æ­¤æ ‡å¿—ï¼›å¿…é¡»åœ¨åŠ è½½åœºæ™¯å‰ç½®ä¸º trueã€‚
+        public static bool PendingRestore;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetLifecycle()
+        {
+            PendingRestore = false;
+        }
+
+        /// <summary>å·²ä¸‹çº¿ã€è¯»æ¡£æ—¶è¦æ¸…æ‰çš„é“å…·ï¼ˆA ä¾§ 2026-12-06 å–æ¶ˆé‚®ä»¶åŠ æ€¥åˆ¸ï¼‰ã€‚</summary>
+        public const string RetiredMailTicket = "é‚®ä»¶åŠ æ€¥åˆ¸";
 
         public static string Folder => Path.Combine(Application.persistentDataPath, "saves");
 
         public static string PathFor(int slot) => Path.Combine(Folder, "slot" + slot + ".json");
 
-        public static bool Exists(int slot) => File.Exists(PathFor(slot));
+        private static bool IsValidSlot(int slot)
+        {
+            return slot >= 1 && slot <= SlotCount;
+        }
 
-        /// <summary>É¾³ıÄ³¸ö²ÛÎ»µÄ´æµµÎÄ¼ş¡£·µ»ØÊÇ·ñÕæµÄÉ¾µôÁË¡£</summary>
+        public static bool Exists(int slot)
+        {
+            return IsValidSlot(slot) && File.Exists(PathFor(slot));
+        }
+
+        /// <summary>åˆ é™¤æŸä¸ªæ§½ä½çš„å­˜æ¡£æ–‡ä»¶ã€‚è¿”å›æ˜¯å¦çœŸçš„åˆ æ‰äº†ã€‚</summary>
         public static bool Delete(int slot)
         {
             LastError = null;
+
+            if (!IsValidSlot(slot))
+                return Fail("éæ³•å­˜æ¡£æ§½ä½");
             try
             {
                 string path = PathFor(slot);
@@ -36,110 +55,71 @@ namespace Kurumi.Save
             }
             catch (Exception e)
             {
-                Fail("É¾³ı´æµµ " + slot + " Ê§°Ü£º" + e.Message);
+                Fail("åˆ é™¤å­˜æ¡£ " + slot + " å¤±è´¥ï¼š" + e.Message);
                 return false;
             }
         }
 
-        /// <summary>¶ÁÈ¡´æµµÄÚÈİ£¬²»´æÔÚ»òËğ»µ·µ»Ø null¡£</summary>
+        /// <summary>è¯»å–å­˜æ¡£å†…å®¹ï¼Œä¸å­˜åœ¨æˆ–æŸåè¿”å› nullã€‚</summary>
         public static GameSaveData Peek(int slot)
         {
+            if (!IsValidSlot(slot)) return null;
+
             try
             {
                 string path = PathFor(slot);
                 if (!File.Exists(path)) return null;
 
-                GameSaveData data = JsonUtility.FromJson<GameSaveData>(File.ReadAllText(path));
-                if (data == null) return null;
+                string json = File.ReadAllText(path);
+                if (string.IsNullOrWhiteSpace(json)) return null;
 
-                if (string.IsNullOrEmpty(data.savedAt)) data.savedAt = "Î´ÖªÊ±¼ä";
-                if (data.timeMax <= 0) data.timeMax = 12;
-                if (data.backpack == null) data.backpack = new List<string>();
-
-                Migrate(data);
-                return data;
+                return JsonUtility.FromJson<GameSaveData>(json);
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Debug.LogWarning("[Save] ¶ÁÈ¡´æµµ " + slot + " Ê§°Ü£º" + e.Message);
+                Debug.LogWarning("[Save] è¯»å–å­˜æ¡£å¤±è´¥ï¼š" + ex.Message);
                 return null;
             }
         }
 
-        /// <summary>
-        /// ¾É°æ±¾´æµµÏòÉÏÇ¨ÒÆ¡£Ö»²¹ĞÂ×Ö¶ÎµÄÄ¬ÈÏÖµ£¬²»¸Ä¶¯ÒÑÓĞÊı¾İ¡£
-        /// v4 ¡ú v5£º±³°üÈİÁ¿/Õ¼ÓÃ¡¢µÀ¾ßÌ¨ÕË¡¢ALL IN ³¤ÆÚĞ§¹û×Ö¶Î¶¼ÊÇºó¼ÓµÄ£¬È±Ê¡¼´ºÏ·¨¡£
-        /// </summary>
-        private static void Migrate(GameSaveData data)
-        {
-            if (data == null) return;
-            if (data.version > GameSaveData.CurrentVersion) return;
-
-            if (data.version < 5)
-            {
-                if (data.backpackCapacity < 1) data.backpackCapacity = PlayerModel.DefaultCapacity;
-                if (data.usedCapacity < 0) data.usedCapacity = 0;
-                if (data.itemLogState == null) data.itemLogState = "";
-                if (data.allModeState == null) data.allModeState = "";
-                data.version = 5;
-                Debug.Log("[Save] ÒÑ°Ñ v" + 4 + " ´æµµÇ¨ÒÆµ½ v5£¨²¹Ä¬ÈÏÖµ£©");
-            }
-        }
-
-        /// <summary>¸ø°´Å¥ÓÃµÄÏÔÊ¾ÎÄ°¸¡£</summary>
+        /// <summary>ç»™æŒ‰é’®ç”¨çš„æ˜¾ç¤ºæ–‡æ¡ˆã€‚</summary>
         public static string Describe(int slot)
         {
             GameSaveData data = Peek(slot);
-            if (data == null) return "¿Õ´æµµ";
+            if (data == null) return Exists(slot) ? "å­˜æ¡£æŸå" : "ç©ºå­˜æ¡£";
 
-            return "µÚ " + data.day + " Ìì¡¡?" + data.money.ToString("0.00") + "¡¡" + data.savedAt;
+            return "ç¬¬ " + data.day + " å¤©ã€€?" + data.money.ToString("0.00") + "ã€€" + data.savedAt;
         }
 
         public static bool Save(int slot)
         {
             LastError = null;
+            if (!IsValidSlot(slot)) return Fail("éæ³•å­˜æ¡£æ§½ä½");
 
-            // 0. A ²à¿ìÕÕ£ºA Ö»¸ºÔğ"ÄÜ²»ÄÜÅÄ"ºÍ"ÅÄ³öÀ´ÊÇÊ²Ã´"£¬ÎÄ¼ş¶ÁĞ´ÈÔÔÚÕâÀï¡£
-            AStageSaveCoordinator stage = FindStage();
-            if (stage == null)
+            try
             {
-                Fail("³¡¾°ÀïÃ»ÓĞ AStateSystem£¨AStageSaveCoordinator£©£¬ÎŞ·¨±£Ö¤ A ²àÊı¾İÒ»ÖÂ");
-                return false;
-            }
+                var stage = FindStage();
+                if (stage == null) return Fail("ç¼ºå°‘ A ä¾§å­˜æ¡£åè°ƒå™¨");
+                if (!stage.CanCapture)
+                    return Fail("å½“å‰æ— æ³•ä¿å­˜ï¼Œè¯·ç»“æŸé˜…è¯»æˆ–æ‰“å·¥æ“ä½œ");
 
-            if (!stage.CanCapture)
+                GameSaveData data = Capture();
+                if (data == null) return Fail("æ— æ³•é‡‡é›†æ¸¸æˆæ•°æ®");
+                if (string.IsNullOrEmpty(data.aState))
+                    return Fail("A ä¾§å¿«ç…§é‡‡é›†å¤±è´¥");
+
+                CaptureSubsystems(data);
+                data.savedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+                return WriteAtomic(slot, data);
+            }
+            catch (Exception ex)
             {
-                Fail("µ±Ç°²»ÊÇ¿É±£´æ×´Ì¬£¨ÏêÇé´°¿Ú / ÔÄ¶ÁÖĞ / ´ò¹¤Ñİ³öÖĞ / ¶ÁµµÖĞ£©£¬ÇëÏÈÍË»Ø×ÀÃæÔÙ±£´æ");
-                return false;
+                Debug.LogError("[Save] ä¿å­˜å¤±è´¥ï¼š" + ex);
+                return Fail("ä¿å­˜å¤±è´¥ï¼š" + ex.Message);
             }
-
-            if (!stage.TryCaptureJson(out string aJson))
-            {
-                Fail("A ²à¿ìÕÕÊ§°Ü£¬ÒÑÈ¡Ïû±£´æ");
-                return false;
-            }
-
-            GameSaveData data = Capture();
-            if (data == null)
-            {
-                Debug.LogWarning("[Save] Ã»ÓĞÕÒµ½¿ÉÒÔ±£´æµÄÓÎÏ·Êı¾İ¡£");
-                return false;
-            }
-
-            data.aState = aJson;
-            data.modeDays = Kurumi.Core.GameMode.Selected;
-            data.style = (int)Kurumi.Core.GameMode.CurrentStyle;
-            CaptureSubsystems(data);
-
-            data.savedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-            return WriteAtomic(slot, data);
         }
 
-        /// <summary>
-        /// ¶ÁµµÇ°ÏÈÎÊÒ»¾ä"Õâ¸ö²ÛÄÜ²»ÄÜ¶Á"£¬ÓÃÀ´ÔÚ½çÃæÉÏ½ûÓÃ/±ê×¢¾É°æ´æµµ£¬
-        /// ±ÜÃâÏÈÖØÔØ³¡¾°¡¢ÔÙÔÚ¼ÓÔØÆ÷Àï¾²Ä¬Ê§°Ü£¨Íæ¼ÒÖ»¿´µ½»Øµ½µÚÒ»ÌìµÄ»­Ãæ£©¡£
-        /// </summary>
-        /// <summary>°Ñ ALL IN µÄÔËĞĞ×´Ì¬Ò»²¢ÅÄ½ø´æµµ£¨Q01£©¡£</summary>
+        /// <summary>æŠŠ ALL IN çš„è¿è¡ŒçŠ¶æ€ä¸€å¹¶æ‹è¿›å­˜æ¡£ï¼ˆQ01ï¼‰ã€‚</summary>
         private static void CaptureSubsystems(GameSaveData data)
         {
             var allIn = UnityEngine.Object.FindAnyObjectByType<Kurumi.UI.AllInMode>();
@@ -150,74 +130,152 @@ namespace Kurumi.Save
             if (margin != null) data.marginState = margin.CaptureState();
 
             data.allModeState = Kurumi.Core.AllModeEffects.CaptureState();
+            data.itemLimitState = Kurumi.Core.ItemDailyLimit.CaptureState();
+            data.creditState = Kurumi.Economy.CreditEconomy.CaptureState();
+
+            var backpack = BackpackController.Instance;
+            if (backpack == null)
+                throw new InvalidOperationException("ç¼ºå°‘èƒŒåŒ…æ§åˆ¶å™¨ï¼Œæ— æ³•é‡‡é›†ä¸´æ—¶é“å…·æ•ˆæœ");
+            data.backpackEffectState = backpack.CaptureEffectState();
 
             InvestmentItemResolver invest = InvestmentItemResolver.Instance;
             if (invest != null) data.investmentState = invest.CaptureState();
         }
 
-        /// <summary>
-        /// Q12£ºÏÈĞ´ÁÙÊ±ÎÄ¼ş + »Ø¶Á×Ô¼ì£¬ÔÙ±¸·İ¾Éµµ¡¢Ìæ»»ÕıÊ½ÎÄ¼ş¡£
-        /// Ö±½Ó¸²¸ÇĞ´ÔÚ¶Ïµç/É±½ø³ÌÊ±»áÁôÏÂ°ë½Ø JSON£¬ÄÇ²ÅÊÇÍæ¼ÒÕæÕı»á¶ªµµµÄÔ­Òò¡£
-        /// </summary>
+        /// <summary>å…ˆå†™ä¸´æ—¶æ–‡ä»¶ï¼Œå›è¯»æ ¡éªŒï¼Œå†å®‰å…¨æ›¿æ¢æ­£å¼å­˜æ¡£ã€‚</summary>
         private static bool WriteAtomic(int slot, GameSaveData data)
         {
-            string json = JsonUtility.ToJson(data, true);
+            if (!IsValidSlot(slot)) return Fail("éæ³•å­˜æ¡£æ§½ä½");
 
-            GameSaveData check = JsonUtility.FromJson<GameSaveData>(json);
-            if (check == null || !Validate(check))
-                return Fail("±£´æÇ°×Ô¼ìÃ»Í¨¹ı£º" + (LastError ?? "Êı¾İ²»ºÏ·¨"));
+            string path = PathFor(slot);
+            string tmp = path + ".tmp";
+            string backup = path + ".bak";
 
             try
             {
+                // å®Œæ•´æ ¡éªŒé€šè¿‡åï¼Œæ‰å¼€å§‹å†™å…¥ä¸´æ—¶æ–‡ä»¶ã€‚
+                if (!ValidateTransactionData(data, FindStage()))
+                    return Fail("ä¿å­˜å‰æ ¡éªŒå¤±è´¥ï¼š" + LastError);
+
+                string json = JsonUtility.ToJson(data, true);
                 Directory.CreateDirectory(Folder);
-                string path = PathFor(slot);
-                string tmp = path + ".tmp";
-                File.WriteAllText(tmp, json, new System.Text.UTF8Encoding(false));
+                byte[] bytes = new System.Text.UTF8Encoding(false).GetBytes(json);
 
-                if (File.Exists(path)) File.Copy(path, path + ".bak", true);
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(tmp, path);
+                using (var stream = new FileStream(
+                    tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    stream.Write(bytes, 0, bytes.Length);
+                    stream.Flush(true);
+                }
 
-                Debug.Log("[Save] ÒÑ±£´æµ½²ÛÎ» " + slot + "£º" + path);
+                // å®é™…å›è¯»ç£ç›˜ï¼Œä¸ä»…æ£€æŸ¥å†…å­˜ JSONã€‚
+                string readback = File.ReadAllText(tmp);
+                if (!string.Equals(json, readback, StringComparison.Ordinal))
+                    return Fail("ä¸´æ—¶å­˜æ¡£å†…å®¹ä¸ä¸€è‡´");
+
+                GameSaveData check = JsonUtility.FromJson<GameSaveData>(readback);
+                if (!ValidateTransactionData(check, FindStage()))
+                    return Fail("ä¸´æ—¶å­˜æ¡£å›è¯»æ ¡éªŒå¤±è´¥ï¼š" + LastError);
+
+                // ä¸åˆ é™¤åŸå­˜æ¡£ï¼›å·²æœ‰æ§½ä½ä½¿ç”¨åŸå­æ›¿æ¢å¹¶ä¿ç•™å¤‡ä»½ã€‚
+                if (File.Exists(path))
+                    File.Replace(tmp, path, backup);
+                else
+                    File.Move(tmp, path);
+
+                LastError = null;
+                Debug.Log("[Save] å·²å®‰å…¨ä¿å­˜åˆ°æ§½ä½ " + slot);
                 return true;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Debug.LogWarning("[Save] ±£´æÊ§°Ü£º" + e.Message);
-                return false;
+                return Fail("å­˜æ¡£å†™å…¥å¤±è´¥ï¼š" + ex.Message);
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(tmp)) File.Delete(tmp);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning("[Save] ä¸´æ—¶æ–‡ä»¶æ¸…ç†å¤±è´¥ï¼š" + ex.Message);
+                }
+            }
+        }
+
+        // ä¸»èœå•æ²¡æœ‰æ¸¸æˆåœºæ™¯ç»„ä»¶ï¼Œåªæ£€æŸ¥å¿«ç…§ç»“æ„åŠè·¨æ¨¡å—ä¸€è‡´æ€§ã€‚
+        private static bool ValidateSnapshotEnvelope(GameSaveData data)
+        {
+            try
+            {
+                var s = JsonUtility.FromJson<AStageSaveCoordinator.Snapshot>(data.aState);
+                if (s == null || s.version != 4)
+                    return Fail("A ä¾§å¿«ç…§ç‰ˆæœ¬éæ³•");
+
+                if (s.time == null || s.board == null || s.market == null || s.readers == null)
+                    return Fail("A ä¾§å¿«ç…§ç¼ºå°‘å¿…è¦æ¨¡å—");
+
+                if (s.time.dailyMax != data.timeMax || s.time.remaining != data.timeRemaining)
+                    return Fail("è¡ŒåŠ¨æ—¶é—´æ•°æ®ä¸ä¸€è‡´");
+                if (s.time.coffeeAddedToday < 0 || s.time.coffeeAddedToday > 1)
+                    return Fail("å’–å•¡ä½¿ç”¨çŠ¶æ€éæ³•");
+                if (s.market.day != data.day || s.readers.day != data.day)
+                    return Fail("å­˜æ¡£æ—¥æœŸä¸ä¸€è‡´");
+                if (s.board.dayEndSent != data.settled || s.readers.dayEnded != data.settled)
+                    return Fail("æ—¥ç»ˆçŠ¶æ€ä¸ä¸€è‡´");
+                if (s.board.dayEndSent && !s.board.locked)
+                    return Fail("æ—¥ç»ˆç‰Œé˜µæœªé”å®š");
+
+                if (s.board.revealed == null || s.board.outcomes == null ||
+                    s.board.revealed.Length == 0 || s.board.revealed.Length != s.board.outcomes.Length)
+                    return Fail("ç‰Œé˜µæ•°æ®éæ³•");
+                if (!IsFinite(s.board.lastOutcome)) return Fail("ä¸Šä¸€æ¬¡ç¿»ç‰Œç»“æœéæ³•");
+                foreach (float value in s.board.outcomes)
+                    if (!IsFinite(value)) return Fail("ç¿»ç‰Œæ•°æ®éæ³•");
+
+                if (s.market.live == null || s.market.triggeredEventIds == null ||
+                    s.readers.channels == null || s.readers.waiting == null)
+                    return Fail("äº‹ä»¶æˆ–æ¶ˆæ¯æ•°æ®ç¼ºå¤±");
+
+                bool isAllIn = data.style == (int)Kurumi.Core.GameMode.Style.AllIn;
+                if (s.hasAllIn != isAllIn) return Fail("ALL IN å¿«ç…§æ¨¡å¼ä¸ä¸€è‡´");
+                if (isAllIn)
+                {
+                    var a = s.allIn;
+                    if (a == null || !IsFinite(a.countdown) || !IsFinite(a.tickTimer) ||
+                        !IsFinite(a.toastTimer) || a.countdown < 0f || a.tickTimer < 0f ||
+                        a.toastTimer < 0f || a.lineIndex < 0)
+                        return Fail("ALL IN è®¡æ—¶å¿«ç…§éæ³•");
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return Fail("A ä¾§å¿«ç…§è§£æå¤±è´¥ï¼š" + ex.Message);
             }
         }
 
         public static bool CanLoad(int slot, out string error)
         {
+            LastError = null;
+            if (!IsValidSlot(slot))
+            {
+                error = "éæ³•å­˜æ¡£æ§½ä½";
+                return false;
+            }
+
             GameSaveData data = Peek(slot);
             if (data == null)
             {
-                error = "´æµµ²»´æÔÚ»òÒÑËğ»µ";
+                error = "å­˜æ¡£ä¸å­˜åœ¨æˆ–å·²æŸå";
                 return false;
             }
 
-            if (!Validate(data))
+            if (!Validate(data) || !ValidateSnapshotEnvelope(data))
             {
-                error = LastError ?? "´æµµÊı¾İ²»ºÏ·¨";
-                return false;
-            }
-
-            if (string.IsNullOrEmpty(data.aState))
-            {
-                error = "¾É°æ´æµµ²»º¬ A ²àÊı¾İ£¨v1£©£¬ÎŞ·¨°²È«¶ÁÈ¡£¬Çë¿ªĞÂµµ";
-                return false;
-            }
-
-            if (!Kurumi.Economy.MarginAccount.ValidateState(data.marginState))
-            {
-                error = "´æµµÀïµÄ´û¿î / ¸Ü¸Ë×´Ì¬ÒÑËğ»µ";
-                return false;
-            }
-
-            if (!Kurumi.Core.AllModeEffects.ValidateState(data.allModeState))
-            {
-                error = "´æµµÀïµÄ ALL IN µÀ¾ß×´Ì¬ÒÑËğ»µ";
+                error = LastError ?? "å­˜æ¡£æ ¡éªŒå¤±è´¥";
                 return false;
             }
 
@@ -228,79 +286,153 @@ namespace Kurumi.Save
         public static bool Load(int slot)
         {
             LastError = null;
+
+            if (!IsValidSlot(slot))
+                return Fail("éæ³•å­˜æ¡£æ§½ä½");
             GameSaveData data = Peek(slot);
             if (data == null)
             {
-                Fail("´æµµ²»´æÔÚ»òÒÑËğ»µ");
+                Fail("å­˜æ¡£ä¸å­˜åœ¨æˆ–å·²æŸå");
                 return false;
             }
             return Apply(data);
         }
 
         /// <summary>
-        /// ¶ÁµµÇ°µÄÕûÌåĞ£Ñé£º°æ±¾¡¢ÌìÊı¡¢Ê±¼ä¡¢½ğ¶î¡¢³Ö²Ö¡¢´ò¹¤´ÎÊı¡¢±³°ü¸ñÊ½¡£
-        /// ÈÎºÎÒ»Ïî²»ºÏ·¨¶¼Ö±½Ó¾Ü¾ø£¬¾ø²»°Ñ°ëÌ×Êı¾İĞ´½øÕıÔÚÅÜµÄ¾ÖÃæ¡£
-        /// £¨A µÄ AStageSaveCoordinator Ò²ÊÇÕâ¸öË³Ğò£ºÏÈ Validate ÔÙ Restore£©
+        /// è¯»æ¡£å‰çš„æ•´ä½“æ ¡éªŒï¼šç‰ˆæœ¬ã€å¤©æ•°ã€æ—¶é—´ã€é‡‘é¢ã€æŒä»“ã€æ‰“å·¥æ¬¡æ•°ã€èƒŒåŒ…æ ¼å¼ã€‚
+        /// ä»»ä½•ä¸€é¡¹ä¸åˆæ³•éƒ½ç›´æ¥æ‹’ç»ï¼Œç»ä¸æŠŠåŠå¥—æ•°æ®å†™è¿›æ­£åœ¨è·‘çš„å±€é¢ã€‚
+        /// ï¼ˆA çš„ AStageSaveCoordinator ä¹Ÿæ˜¯è¿™ä¸ªé¡ºåºï¼šå…ˆ Validate å† Restoreï¼‰
         /// </summary>
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private static bool IsValidMoney(float value, bool allowZero = true)
+        {
+            if (!IsFinite(value) || value < 0f) return false;
+            if (!allowZero && value <= 0f) return false;
+
+            try
+            {
+                decimal converted = (decimal)value;
+                return allowZero ? converted >= 0m : converted > 0m;
+            }
+            catch (OverflowException)
+            {
+                return false;
+            }
+        }
+
+        private static bool ValidateItemLog(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return false;
+
+            try
+            {
+                var state = JsonUtility.FromJson<Kurumi.Core.ItemUsageLog.LogState>(json);
+                if (state == null || state.entries == null || state.entries.Count > 30)
+                    return false;
+
+                foreach (var entry in state.entries)
+                {
+                    if (entry == null || string.IsNullOrEmpty(entry.itemName) ||
+                        !IsFinite(entry.money) || entry.day < 0)
+                        return false;
+
+                    // å°è´¦å¯ä»¥æœ‰è´Ÿé‡‘é¢ï¼Œä½†é‡‘é¢å¿…é¡»å¯å®‰å…¨è½¬ä¸º decimalã€‚
+                    _ = (decimal)entry.money;
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public static bool Validate(GameSaveData data)
         {
-            if (data == null) return Fail("´æµµÄÚÈİÎª¿Õ");
-
+            if (data == null) return Fail("å­˜æ¡£å†…å®¹ä¸ºç©º");
             if (data.version != GameSaveData.CurrentVersion)
-                return Fail("´æµµ°æ±¾²»¼æÈİ£¬Çë¿ªÆôĞÂÓÎÏ·¡£");
+                return Fail("å­˜æ¡£ç‰ˆæœ¬ä¸å…¼å®¹ï¼Œè¯·å¼€å¯æ–°æ¸¸æˆï¼ˆå½“å‰ v" + GameSaveData.CurrentVersion + "ï¼‰");
 
-            if (!Kurumi.Core.GameMode.IsValidMode(data.modeDays, (Kurumi.Core.GameMode.Style)data.style))
-                return Fail("´æµµÄ£Ê½·Ç·¨£º" + data.modeDays + " Ìì / ·ç¸ñ " + data.style);
-
+            var style = (Kurumi.Core.GameMode.Style)data.style;
+            if (!Kurumi.Core.GameMode.IsValidMode(data.modeDays, style))
+                return Fail("å­˜æ¡£æ¨¡å¼éæ³•");
             if (!Kurumi.Core.GameMode.IsValidDay(data.day, data.modeDays))
-                return Fail("µÚ " + data.day + " Ìì³¬³ö " + Kurumi.Core.GameMode.Label(data.modeDays) + " Ä£Ê½µÄºÏ·¨·¶Î§");
-            if (data.timeMax != 12) return Fail("Ã¿ÈÕÊ±¼äÉÏÏŞ " + data.timeMax + " ²»·ûºÏÒªÇó");
+                return Fail("å­˜æ¡£æ—¥æœŸéæ³•");
+
+            // æ²¿ç”¨ç°æœ‰åŠ¨æ€æ—¶é—´æ¥å£ï¼Œå…¼å®¹ TT4 æ°¸ä¹…æ‰©å®¹ã€‚
+            if (!TimeController.IsValidDailyMax(data.timeMax, style))
+                return Fail("æ¯æ—¥æ—¶é—´ä¸Šé™éæ³•");
             if (data.timeRemaining < 0 || data.timeRemaining > data.timeMax)
-                return Fail("Ê£ÓàÊ±¼ä " + data.timeRemaining + " ²»ÔÚ 0~" + data.timeMax + " Ö®¼ä");
+                return Fail("å‰©ä½™æ—¶é—´éæ³•");
+            if (data.timeRemaining == 0 && !data.settled)
+                return Fail("æ—¶é—´è€—å°½ä½†å°šæœªå®Œæˆæ—¥ç»ˆ");
 
-            if (data.money < 0f) return Fail("ÏÖ½ğÎª¸º£º" + data.money);
-            if (data.debt < 0f) return Fail("Õ®ÎñÎª¸º£º" + data.debt);
+            if (!IsValidMoney(data.money)) return Fail("ç°é‡‘æ•°æ®éæ³•");
+            if (!IsValidMoney(data.debt)) return Fail("å€ºåŠ¡æ•°æ®éæ³•");
+            if (!IsValidMoney(data.stockPrice, false)) return Fail("è‚¡ä»·æ•°æ®éæ³•");
+            if (!IsValidMoney(data.stockInitial)) return Fail("è‚¡ç¥¨æˆæœ¬æ•°æ®éæ³•");
+            if (data.stockShares < 0) return Fail("æŒè‚¡æ•°é‡éæ³•");
             if (data.debtDay < 1 || data.debtDay > Kurumi.Core.GameMode.ToDueDay(data.modeDays))
-                return Fail("Õ®ÎñÌìÊı " + data.debtDay + " Ô½½ç");
-            if (data.workCount < 0 || data.workCount > 2) return Fail("´ò¹¤´ÎÊı " + data.workCount + " Ô½½ç");
-            if (data.stockPrice <= 0f) return Fail("¹É¼Û " + data.stockPrice + " ·ÇÕıÊı");
-            if (data.stockShares < 0) return Fail("³Ö¹ÉÊı " + data.stockShares + " Îª¸º");
-            if (data.backpackCapacity < 1) return Fail("±³°üÈİÁ¿ " + data.backpackCapacity + " ·Ç·¨");
-            if (data.usedCapacity < 0 || data.usedCapacity > data.backpackCapacity)
-                return Fail("±³°üÕ¼ÓÃ " + data.usedCapacity + " ³¬³öÈİÁ¿ " + data.backpackCapacity);
+                return Fail("å€ºåŠ¡æ—¥æœŸéæ³•");
+            if (data.workCount < 0 || data.workCount > 2)
+                return Fail("æ‰“å·¥æ¬¡æ•°éæ³•");
 
-            if (data.backpack != null)
+            if (data.backpackCapacity < 1) return Fail("èƒŒåŒ…å®¹é‡éæ³•");
+            if (data.usedCapacity < 0 || data.usedCapacity > data.backpackCapacity)
+                return Fail("èƒŒåŒ…å ç”¨éæ³•");
+            if (data.backpack == null) return Fail("ç¼ºå°‘èƒŒåŒ…æ•°æ®");
+
+            var names = new HashSet<string>();
+            foreach (string entry in data.backpack)
             {
-                foreach (string entry in data.backpack)
-                {
-                    if (!data.TryParseBackpack(entry, out string name, out int count) || count <= 0)
-                        return Fail("±³°üÌõÄ¿¸ñÊ½´íÎó£º" + entry);
-                    if (string.IsNullOrEmpty(name)) return Fail("±³°üÌõÄ¿È±ÉÙµÀ¾ßÃû£º" + entry);
-                }
+                if (!data.TryParseBackpack(entry, out string name, out int count))
+                    return Fail("èƒŒåŒ…æ¡ç›®æ ¼å¼é”™è¯¯");
+                if (string.IsNullOrWhiteSpace(name) || count <= 0)
+                    return Fail("èƒŒåŒ…é“å…·æ•°æ®éæ³•");
+                if (!names.Add(name)) return Fail("èƒŒåŒ…å­˜åœ¨é‡å¤é“å…·æ¡ç›®ï¼š" + name);
             }
+
+            if (string.IsNullOrWhiteSpace(data.aState)) return Fail("ç¼ºå°‘ A ä¾§å¿«ç…§");
+            if (string.IsNullOrWhiteSpace(data.allModeState)) return Fail("ç¼ºå°‘ç‰¹æ®Šæ•ˆæœå¿«ç…§");
+            if (!Kurumi.Core.AllModeEffects.ValidateState(data.allModeState))
+                return Fail("ç‰¹æ®Šæ•ˆæœå¿«ç…§éæ³•");
+            if (style == Kurumi.Core.GameMode.Style.AllIn && string.IsNullOrWhiteSpace(data.marginState))
+                return Fail("ç¼ºå°‘ ALL IN è´·æ¬¾å¿«ç…§");
+            if (!Kurumi.Economy.MarginAccount.ValidateState(data.marginState))
+                return Fail("è´·æ¬¾åŠæ æ†æ•°æ®éæ³•");
+            if (!ValidateItemLog(data.itemLogState)) return Fail("é“å…·ä½¿ç”¨å°è´¦éæ³•");
+            if (!Kurumi.Core.ItemDailyLimit.ValidateState(data.itemLimitState))
+                return Fail("é“å…·ä½¿ç”¨æ¬¡æ•°å¿«ç…§éæ³•");
+            if (!Kurumi.Economy.CreditEconomy.ValidateState(data.creditState))
+                return Fail("ä¿¡ç”¨ç‚¹åŠé˜¶æ®µæ ¡éªŒå¿«ç…§éæ³•");
+            if (!BackpackController.ValidateEffectState(data.backpackEffectState))
+                return Fail("èƒŒåŒ…ä¸´æ—¶æ•ˆæœå¿«ç…§éæ³•");
+
             return true;
         }
 
         private static bool Fail(string reason)
         {
             LastError = reason;
-            Debug.LogWarning("[Save] ´æµµĞ£ÑéÊ§°Ü£¬ÒÑ·ÅÆú¶Áµµ£º" + reason);
+            Debug.LogWarning("[Save] å­˜æ¡£æ ¡éªŒå¤±è´¥ï¼Œå·²æ”¾å¼ƒè¯»æ¡£ï¼š" + reason);
             return false;
         }
 
-        /// <summary>×î½üÒ»´ÎÊ§°ÜµÄÔ­Òò£¬½çÃæÄÃËüÌáÊ¾Íæ¼Ò£¨³É¹¦Ê±Çå¿Õ£©¡£</summary>
+        /// <summary>æœ€è¿‘ä¸€æ¬¡å¤±è´¥çš„åŸå› ï¼Œç•Œé¢æ‹¿å®ƒæç¤ºç©å®¶ï¼ˆæˆåŠŸæ—¶æ¸…ç©ºï¼‰ã€‚</summary>
         public static string LastError { get; private set; }
 
         /// <summary>
-        /// ¶ÁµµÒªµÈĞÂ³¡¾°ËùÓĞ Start ÅÜÍêÔÙĞ´Êı¾İ£¬·ñÔò»á±» Start ÀïµÄ³õÊ¼»¯¸²¸Ç
-        /// £¨ÀıÈç WorkController ÔÚ Start Àï°Ñ´ò¹¤´ÎÊıÖØÖÃ³ÉÉÏÏŞ£©¡£
+        /// è¯»æ¡£è¦ç­‰æ–°åœºæ™¯æ‰€æœ‰ Start è·‘å®Œå†å†™æ•°æ®ï¼Œå¦åˆ™ä¼šè¢« Start é‡Œçš„åˆå§‹åŒ–è¦†ç›–
+        /// ï¼ˆä¾‹å¦‚ WorkController åœ¨ Start é‡ŒæŠŠæ‰“å·¥æ¬¡æ•°é‡ç½®æˆä¸Šé™ï¼‰ã€‚
         /// </summary>
-        /// <summary>Õâ´Î½øÓÎÏ·³¡¾°ÊÇ¶Áµµ£¬±ğ°Ñ A/B ¾²Ì¬×´Ì¬µ±ĞÂ¾ÖÇåµô¡£</summary>
-        public static bool PendingRestore;
-
         public static void LoadDeferred(int slot)
         {
             PendingRestore = true;
+            Time.timeScale = 0f;
             var go = new GameObject("[SaveLoader]");
             UnityEngine.Object.DontDestroyOnLoad(go);
             go.AddComponent<SaveLoaderHost>().slot = slot;
@@ -312,11 +444,32 @@ namespace Kurumi.Save
 
             private System.Collections.IEnumerator Start()
             {
+                // ç­‰å¾…åœºæ™¯ Start åˆå§‹åŒ–ï¼Œæš‚åœå®é™…æ¸¸æˆæ—¶é—´ã€‚
                 yield return null;
                 yield return null;
-                Load(slot);
-                PendingRestore = false;
+
+                bool success = false;
+                try
+                {
+                    success = Load(slot);
+                }
+                catch (Exception ex)
+                {
+                    Fail("åœºæ™¯è¯»æ¡£å¼‚å¸¸ï¼š" + ex.Message);
+                    Debug.LogException(ex);
+                }
+                finally
+                {
+                    PendingRestore = false;
+                }
+
+                Time.timeScale = 1f;
                 UnityEngine.Object.Destroy(gameObject);
+                if (!success)
+                {
+                    Debug.LogError("[Save] åœºæ™¯è¯»æ¡£å¤±è´¥ï¼š" + (LastError ?? "æœªçŸ¥é”™è¯¯"));
+                    MenuReturn.LoadMainMenu(false);
+                }
             }
         }
 
@@ -328,7 +481,7 @@ namespace Kurumi.Save
             {
                 string path = PathFor(i);
                 if (!File.Exists(path)) continue;
-                if (!CanLoad(i, out _)) continue;   // Q13£º°´ĞŞ¸ÄÊ±¼äÌôµ½µÄ¿ÉÄÜÊÇ»µµµ/¾Éµµ
+                if (!CanLoad(i, out _)) continue;   // Q13ï¼šæŒ‰ä¿®æ”¹æ—¶é—´æŒ‘åˆ°çš„å¯èƒ½æ˜¯åæ¡£/æ—§æ¡£
 
                 DateTime time = File.GetLastWriteTime(path);
                 if (time > bestTime)
@@ -341,8 +494,8 @@ namespace Kurumi.Save
         }
 
         /// <summary>
-        /// ±£´æÊ±¸ÃĞ´ÄÄ¸ö²Û£ºÓÅÏÈµÚÒ»¸ö¿Õ²Û£¬Èı¸ö¶¼ÂúÁË²Å¸²¸Ç×î½ü±£´æµÄÄÇ¸ö¡£
-        /// £¨ÔİÍ£²Ëµ¥µÄ¡¸±£´æ½ø¶È¡¹²»ÔÙ¹Ì¶¨Ğ´²ÛÎ» 1£©
+        /// ä¿å­˜æ—¶è¯¥å†™å“ªä¸ªæ§½ï¼šä¼˜å…ˆç¬¬ä¸€ä¸ªç©ºæ§½ï¼Œä¸‰ä¸ªéƒ½æ»¡äº†æ‰è¦†ç›–æœ€è¿‘ä¿å­˜çš„é‚£ä¸ªã€‚
+        /// ï¼ˆæš‚åœèœå•çš„ã€Œä¿å­˜è¿›åº¦ã€ä¸å†å›ºå®šå†™æ§½ä½ 1ï¼‰
         /// </summary>
         public static int NextSaveSlot()
         {
@@ -353,15 +506,18 @@ namespace Kurumi.Save
             return latest > 0 ? latest : 1;
         }
 
-        // ©¤©¤ ²É¼¯ / »¹Ô­ ©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
+        // â”€â”€ é‡‡é›† / è¿˜åŸ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
         private static GameSaveData Capture()
         {
             PlayerModel player = GameRoot.CurrentPlayer;
-            if (player == null) return null;
+            if (player == null || player.Stock == null) return null;
 
             var data = new GameSaveData
             {
+                modeDays = Kurumi.Core.GameMode.Selected,
+                style = (int)Kurumi.Core.GameMode.CurrentStyle,
+
                 day = CurrentDay(),
                 money = (float)player.Money,
                 workCount = WorkCount(),
@@ -371,6 +527,11 @@ namespace Kurumi.Save
             };
 
             TimeController clock = TimeController.Instance;
+            if (clock == null || StockController.Instance == null ||
+                WorkController.Instance == null || BackpackController.Instance == null ||
+                UnityEngine.Object.FindAnyObjectByType<DebtController>() == null ||
+                UnityEngine.Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>() == null)
+                throw new InvalidOperationException("å­˜æ¡£æ‰€éœ€æ¸¸æˆç»„ä»¶å°šæœªåˆå§‹åŒ–");
             if (clock != null)
             {
                 data.timeRemaining = clock.Remaining;
@@ -389,16 +550,17 @@ namespace Kurumi.Save
 
             foreach (BackpackItemData item in player.Backpack)
             {
-                if (item == null || item.itemData == null || item.count <= 0) continue;
+                if (item == null || item.itemData == null || item.count <= 0)
+                    throw new InvalidOperationException("èƒŒåŒ…å­˜åœ¨éæ³•é“å…·æ¡ç›®");
                 data.AddBackpack(item.itemData.itemName, item.count);
             }
 
-            // ±³°üÈİÁ¿£¨º¬À©ÈİµÀ¾ß¼Ó³É£©ÓëÊµ¼ÊÕ¼ÓÃ¡¢µÀ¾ßÌ¨ÕË
+            // èƒŒåŒ…å®¹é‡ï¼ˆå«æ‰©å®¹é“å…·åŠ æˆï¼‰ä¸å®é™…å ç”¨ã€é“å…·å°è´¦
             data.backpackCapacity = player.BackpackCapacity;
             data.usedCapacity = player.UsedCapacity;
             data.itemLogState = Kurumi.Core.ItemUsageLog.CaptureState();
 
-            // A ²à¿ìÕÕ£¨»Ø¹ö±¸·İÒ²¿¿Ëü£©
+            // A ä¾§å¿«ç…§ï¼ˆå›æ»šå¤‡ä»½ä¹Ÿé å®ƒï¼‰
             AStageSaveCoordinator stage = FindStage();
             if (stage != null && stage.CanCapture && stage.TryCaptureJson(out string aJson))
                 data.aState = aJson;
@@ -406,94 +568,335 @@ namespace Kurumi.Save
             return data;
         }
 
+        private static bool ValidateTransactionData(
+            GameSaveData data,
+            AStageSaveCoordinator stage)
+        {
+            if (!Validate(data) || !ValidateSnapshotEnvelope(data))
+                return false;
+
+            if (stage == null)
+                return Fail("ç¼ºå°‘ A ä¾§å­˜æ¡£åè°ƒå™¨");
+            if (BackpackController.Instance == null)
+                return Fail("ç¼ºå°‘èƒŒåŒ…æ§åˆ¶å™¨");
+
+            if (string.IsNullOrEmpty(data.aState))
+                return Fail("ç¼ºå°‘ A ä¾§å­˜æ¡£æ•°æ®");
+
+            var style = (Kurumi.Core.GameMode.Style)data.style;
+
+            // ä½¿ç”¨å­˜æ¡£æ‰€å±æ¨¡å¼è¿›è¡Œæ ¡éªŒã€‚
+            if (!stage.ValidateJson(
+                data.aState,
+                data.day,
+                data.modeDays,
+                style))
+            {
+                return Fail("A ä¾§å¿«ç…§æ ¡éªŒå¤±è´¥");
+            }
+
+            // æ£€æŸ¥åŒæ–¹æ—¥ç»ˆçŠ¶æ€æ˜¯å¦ä¸€è‡´ã€‚
+            if (!stage.ValidateDayEnd(data.aState, data.settled))
+            {
+                return Fail("Aã€B æ—¥ç»ˆçŠ¶æ€ä¸ä¸€è‡´");
+            }
+
+            var snapshot =
+                JsonUtility.FromJson<AStageSaveCoordinator.Snapshot>(
+                    data.aState);
+
+            if (snapshot == null || snapshot.time == null)
+                return Fail("ç¼ºå°‘æ—¶é—´å¿«ç…§");
+
+            // æ£€æŸ¥åŒæ–¹è¡ŒåŠ¨æ—¶é—´æ˜¯å¦ä¸€è‡´ã€‚
+            if (snapshot.time.remaining != data.timeRemaining ||
+                snapshot.time.dailyMax != data.timeMax)
+            {
+                return Fail("Aã€B è¡ŒåŠ¨æ—¶é—´æ•°æ®ä¸ä¸€è‡´");
+            }
+
+            if (!Kurumi.Economy.MarginAccount.ValidateState(
+                data.marginState))
+            {
+                return Fail("è´·æ¬¾åŠæ æ†çŠ¶æ€æ— æ•ˆ");
+            }
+
+            if (!Kurumi.Core.AllModeEffects.ValidateState(
+                data.allModeState))
+            {
+                return Fail("ALL IN ç‰¹æ®Šæ•ˆæœçŠ¶æ€æ— æ•ˆ");
+            }
+
+            // æ£€æŸ¥è´·æ¬¾ç»„ä»¶ã€‚
+            if ((!string.IsNullOrEmpty(data.marginState) ||
+                style == Kurumi.Core.GameMode.Style.AllIn) &&
+                Kurumi.Economy.MarginAccount.Instance == null)
+            {
+                return Fail("åœºæ™¯ç¼ºå°‘è´·æ¬¾åŠæ æ†ç»„ä»¶");
+            }
+
+            // æ£€æŸ¥å¾…ç”Ÿæ•ˆæŠ•èµ„é“å…·æ˜¯å¦å­˜åœ¨ã€‚
+            if (!string.IsNullOrEmpty(data.investmentState))
+            {
+                if (InvestmentItemResolver.Instance == null)
+                    return Fail("ç¼ºå°‘æŠ•èµ„é“å…·å¤„ç†ç»„ä»¶");
+
+                var dic = ItemsDic.Instance;
+
+                var item = dic != null
+                    ? dic.GetItemByName(data.investmentState)
+                    : null;
+
+                if (item == null)
+                    return Fail("å¾…ç”Ÿæ•ˆæŠ•èµ„é“å…·ä¸å­˜åœ¨");
+
+                if (item.effect != ItemEffect.Insurance &&
+                    item.effect != ItemEffect.StopLoss &&
+                    item.effect != ItemEffect.Leverage)
+                {
+                    return Fail("å¾…ç”Ÿæ•ˆæŠ•èµ„é“å…·ç±»å‹é”™è¯¯");
+                }
+            }
+
+            // ä½¿ç”¨é“å…·å®é™…å°ºå¯¸å¤æ ¸èƒŒåŒ…å ç”¨ï¼Œä¸ä¿¡ä»»å­˜æ¡£çš„å ç”¨æ•°å€¼ã€‚
+            long actualUsed = 0;
+            foreach (string entry in data.backpack)
+            {
+                if (!data.TryParseBackpack(entry, out string name, out int count))
+                    return Fail("èƒŒåŒ…æ•°æ®æ ¼å¼é”™è¯¯");
+                if (name == RetiredMailTicket) return Fail("å­˜æ¡£ä»å«å·²ä¸‹çº¿é“å…·ï¼š" + name);
+
+                var template = ItemsDic.Instance != null
+                    ? ItemsDic.Instance.GetItemByName(name) : null;
+                if (template == null || template.size < 0)
+                    return Fail("å­˜æ¡£é“å…·ä¸å­˜åœ¨æˆ–å°ºå¯¸éæ³•ï¼š" + name);
+                actualUsed += (long)template.size * count;
+                if (actualUsed > data.backpackCapacity)
+                    return Fail("é“å…·å®é™…å ç”¨è¶…è¿‡èƒŒåŒ…å®¹é‡");
+            }
+            if (actualUsed != data.usedCapacity)
+                return Fail("èƒŒåŒ…å®é™…å ç”¨ä¸å­˜æ¡£ä¸ä¸€è‡´");
+
+            return true;
+        }
+
         private static bool Apply(GameSaveData data)
         {
-            if (!Validate(data)) return false;
-
-            // Q01£ºÏÈ°ÑÄ£Ê½»Ö¸´»Ø´æµµÀïµÄÄÇÒ»µµ£¬·ñÔò³¡¾°ÀïµÄ³õÊ¼»¯»á°´µ±Ç°Ñ¡ÔñÅÜ
-            if (!Kurumi.Core.GameMode.TryRestoreRunMode(data.modeDays, (Kurumi.Core.GameMode.Style)data.style))
-                return Fail("´æµµÀïµÄÄ£Ê½ÎŞ·¨»Ö¸´");
-
             PlayerModel player = GameRoot.CurrentPlayer;
-            if (player == null)
+
+            AStageSaveCoordinator stage = FindStage();
+            AInteractionGate gate = FindGate();
+
+            if (player == null || player.Stock == null ||
+                stage == null || gate == null)
             {
-                Debug.LogWarning("[Save] ³¡¾°»¹Ã»³õÊ¼»¯£¨GameRoot Ã»ÓĞ PlayerModel£©£¬ÎŞ·¨¶Áµµ¡£");
-                return false;
+                return Fail("æ¸¸æˆç³»ç»Ÿå°šæœªå®Œæˆåˆå§‹åŒ–");
             }
 
-            // ©¤©¤ A ²à¿ìÕÕÏÈĞĞĞ£Ñé£ºÌìÊı±ØĞëºÍ B ²à´æµµÒ»ÖÂ£¬·ñÔòËµÃ÷Ğ´»µÁË ©¤©¤
-            AStageSaveCoordinator stage = FindStage();
-            if (stage == null) return Fail("³¡¾°ÀïÃ»ÓĞ AStateSystem£¨AStageSaveCoordinator£©£¬ÎŞ·¨°²È«¶Áµµ");
-            if (string.IsNullOrEmpty(data.aState)) return Fail("´æµµÈ±ÉÙ A ²à¿ìÕÕ£¨v1 ¾É´æµµ£©£¬Çë¿ªĞÂµµ");
-            if (!stage.ValidateJson(data.aState, data.day))
-                return Fail("A ²à¿ìÕÕ·Ç·¨£¬»òÓë´æµµÌìÊı " + data.day + " ²»Ò»ÖÂ");
+            if (gate.IsRestoring ||
+                stage.RestoreFailedIrrecoverably)
+            {
+                return Fail("å½“å‰æ— æ³•æ‰§è¡Œè¯»æ¡£");
+            }
 
-            // ©¤©¤ »Ø¹öÓÃ±¸·İ£¨B ²àÊı¾İ + A ²à¿ìÕÕ£©©¤©¤
-            GameSaveData backup = Capture();
+            GameSaveData backup;
 
-            AInteractionGate gate = FindGate();
-            if (gate != null) gate.SetRestoring(true);
-
+            // ç¬¬ä¸€é˜¶æ®µï¼šæ ¡éªŒç›®æ ‡å­˜æ¡£ï¼Œå¹¶æ•è·å›æ»šå¤‡ä»½ã€‚
             try
             {
-                // 1. B ²àÊı¾İ£¨Ê±¼ä²»ÔÙÓÃ ResetDay/TrySpend ÖØÑİ£¬È«²¿½»¸ø A ¿ìÕÕ£©
-                ApplyOwn(data, player);
-
-                // 2. A ²àÊı¾İ£¨Ê±¼ä / ÅÆÕó / ÊĞ³¡ÊÂ¼ş / ÔÄ¶ÁÆ÷£¬Ö±½ÓĞ´×´Ì¬²»·¢ÊÂ¼ş£©
-                if (!stage.TryRestoreJson(data.aState, data.day))
-                {
-                    Debug.LogWarning("[Save] A ²à»Ö¸´Ê§°Ü£¬»Ø¹öË«·½Êı¾İ¡­");
-
-                    if (backup != null)
-                    {
-                        ApplyOwn(backup, player);
-                        if (!string.IsNullOrEmpty(backup.aState)) stage.TryRestoreJson(backup.aState, backup.day);
-                    }
-
-                    Debug.LogWarning("[Save] ¶ÁµµÊ§°Ü£¬ÒÑ»Ø¹öµ½¶ÁµµÇ°µÄ×´Ì¬¡£");
+                if (!ValidateTransactionData(data, stage))
                     return false;
+
+                // ä¸å…è®¸ç›´æ¥åœ¨é”™è¯¯æ¨¡å¼çš„åœºæ™¯ä¸­æ¢å¤ã€‚
+                if (data.modeDays != Kurumi.Core.GameMode.Selected ||
+                    data.style != (int)Kurumi.Core.GameMode.CurrentStyle)
+                {
+                    return Fail("è¯·è¿”å›ä¸»èœå•è¯»å–ä¸åŒæ¨¡å¼çš„å­˜æ¡£");
                 }
 
-                // 3. ALL IN ×ÓÏµÍ³£¨Q01 / Q10 / Q11£©
-                ApplySubsystems(data);
+                if (!stage.CanCapture)
+                {
+                    return Fail("è¯·ç»“æŸé˜…è¯»ã€æ‰“å·¥ç­‰æ“ä½œåå†è¯»å–å­˜æ¡£");
+                }
 
-                Debug.Log("[Save] ÒÑ¶Áµµ£ºµÚ " + data.day + " Ìì£¬ÏÖ½ğ " + data.money.ToString("0.00"));
+                backup = Capture();
+
+                if (backup == null ||
+                    string.IsNullOrEmpty(backup.aState))
+                {
+                    return Fail("æ— æ³•å»ºç«‹è¯»æ¡£å‰å¤‡ä»½");
+                }
+
+                // è¡¥å…¨è´·æ¬¾ã€æŠ•èµ„é“å…·ã€ALL IN ç‰¹æ®Šæ•ˆæœç­‰çŠ¶æ€ã€‚
+                CaptureSubsystems(backup);
+
+                if (!ValidateTransactionData(backup, stage))
+                {
+                    return Fail("è¯»æ¡£å‰å¤‡ä»½æ ¡éªŒå¤±è´¥ï¼Œå·²å–æ¶ˆè¯»æ¡£");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[Save] è¯»æ¡£å‡†å¤‡å¤±è´¥ï¼š" + ex);
+
+                return Fail("è¯»æ¡£å‡†å¤‡å¤±è´¥ï¼š" + ex.Message);
+            }
+
+            bool previousLock = gate.IsRestoring;
+
+            // ç¬¬äºŒé˜¶æ®µï¼šæ­£å¼æ‰§è¡Œè¯»æ¡£ã€‚
+            try
+            {
+                gate.SetRestoring(true);
+
+                RestoreTransaction(data, player, stage);
+
+                gate.SetRestoring(previousLock);
+
+                LastError = null;
+
+                Debug.Log(
+                    "[Save] å·²æˆåŠŸè¯»å–ç¬¬ " +
+                    data.day + " å¤©çš„å­˜æ¡£");
+
                 return true;
             }
-            finally
+            catch (Exception ex)
             {
-                if (gate != null) gate.SetRestoring(false);
+                Debug.LogError("[Save] è¯»æ¡£å¤±è´¥ï¼š" + ex);
+
+                // ç¬¬ä¸‰é˜¶æ®µï¼šå‘ç”Ÿå¼‚å¸¸æ—¶æ¢å¤è¯»æ¡£å‰çš„çŠ¶æ€ã€‚
+                try
+                {
+                    gate.SetRestoring(true);
+
+                    if (stage.RestoreFailedIrrecoverably)
+                    {
+                        throw new InvalidOperationException(
+                            "A ä¾§å·²æ— æ³•å®‰å…¨æ¢å¤");
+                    }
+
+                    RestoreTransaction(backup, player, stage);
+
+                    gate.SetRestoring(previousLock);
+
+                    Debug.LogWarning(
+                        "[Save] å·²å›æ»šè‡³è¯»æ¡£å‰çŠ¶æ€");
+
+                    return Fail("è¯»æ¡£å¤±è´¥ï¼Œå·²æ¢å¤åŸæœ‰è¿›åº¦");
+                }
+                catch (Exception rollbackEx)
+                {
+                    // å›æ»šä¹Ÿå¤±è´¥æ—¶ï¼Œä¸å…è®¸ç»§ç»­æ“ä½œæ®‹ç¼ºçš„æ¸¸æˆçŠ¶æ€ã€‚
+                    try
+                    {
+                        gate.SetRestoring(true);
+                    }
+                    catch (Exception lockEx)
+                    {
+                        Debug.LogError(lockEx);
+                    }
+
+                    Time.timeScale = 0f;
+
+                    Debug.LogError(
+                        "[Save] å›æ»šå¤±è´¥ï¼š" + rollbackEx);
+
+                    return Fail(
+                        "è¯»æ¡£åŠå›æ»šå‡å¤±è´¥ï¼Œè¯·è¿”å›ä¸»èœå•");
+                }
             }
+        }
+
+        private static void RestoreTransaction(
+            GameSaveData data,
+            PlayerModel player,
+            AStageSaveCoordinator stage)
+        {
+            // å…ˆæ¢å¤ä¿¡ç”¨ç‚¹å’Œæ ¡éªŒç›®æ ‡ï¼Œåç»­èµ„é‡‘/å€ºåŠ¡é€šçŸ¥æ‰èƒ½åˆ·æ–°æ­£ç¡®æ•°å€¼ã€‚
+            if (!Kurumi.Economy.CreditEconomy.TryRestoreState(data.creditState))
+                throw new InvalidOperationException("ä¿¡ç”¨ç‚¹åŠé˜¶æ®µæ ¡éªŒæ¢å¤å¤±è´¥");
+
+            // 1. æ¢å¤ç©å®¶èµ„é‡‘ã€æŒä»“ã€å€ºåŠ¡åŠèƒŒåŒ…ã€‚
+            ApplyOwn(data, player);
+
+            // 2. æ¢å¤ ALL IN ç‰¹æ®Šæ•ˆæœåŠå…¶ä»–å­ç³»ç»Ÿã€‚
+            ApplySubsystems(data);
+
+            // 3. æ¢å¤è¡ŒåŠ¨æ—¶é—´ã€äº‹ä»¶ã€ç‰Œé˜µã€é˜…è¯»å™¨ã€
+            //    ALL IN å€’è®¡æ—¶åŠç›¸å…³ç•Œé¢ã€‚
+            if (!stage.TryRestoreJson(
+                data.aState,
+                data.day,
+                data.modeDays,
+                (Kurumi.Core.GameMode.Style)data.style))
+            {
+                throw new InvalidOperationException(
+                    "A ä¾§å¿«ç…§æ¢å¤å¤±è´¥");
+            }
+
+            // åœ¨ A ä¾§æ¢å¤ç»“æŸåè¿˜åŸä½¿ç”¨æ¬¡æ•°ï¼›å›æ»šä¹Ÿæ‰§è¡ŒåŒä¸€æµç¨‹ã€‚
+            if (!Kurumi.Core.ItemDailyLimit.TryRestoreState(data.itemLimitState))
+                throw new InvalidOperationException("é“å…·ä½¿ç”¨æ¬¡æ•°æ¢å¤å¤±è´¥");
+
+            // A ä¾§çš„ freeReadsLeft ç­‰å­—æ®µå·²ç»ç”± A å¿«ç…§æ¢å¤ã€‚
+            // æ­¤å¤„åªæ¢å¤ B ä¾§å…¼å®¹æ¥å£çš„ç‹¬ç«‹ä¸´æ—¶çŠ¶æ€ã€‚
+            var backpack = BackpackController.Instance;
+            if (backpack == null || !backpack.TryRestoreEffectState(data.backpackEffectState))
+                throw new InvalidOperationException("èƒŒåŒ…ä¸´æ—¶æ•ˆæœæ¢å¤å¤±è´¥");
         }
 
         private static void ApplySubsystems(GameSaveData data)
         {
+            // æ¢å¤è´·æ¬¾å’Œæ æ†çŠ¶æ€ã€‚
             var margin = Kurumi.Economy.MarginAccount.Instance;
-            if (margin != null) margin.RestoreState(data.marginState);
 
-            Kurumi.Core.AllModeEffects.RestoreState(data.allModeState);
-
-            InvestmentItemResolver invest = InvestmentItemResolver.Instance;
-            if (invest != null) invest.TryRestoreState(data.investmentState);
-
-            var allIn = UnityEngine.Object.FindAnyObjectByType<Kurumi.UI.AllInMode>();
-            if (allIn != null && Kurumi.Core.GameMode.IsAllIn && !string.IsNullOrEmpty(data.allInState))
+            if (margin != null)
             {
-                try
+                if (string.IsNullOrEmpty(data.marginState))
                 {
-                    var state = JsonUtility.FromJson<Kurumi.UI.AllInMode.State>(data.allInState);
-                    if (allIn.ValidateState(state)) allIn.RestoreState(state);
+                    margin.ResetForNewGame();
                 }
-                catch (Exception e)
+                else if (!margin.RestoreState(data.marginState))
                 {
-                    Debug.LogWarning("[Save] ALL IN ×´Ì¬»Ö¸´Ê§°Ü£º" + e.Message);
+                    throw new InvalidOperationException(
+                        "è´·æ¬¾åŠæ æ†çŠ¶æ€æ¢å¤å¤±è´¥");
                 }
             }
+            else if (!string.IsNullOrEmpty(data.marginState))
+            {
+                throw new InvalidOperationException(
+                    "è´·æ¬¾åŠæ æ†ç»„ä»¶ä¸å­˜åœ¨");
+            }
+
+            // æ¢å¤ ALL IN ç‰¹æ®Šæ•ˆæœã€‚
+            Kurumi.Core.AllModeEffects.RestoreState(
+                data.allModeState);
+
+            // æ¢å¤ç­‰å¾…ä¸‹ä¸€æ¬¡ç¿»ç‰Œç”Ÿæ•ˆçš„æŠ•èµ„é“å…·ã€‚
+            var invest = InvestmentItemResolver.Instance;
+
+            if (invest != null)
+            {
+                if (!invest.TryRestoreState(data.investmentState))
+                {
+                    throw new InvalidOperationException(
+                        "æŠ•èµ„é“å…·çŠ¶æ€æ¢å¤å¤±è´¥");
+                }
+            }
+            else if (!string.IsNullOrEmpty(data.investmentState))
+            {
+                throw new InvalidOperationException(
+                    "æŠ•èµ„é“å…·å¤„ç†ç»„ä»¶ä¸å­˜åœ¨");
+            }
+
+            // ALL IN å€’è®¡æ—¶ç”± A ä¾§å¿«ç…§ç»Ÿä¸€æ¢å¤ã€‚
+            // æ­¤å¤„ä¸å†é‡å¤è°ƒç”¨ AllInMode.RestoreStateã€‚
         }
 
         /// <summary>
-        /// Ö»»Ö¸´ B ×Ô¼º¸ºÔğµÄÊı¾İ¡£¿ÌÒâ²»Åö TimeController£º
-        /// Ê±¼äÊôÓÚ A ¿ìÕÕ£¬ÓÃ ResetDay/TrySpend Ğ´»á´¥·¢ DayStarted/TimeSpent£¬°ÑÈÕ³õºÍÊÂ¼şÖØÑİÒ»±é¡£
+        /// åªæ¢å¤ B è‡ªå·±è´Ÿè´£çš„æ•°æ®ã€‚åˆ»æ„ä¸ç¢° TimeControllerï¼š
+        /// æ—¶é—´å±äº A å¿«ç…§ï¼Œç”¨ ResetDay/TrySpend å†™ä¼šè§¦å‘ DayStarted/TimeSpentï¼ŒæŠŠæ—¥åˆå’Œäº‹ä»¶é‡æ¼”ä¸€éã€‚
         /// </summary>
         private static void ApplyOwn(GameSaveData data, PlayerModel player)
         {
@@ -503,6 +906,8 @@ namespace Kurumi.Save
             player.Stock.price = (decimal)data.stockPrice;
             player.Stock.has = data.stockShares;
             player.Stock.initial = (decimal)data.stockInitial;
+            // ä½¿ç”¨ PlayerModel çš„å…¬å¼€ setter é€šçŸ¥æŒä»“ç•Œé¢åˆ·æ–°ã€‚
+            player.Stock = player.Stock;
 
             StockController trade = StockController.Instance;
             if (trade != null) trade.RestoreSettled(data.settled);
@@ -521,17 +926,17 @@ namespace Kurumi.Save
                 {
                     if (!data.TryParseBackpack(entry, out string itemName, out int count)) continue;
 
-                    // ÒÑÏÂÏßµÄµÀ¾ß£º¾É´æµµÀï¿ÉÄÜ»¹´ø×Å£¬¶ÁµµÊ±Ö±½Ó¶ªÆú£¬±ÜÃâ°×Õ¼µÀ¾ßÀ¸
+                    // å·²ä¸‹çº¿çš„é“å…·ï¼šæ—§å­˜æ¡£é‡Œå¯èƒ½è¿˜å¸¦ç€ï¼Œè¯»æ¡£æ—¶ç›´æ¥ä¸¢å¼ƒï¼Œé¿å…ç™½å é“å…·æ 
                     if (itemName == RetiredMailTicket)
                     {
-                        Debug.Log("[Save] ¶ªÆúÒÑÏÂÏßµÀ¾ß£º" + itemName + " x" + count);
+                        Debug.Log("[Save] ä¸¢å¼ƒå·²ä¸‹çº¿é“å…·ï¼š" + itemName + " x" + count);
                         continue;
                     }
 
                     ItemData template = dic != null ? dic.GetItemByName(itemName) : null;
                     if (template == null)
                     {
-                        Debug.LogWarning("[Save] ´æµµÀïµÄµÀ¾ßÕÒ²»µ½£º" + itemName);
+                        Debug.LogWarning("[Save] å­˜æ¡£é‡Œçš„é“å…·æ‰¾ä¸åˆ°ï¼š" + itemName);
                         continue;
                     }
 
@@ -542,7 +947,8 @@ namespace Kurumi.Save
             player.BackpackCapacity = data.backpackCapacity >= 1
                 ? data.backpackCapacity
                 : PlayerModel.DefaultCapacity;
-            player.UsedCapacity = Math.Max(0, data.usedCapacity);
+            // è¯¥æ•°å€¼å·²é€šè¿‡èµ„æºå°ºå¯¸ä¸æ•°é‡å¤æ ¸ã€‚
+            player.UsedCapacity = data.usedCapacity;
 
             Kurumi.Core.ItemUsageLog.RestoreState(data.itemLogState);
 
@@ -567,7 +973,7 @@ namespace Kurumi.Save
             return work != null ? work.WorkCount : 0;
         }
 
-        /// <summary>Ö±½ÓĞ´ ledger.Day£¬È»ºóÊÖ¶¯·¢Ò»´Î NewDayStarted£¬ÈÃÌìÊı UI Ë¢ĞÂ¡£</summary>
+        /// <summary>ç›´æ¥å†™ ledger.Dayï¼Œç„¶åæ‰‹åŠ¨å‘ä¸€æ¬¡ NewDayStartedï¼Œè®©å¤©æ•° UI åˆ·æ–°ã€‚</summary>
         private static void ApplyDay(int day)
         {
             ApplyDay(day, false);
@@ -576,22 +982,10 @@ namespace Kurumi.Save
         private static void ApplyDay(int day, bool settled)
         {
             var bridge = UnityEngine.Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
-            if (bridge == null) return;
+            if (bridge == null)
+                throw new InvalidOperationException("ç¼ºå°‘ GameBridgeï¼Œæ— æ³•æ¢å¤æ—¥æœŸ");
 
             bridge.RestoreDayState(day, settled);
-            if (true) return;
-
-            FieldInfo ledgerField = bridge.GetType().GetField("ledger", BindingFlags.Instance | BindingFlags.NonPublic);
-            object ledger = ledgerField?.GetValue(bridge);
-            if (ledger == null) return;
-
-            PropertyInfo dayProperty = ledger.GetType().GetProperty("Day");
-            FieldInfo dayField = ledger.GetType().GetField("<Day>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
-            if (dayField != null) dayField.SetValue(ledger, day);
-            else if (dayProperty != null) dayProperty.SetValue(ledger, day);
-
-            FieldInfo startedEvent = bridge.GetType().GetField("NewDayStarted", BindingFlags.Instance | BindingFlags.NonPublic);
-            (startedEvent?.GetValue(bridge) as Action<int>)?.Invoke(day);
         }
     }
 }

@@ -7,29 +7,29 @@ using UnityEngine.UI;
 
 namespace Kurumi.UI
 {
-    /// <summary>¿ªÊ¼²Ëµ¥£ºĞÂÓÎÏ· / ¼ÌĞø / ¶Áµµ / ÍË³ö£¬ÒÔ¼°¶Áµµ²ÛÎ»µÄÕ¹Ê¾ÓëÉ¾³ıÈë¿Ú¡£</summary>
+    /// <summary>å¼€å§‹èœå•ï¼šæ–°æ¸¸æˆ / ç»§ç»­ / è¯»æ¡£ / é€€å‡ºï¼Œä»¥åŠè¯»æ¡£æ§½ä½çš„å±•ç¤ºä¸åˆ é™¤å…¥å£ã€‚</summary>
     public class MainMenu : MonoBehaviour
     {
-        [Header("°´Å¥")]
+        [Header("æŒ‰é’®")]
         [SerializeField] private Button newGameButton;
         [SerializeField] private Button continueButton;
         [SerializeField] private Button loadButton;
         [SerializeField] private Button quitButton;
 
-        [Header("ÎÄ±¾")]
+        [Header("æ–‡æœ¬")]
         [SerializeField] private TMP_Text continueLabel;
         [SerializeField] private TMP_Text hintText;
 
-        [Header("¶Áµµ²ÛÎ»")]
+        [Header("è¯»æ¡£æ§½ä½")]
         [SerializeField] private GameObject slotPanel;
         [SerializeField] private Button[] slotButtons = new Button[SaveSystem.SlotCount];
         [SerializeField] private TMP_Text[] slotLabels = new TMP_Text[SaveSystem.SlotCount];
         [SerializeField] private Button closeSlotButton;
 
-        [Header("Í¨¹Øºó»»ÓÃµÄ±³¾°")]
-        [Tooltip("Ö÷²Ëµ¥±³¾°Í¼(Æ½Ê±ÓÃ³¡¾°Àï°ÚºÃµÄÄÇÕÅ)")]
+        [Header("é€šå…³åæ¢ç”¨çš„èƒŒæ™¯")]
+        [Tooltip("ä¸»èœå•èƒŒæ™¯å›¾(å¹³æ—¶ç”¨åœºæ™¯é‡Œæ‘†å¥½çš„é‚£å¼ )")]
         [SerializeField] private Image backgroundImage;
-        [Tooltip("Í¨¹ØÒ»´Îºó»»³ÉµÄÍ¼£»Áô¿ÕÔò±£³ÖÔ­±³¾°")]
+        [Tooltip("é€šå…³ä¸€æ¬¡åæ¢æˆçš„å›¾ï¼›ç•™ç©ºåˆ™ä¿æŒåŸèƒŒæ™¯")]
         [SerializeField] private Sprite victoryBackground;
 
         [Header("Mode")]
@@ -38,9 +38,11 @@ namespace Kurumi.UI
         private void Awake()
         {
             Time.timeScale = 1f;
+            SaveSystem.PendingRestore = false;
+            pendingSlot = 0;
+            SceneManager.sceneLoaded -= OnGameSceneLoaded;
 
             if (slotPanel != null) slotPanel.SetActive(false);
-
             if (newGameButton != null) newGameButton.onClick.AddListener(StartNewGame);
             if (continueButton != null) continueButton.onClick.AddListener(ContinueGame);
             if (loadButton != null) loadButton.onClick.AddListener(OpenSlots);
@@ -54,7 +56,6 @@ namespace Kurumi.UI
                 int slot = i + 1;
                 if (slotButtons[i] != null) slotButtons[i].onClick.AddListener(() => LoadSlot(slot));
             }
-
             RefreshContinue();
         }
 
@@ -62,18 +63,15 @@ namespace Kurumi.UI
         {
             RefreshContinue();
             ApplyVictoryBackground();
-
             if (MenuReturn.FromPause && hintText != null)
-                hintText.text = "ÒÑ·µ»ØÖ÷²Ëµ¥";
+                hintText.text = "å·²è¿”å›ä¸»èœå•";
             MenuReturn.FromPause = false;
         }
 
-        /// <summary>Í¨¹Ø¹ıÒ»´ÎÖ®ºó£¬Ö÷²Ëµ¥ÓÀ¾ÃÓÃÊ¤Àû±³¾°¡£</summary>
         private void ApplyVictoryBackground()
         {
             if (backgroundImage == null || victoryBackground == null) return;
             if (PlayerPrefs.GetInt(GameResultPanel.MainMenuVictoryKey, 0) == 0) return;
-
             backgroundImage.sprite = victoryBackground;
             backgroundImage.color = Color.white;
         }
@@ -82,15 +80,13 @@ namespace Kurumi.UI
         {
             int latest = SaveSystem.LatestSlot();
             bool hasSave = latest > 0 && SaveSystem.CanLoad(latest, out _);
-
             if (continueButton != null) continueButton.interactable = hasSave;
             if (continueLabel != null)
-                continueLabel.text = hasSave ? "¼ÌĞøÓÎÏ· (²ÛÎ» " + latest + ")" : "¼ÌĞøÓÎÏ·";
+                continueLabel.text = hasSave ? "ç»§ç»­æ¸¸æˆ (æ§½ä½ " + latest + ")" : "ç»§ç»­æ¸¸æˆ";
         }
 
         private bool skipModePanel;
 
-        /// <summary>¸øÄ£Ê½Ñ¡ÔñÃæ°åÓÃµÄÈë¿Ú£ºÑ¡ÍêÄ£Ê½ºóÖ±½Ó¿ª¾Ö£¬²»ÔÙµ¯Ãæ°å¡£</summary>
         public void StartNewGameWithChosenMode()
         {
             skipModePanel = true;
@@ -99,6 +95,7 @@ namespace Kurumi.UI
 
         private void StartNewGame()
         {
+            if (SaveSystem.PendingRestore) return;
             if (!skipModePanel)
             {
                 if (Kurumi.Core.GameMode.HasUnlockedBeyondDefault)
@@ -106,21 +103,17 @@ namespace Kurumi.UI
                     Kurumi.UI.ModeSelectPanel.Show(OnDaysChosen);
                     return;
                 }
-
                 if (Kurumi.Core.GameMode.BabyUnlocked)
                 {
                     Kurumi.UI.StyleSelectPanel.Show(OnStyleChosen);
                     return;
                 }
-
                 Kurumi.Core.GameMode.SetBaby(false);
             }
-
             skipModePanel = false;
             BeginRun();
         }
 
-        /// <summary>Ñ¡ÍêÌìÊıºó£ºÒÑ½âËøÍæ·¨·ç¸ñ¾ÍÑ¡Ôñ·ç¸ñ£¬·ñÔòÖ±½Ó¿ªÆÕÍ¨Ä£Ê½¡£</summary>
         private void OnDaysChosen(int days)
         {
             if (!Kurumi.Core.GameMode.BabyUnlocked)
@@ -129,7 +122,6 @@ namespace Kurumi.UI
                 StartNewGameWithChosenMode();
                 return;
             }
-
             Kurumi.UI.StyleSelectPanel.Show(OnStyleChosen);
         }
 
@@ -139,14 +131,10 @@ namespace Kurumi.UI
             StartNewGameWithChosenMode();
         }
 
-        // ÕæÕı¿ªÊ¼Ò»¾ÖµÄÍ³Ò»³ö¿Ú£º¼ÇÏÂ¡°Íæ¹ıÒ»´Î¡±£¬±¦±¦Ä£Ê½ÓÉ´Ë½âËø¡£
         private void BeginRun()
         {
             Kurumi.Core.GameMode.MarkPlayed();
-
-            // ¼ÓÔØĞÂÓÎÏ·Ö®Ç°ÇåÀíÉÏÒ»¾Ö×´Ì¬¡£
             Kurumi.Core.NewRunReset.PrepareNewRun();
-
             MenuReturn.LoadGame();
         }
 
@@ -154,11 +142,9 @@ namespace Kurumi.UI
         {
             int latest = SaveSystem.LatestSlot();
             if (latest <= 0) return;
-
             LoadSlot(latest);
         }
 
-        /// <summary>É¾³ı´æµµºóÓÉ SlotDeleteHandler µ÷ÓÃÀ´Ë¢ĞÂÃæ°å¡£</summary>
         public void RefreshSlots()
         {
             RefreshContinue();
@@ -168,86 +154,88 @@ namespace Kurumi.UI
         private void OpenSlots()
         {
             if (slotPanel == null) return;
-
             slotPanel.SetActive(true);
             RefreshSlotLines();
-
-            if (hintText != null) hintText.text = "ÓÒ¼ü²ÛÎ»¿ÉÉ¾³ı´æµµ";
+            if (hintText != null) hintText.text = "å³é”®æ§½ä½å¯åˆ é™¤å­˜æ¡£";
         }
 
         private void RefreshSlotLines()
         {
             if (slotButtons == null) return;
-
             for (int i = 0; i < slotButtons.Length; i++)
             {
                 int slot = i + 1;
                 bool has = SaveSystem.Exists(slot);
                 bool usable = has && SaveSystem.CanLoad(slot, out _);
-
                 if (slotButtons[i] != null) slotButtons[i].interactable = usable;
                 if (slotLabels != null && i < slotLabels.Length && slotLabels[i] != null)
-                    slotLabels[i].text = "²ÛÎ» " + slot + "¡¡" + SaveSystem.Describe(slot) + (has && !usable ? " (¾É°æ´æµµ)" : "");
+                    slotLabels[i].text = "æ§½ä½ " + slot + "ã€€" + SaveSystem.Describe(slot) + (has && !usable ? " (ä¸å…¼å®¹æˆ–æŸå)" : "");
             }
         }
 
         private void LoadSlot(int slot)
         {
-            if (!SaveSystem.Exists(slot))
-                return;
-
+            if (SaveSystem.PendingRestore || !SaveSystem.Exists(slot)) return;
             if (!SaveSystem.CanLoad(slot, out string error))
             {
-                if (hintText != null)
-                    hintText.text = "ÎŞ·¨¶ÁÈ¡£º" + error;
-
+                if (hintText != null) hintText.text = "æ— æ³•è¯»å–ï¼š" + error;
                 return;
             }
-
             var data = SaveSystem.Peek(slot);
-
             if (data == null)
             {
-                if (hintText != null)
-                    hintText.text = "´æµµ¶ÁÈ¡Ê§°Ü";
-
+                if (hintText != null) hintText.text = "å­˜æ¡£è¯»å–å¤±è´¥";
                 return;
             }
-
-            // ±ØĞëÔÚÓÎÏ·³¡¾°¼ÓÔØÇ°ÉèÖÃÕıÈ·Ä£Ê½¡£
+            // æ¨¡å¼å¿…é¡»åœ¨åœºæ™¯ Awake ä¹‹å‰ç¡®å®šã€‚
             if (!Kurumi.Core.GameMode.TryRestoreRunMode(
-                data.modeDays,
-                (Kurumi.Core.GameMode.Style)data.style))
+                data.modeDays, (Kurumi.Core.GameMode.Style)data.style))
             {
-                if (hintText != null)
-                    hintText.text = "´æµµÄ£Ê½ÎŞĞ§";
-
+                if (hintText != null) hintText.text = "å­˜æ¡£æ¨¡å¼æ— æ•ˆ";
                 return;
             }
-
-            // Çå³ıÉÏÒ»¾ÖµÄ¾²Ì¬Ğ§¹û¡£
-            Kurumi.Core.NewRunReset.PrepareNewRun();
-
-            pendingSlot = slot;
-
-            SceneManager.sceneLoaded += OnGameSceneLoaded;
-
-            SceneManager.LoadScene(MenuReturn.GameSceneName);
+            try
+            {
+                // æ¸…é™¤ä¸Šä¸€å±€çŠ¶æ€ï¼Œå†æ ‡è®°æ­¤æ¬¡åŠ è½½æ˜¯è¯»æ¡£ã€‚
+                Kurumi.Core.NewRunReset.PrepareNewRun();
+                SaveSystem.PendingRestore = true;
+                pendingSlot = slot;
+                SceneManager.sceneLoaded -= OnGameSceneLoaded;
+                SceneManager.sceneLoaded += OnGameSceneLoaded;
+                Time.timeScale = 0f;
+                SceneManager.LoadScene(MenuReturn.GameSceneName);
+            }
+            catch (Exception ex)
+            {
+                SceneManager.sceneLoaded -= OnGameSceneLoaded;
+                pendingSlot = 0;
+                SaveSystem.PendingRestore = false;
+                Time.timeScale = 1f;
+                Debug.LogException(ex);
+                if (hintText != null) hintText.text = "æ— æ³•è¿›å…¥è¯»æ¡£åœºæ™¯ï¼š" + ex.Message;
+            }
         }
 
         private static int pendingSlot;
 
         private static void OnGameSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            if (scene.name != MenuReturn.GameSceneName) return;
             SceneManager.sceneLoaded -= OnGameSceneLoaded;
-            if (pendingSlot <= 0) return;
-
-            SaveSystem.LoadDeferred(pendingSlot);
+            int slot = pendingSlot;
             pendingSlot = 0;
+            if (slot <= 0)
+            {
+                SaveSystem.PendingRestore = false;
+                Time.timeScale = 1f;
+                return;
+            }
+            SaveSystem.LoadDeferred(slot);
         }
 
         private void Update()
         {
+            if (SaveSystem.PendingRestore) return;
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
             if (keyboard != null && keyboard.mKey.wasPressedThisFrame)
             {
@@ -265,10 +253,8 @@ namespace Kurumi.UI
                 if (unlocked.Length > 0) unlocked.Append("/");
                 unlocked.Append(Kurumi.Core.GameMode.Label(days));
             }
-
-            string text = "Ä£Ê½£º" + Kurumi.Core.GameMode.Label(Kurumi.Core.GameMode.Selected)
-                        + " (°´ M ÇĞ»») | ÒÑ½âËø " + unlocked;
-
+            string text = "æ¨¡å¼ï¼š" + Kurumi.Core.GameMode.Label(Kurumi.Core.GameMode.Selected)
+                        + " (æŒ‰ M åˆ‡æ¢) | å·²è§£é” " + unlocked;
             if (modeLabel != null) modeLabel.text = text;
             else if (hintText != null) hintText.text = text;
         }
