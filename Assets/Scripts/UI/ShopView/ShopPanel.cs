@@ -107,7 +107,15 @@ public class ShopPanel : MonoBehaviour
         if (Kurumi.Economy.CreditEconomy.Enabled)
             money.text = "信用点  " + Kurumi.Economy.CreditEconomy.Credits;
         else
-            money.text = "浣欓  楼 " + StockController.Instance.Money.ToString("F2");
+            money.text = "现金 ： " + StockController.Instance.Money.ToString("F2");
+    }
+
+    void Update()
+    {
+        if (!Kurumi.Economy.CreditEconomy.Enabled) return;
+        if (money == null) return;
+        string text = "信用点  " + Kurumi.Economy.CreditEconomy.Credits;
+        if (money.text != text) money.text = text;
     }
 
     void Close()

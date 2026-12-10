@@ -31,24 +31,7 @@ namespace Kurumi.UI
 
         void Update()
         {
-            TrySyncShopCredit();
             TryInstallMarkBadges();
-        }
-
-        // ---------------- 商店：信用点数字实时同步 ----------------
-        void TrySyncShopCredit()
-        {
-            if (shop == null) return;
-            if (!Kurumi.Economy.CreditEconomy.Enabled) return;
-
-            if (moneyLabels.Count == 0)
-            {
-                foreach (var t in shop.GetComponentsInChildren<TMP_Text>(true))
-                    moneyLabels.Add(t);
-            }
-
-            string text = "信用点  " + Kurumi.Economy.CreditEconomy.Credits;
-            if (shop.money != null) shop.money.text = text;
         }
 
         // ---------------- 牌面印记角标 ----------------
@@ -93,16 +76,23 @@ namespace Kurumi.UI
                         go.transform.SetParent(card.transform, false);
                         tmp = go.AddComponent<TextMeshProUGUI>();
                         tmp.font = UiKit.Font;
-                        tmp.fontSize = 34f;
+                        tmp.fontSize = 30f;
+                        tmp.enableAutoSizing = true;
+                        tmp.fontSizeMin = 8f;
+                        tmp.fontSizeMax = 30f;
+                        tmp.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                        tmp.overflowMode = TextOverflowModes.Overflow;
                         tmp.alignment = TextAlignmentOptions.TopLeft;
                         tmp.color = new Color(0.36f, 0.18f, 0.12f, 1f);
                         tmp.raycastTarget = false;
+
+                        // 锚到父牌上、留 6px 边距，角标永远不超出牌面
                         var rt = tmp.rectTransform;
-                        rt.anchorMin = new Vector2(0f, 1f);
-                        rt.anchorMax = new Vector2(0f, 1f);
-                        rt.pivot = new Vector2(0f, 1f);
-                        rt.anchoredPosition = new Vector2(8f, -6f);
-                        rt.sizeDelta = new Vector2(96f, 42f);
+                        rt.anchorMin = new Vector2(0f, 0f);
+                        rt.anchorMax = new Vector2(1f, 1f);
+                        rt.pivot = new Vector2(0.5f, 0.5f);
+                        rt.offsetMin = new Vector2(6f, 6f);
+                        rt.offsetMax = new Vector2(-6f, -6f);
                     }
                     badges.Add(tmp);
                 }
