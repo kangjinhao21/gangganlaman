@@ -13,10 +13,10 @@ public class BackpackPanel : MonoBehaviour
     public Button UseItem;
     public Button DiscardItem;
 
-    [Tooltip("已创建出来的格子视图，只由本面板创建和使用")]
+    [Tooltip("已创建出来的格子视图，只由本面板创建和使甄1�7")]
     public List<BackpackItems> itemButtonList = new List<BackpackItems>();
 
-    [Tooltip("格子预制体（不是场景里的实例）")]
+    [Tooltip("格子预制体（不是场景里的实例＄1�7")]
     public BackpackItems itemButton;
 
     public BackpackItems nowItem;
@@ -31,6 +31,34 @@ public class BackpackPanel : MonoBehaviour
         if (DiscardItem != null) DiscardItem.onClick.AddListener(OnDiscardItem);
         BackpackController.Instance.OnClickItemButton += UpdateItemDescribe;
         BackpackController.Instance.OnItemMessage += ShowItemMessage;
+        UpdateSelf();
+        CreateSellButton();
+    }
+
+    void CreateSellButton()
+    {
+        if (DiscardItem == null) return;
+
+        var clone = Instantiate(DiscardItem.gameObject, DiscardItem.transform.parent);
+        clone.name = "���۵��߰�ť";
+        var rt = (RectTransform)clone.transform;
+        rt.anchoredPosition = ((RectTransform)DiscardItem.transform).anchoredPosition + new Vector2(0f, -78f);
+
+        var btn = clone.GetComponent<Button>();
+        btn.onClick.RemoveAllListeners();
+        btn.onClick.AddListener(OnSellItem);
+        btn.gameObject.SetActive(true);
+
+        var label = clone.GetComponentInChildren<TMP_Text>();
+        if (label != null) label.text = "���۵���";
+    }
+
+    public void OnSellItem()
+    {
+        if (nowItem == null) return;
+        BackpackController.Instance.SellItem(nowItem);
+        nowItem = null;
+        DefaultItemDes();
         UpdateSelf();
     }
 
@@ -56,7 +84,7 @@ public class BackpackPanel : MonoBehaviour
         UpdateSelf();
         DefaultItemDes();
 
-        // 使用结果（鉴别结论 / 行情报告）要盖住默认描述
+        // 使用结果（鉴别结讄1�7 / 行情报告）要盖住默认描述
         if (!string.IsNullOrEmpty(pendingMessage))
         {
             ItemDescription.text = pendingMessage;
@@ -64,11 +92,11 @@ public class BackpackPanel : MonoBehaviour
         }
         else if (!ok)
         {
-            ItemDescription.text = "这个道具现在用不了";
+            ItemDescription.text = "这个道具现在用不亄1�7";
         }
     }
 
-    /// <summary>丢弃当前选中的道具，返还 0 元。也给按钮的 OnClick 直接挂。</summary>
+    /// <summary>丢弃当前选中的道具，返还 0 元�1�7�也给按钮的 OnClick 直接挂�1�7�1�7</summary>
     public void OnDiscardItem()
     {
         if (nowItem == null) return;
@@ -86,7 +114,7 @@ public class BackpackPanel : MonoBehaviour
         if (DiscardItem != null) DiscardItem.gameObject.SetActive(false);
     }
 
-    /// <summary>按数据全量刷新：数量不够就补格子，多余的隐藏。</summary>
+    /// <summary>按数据全量刷新：数量不够就补格子，多余的隐藏〄1�7</summary>
     public void UpdateSelf()
     {
         DefaultItemDes();
@@ -113,7 +141,7 @@ public class BackpackPanel : MonoBehaviour
                        + " / " + BackpackController.Instance.BackpackCapacity;
     }
 
-    /// <summary>只负责保证格子视图数量够用，不碰内容。</summary>
+    /// <summary>只负责保证格子视图数量够用，不碰内容〄1�7</summary>
     void EnsureViewCount(int need)
     {
         while (itemButtonList.Count < need)
@@ -134,7 +162,7 @@ public class BackpackPanel : MonoBehaviour
         nowItem = itemView;
     }
 
-    /// <summary>道具使用结果（鉴别结论 / 行情报告）显示在详情栏。</summary>
+    /// <summary>道具使用结果（鉴别结讄1�7 / 行情报告）显示在详情栏�1�7�1�7</summary>
     void ShowItemMessage(string message)
     {
         if (string.IsNullOrEmpty(message)) return;

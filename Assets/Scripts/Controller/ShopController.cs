@@ -85,6 +85,8 @@ public class ShopController : MonoBehaviour
     /// <summary>按天数重建货架。</summary>
     public void RefreshForDay(int day)
     {
+        if (refreshDay != day) { refreshDay = day; refreshCount = 0; }
+
         if (day < 1) day = 1;
         stockedDay = day;
         todayStock.Clear();
@@ -170,6 +172,35 @@ public class ShopController : MonoBehaviour
     }
 
     /// <summary>某个商品被买走了（库存 1，直接下架）。</summary>
+    int refreshCount;
+    int refreshDay = -1;
+
+    /// <summary>本次刷新要花的信用点：2 → 3 → 5 → 8 → 12 …（增量 1、2、3、4 …）</summary>
+    public int RefreshCost => 2 + refreshCount * (refreshCount + 1) / 2;
+
+    /// <summary>花信用点重刷今日货架。每天第一次 2 点，之后逐次变贵。</summary>
+    public bool TryRefreshWithCredit()
+    {
+        if (!Kurumi.Economy.CreditEconomy.Enabled)
+        {
+            SettlementToast.Notify("刷新：只有信用点商店才支持刷新");
+            return false;
+        }
+
+        int cost = RefreshCost;
+        if (Kurumi.Economy.CreditEconomy.Credits < cost)
+        {
+            SettlementToast.Notify($"刷新：信用点不够，需要 {cost} 点", false);
+            return false;
+        }
+
+        Kurumi.Economy.CreditEconomy.TrySpend(cost);
+        refreshCount++;
+        RefreshForDay(CurrentDay());
+        SettlementToast.Notify($"刷新：货架已刷新，下次需要 {RefreshCost} 信用点");
+        return true;
+    }
+
     public void MarkSold(ItemData item)
     {
         if (item != null) todayStock.Remove(item);

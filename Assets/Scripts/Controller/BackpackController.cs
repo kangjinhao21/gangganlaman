@@ -499,6 +499,25 @@ investment);
     }
 
     /// <summary>丢弃道具，按配置表返还 0 元。</summary>
+    /// <summary>出售能拿到的信用点：原信用点价的 1/2，最少 1，向上取整。</summary>
+    public int SellCreditValue(ItemData d)
+    {
+        if (d == null) return 1;
+        int creditPrice = Mathf.Max(1, Mathf.RoundToInt(d.price * 0.01f));
+        return Mathf.Max(1, Mathf.CeilToInt(creditPrice * 0.5f));
+    }
+
+    /// <summary>卖掉背包里的一件道具，换成信用点。</summary>
+    public bool SellItem(BackpackItems itemView)
+    {
+        if (itemView == null || itemView.itemData == null) return false;
+        int value = SellCreditValue(itemView.itemData);
+        if (!DiscardItem(itemView)) return false;
+        Kurumi.Economy.CreditEconomy.Add(value);
+        SettlementToast.Notify($"出售：卖掉「{itemView.itemData.itemName}」，获得 {value} 信用点");
+        return true;
+    }
+
     public bool DiscardItem(string itemName)
     {
         var data = playerModel.GetItem(itemName);
