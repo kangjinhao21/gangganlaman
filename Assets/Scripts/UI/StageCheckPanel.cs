@@ -128,7 +128,7 @@ namespace Kurumi.UI
             if (bridge == null) return;
             int day = bridge.CurrentDay;
             int deadline = Kurumi.Economy.CreditEconomy.NextDeadlineDay;
-            if (day < deadline || day == lastAutoDay) return;
+            if (day <= deadline || day == lastAutoDay) return;
             lastAutoDay = day;
 
             // 截止日硬判定：达标自动通过，不达标直接结束本局。
