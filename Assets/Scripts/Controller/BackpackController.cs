@@ -473,16 +473,24 @@ investment);
     /// <summary>道具栏槽位上限。</summary>
     public int MaxItemSlots => maxItemSlots;
 
-    /// <summary>把一件物品放进背包：槽位、同种上限、容量三重校验，任一不过返回 false。</summary>
+    /// <summary>把一件物品放进背包：槽位、容量两重校验（同种可叠加），任一不过返回 false。</summary>
     public bool AddItem(BackpackItemData item)
     {
         if (item == null || item.itemData == null) return false;
 
-        // 同种上限 1（道具与商店表）
-        if (playerModel.GetItem(item.itemData.itemName) != null)
+        // 同种道具可以叠加：再来一件就加数量，不占新槽位
+        var owned = playerModel.GetItem(item.itemData.itemName);
+        if (owned != null)
         {
-            Debug.LogWarning($"[Backpack] 已经有“{item.itemData.itemName}”了，同种道具最多持有 1 个。");
-            return false;
+            int add = item.itemData.size * Mathf.Max(1, item.count);
+            if (UsedCapacity + add > BackpackCapacity)
+            {
+                Debug.LogWarning($"[Backpack] 容量不足：已用 {UsedCapacity}/{BackpackCapacity}，需要 {add}。");
+                return false;
+            }
+            owned.count += Mathf.Max(1, item.count);
+            UsedCapacity += add;
+            return true;
         }
 
         // 道具栏槽位上限
