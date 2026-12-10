@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -11,7 +11,7 @@ public static class BuildScript
 {
     private const string MenuScenePath = "Assets/Scenes/MainMenu.unity";
     private const string ScenePath = "Assets/Scenes/CardTest_A_Final.unity";
-    private const string OutputPath = "Builds/GH2026/GH2026.exe";
+    private const string OutputPath = "C:/Users/Lenovo/Desktop/拟股喵喵_win64/拟股喵喵.exe";
 
     [MenuItem("Tools/Build Windows")]
     public static void BuildWindows()
