@@ -130,7 +130,28 @@ namespace Kurumi.UI
             int deadline = Kurumi.Economy.CreditEconomy.NextDeadlineDay;
             if (day < deadline || day == lastAutoDay) return;
             lastAutoDay = day;
-            ShowPanel(null);
+
+            // 截止日硬判定：达标自动通过，不达标直接结束本局。
+            if (CurrentAsset() >= Kurumi.Economy.CreditEconomy.NextTarget)
+            {
+                AutoPass();
+                return;
+            }
+
+            var debt = UnityEngine.Object
+                .FindAnyObjectByType<DebtController>();
+            if (debt != null)
+                debt.ForceBankrupt();
+            else
+                ShowPanel(null);
+        }
+
+        private void AutoPass()
+        {
+            var bridge = UnityEngine.Object
+                .FindAnyObjectByType<Kurumi.Integration.GameBridge>();
+            int day = bridge != null ? bridge.CurrentDay : 1;
+            Kurumi.Economy.CreditEconomy.RunCheck(CurrentAsset(), day);
         }
 
         private static decimal CurrentAsset()

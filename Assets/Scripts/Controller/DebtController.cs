@@ -99,12 +99,25 @@ public class DebtController : MonoBehaviour
 
         OnDebtChanged?.Invoke(Debt);
 
-        // 规定日期内还清 → 胜利
+        // 规定日期内还清 → 胜利；除无尽模式外还要求杠杆贷款也结清
         if (Debt <= 0m && !IsVictory)
         {
-            IsVictory = true;
-            Debug.Log("[Debt] 债务已还清，游戏胜利。");
-            OnVictory?.Invoke();
+            var margin = UnityEngine.Object
+                .FindAnyObjectByType<Kurumi.Economy.MarginAccount>();
+            bool loansClear = margin == null || margin.TotalDebt <= 0m;
+            bool endless =
+                Kurumi.Core.GameMode.Selected == Kurumi.Core.GameMode.Infinite;
+
+            if (loansClear || endless)
+            {
+                IsVictory = true;
+                Debug.Log("[Debt] 债务已还清，游戏胜利。");
+                OnVictory?.Invoke();
+            }
+            else
+            {
+                Debug.Log("[Debt] 欠款已还清，但贷款尚未结清，暂不结算胜利。");
+            }
         }
         return true;
     }
@@ -117,6 +130,14 @@ public class DebtController : MonoBehaviour
         IsBankrupt = false;
         IsVictory = false;
         OnDebtChanged?.Invoke(Debt);
+    }
+
+    /// <summary>阶段校验超时等硬失败：直接进入破产结算。</summary>
+    public void ForceBankrupt()
+    {
+        if (IsVictory) return;
+        Debug.LogWarning("[Debt] 强制结束本局。");
+        DeclareBankrupt();
     }
 
     private void DeclareBankrupt()
