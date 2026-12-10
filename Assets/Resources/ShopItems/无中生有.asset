@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: "\u65E0\u4E2D\u751F\u6709"
   ItemType: 1
-  icon: {fileID: 21300000, guid: 662921c033a41f84d8d13ef4aab8a399, type: 3}
+  icon: {fileID: 21300000, guid: 0eb62674b673dfd4482d63282ed8dea1, type: 3}
   timely: 0
   canUse: 1
   size: 1

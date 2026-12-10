@@ -26,7 +26,8 @@ namespace Kurumi.UI
         CardBoardController board;
 
         readonly List<TMP_Text> moneyLabels = new List<TMP_Text>();
-        readonly List<TMP_Text> badges = new List<TMP_Text>();
+        readonly List<Image> badges = new List<Image>();
+        readonly List<TMP_Text> badgeCounts = new List<TMP_Text>();
         CardBoardController badgeOwner;
 
         void Update()
@@ -35,6 +36,14 @@ namespace Kurumi.UI
         }
 
         // ---------------- 牌面印记角标 ----------------
+        static readonly string[] BadgeSpriteNames = { "up", "down", "triangle", "square", "star", "dollar" };
+
+        static Sprite BadgeSprite(int kindIndex)
+        {
+            if (kindIndex < 0 || kindIndex >= BadgeSpriteNames.Length) return null;
+            return Resources.Load<Sprite>("MarkBadges/" + BadgeSpriteNames[kindIndex]);
+        }
+
         void TryInstallMarkBadges()
         {
             if (board == null) board = FindAnyObjectByType<CardBoardController>(FindObjectsInactive.Include);
@@ -59,42 +68,53 @@ namespace Kurumi.UI
             if (stale)
             {
                 badges.Clear();
+                badgeCounts.Clear();
                 for (int i = 0; i < list.Count; i++)
                 {
                     var card = list[i];
-                    if (card == null) { badges.Add(null); continue; }
+                    if (card == null) { badges.Add(null); badgeCounts.Add(null); continue; }
 
                     var existing = card.transform.Find("印记角标");
-                    TMP_Text tmp;
+                    Image img;
+                    TMP_Text count;
                     if (existing != null)
                     {
-                        tmp = existing.GetComponent<TMP_Text>();
+                        img = existing.GetComponent<Image>();
+                        count = existing.Find("数量")?.GetComponent<TMP_Text>();
                     }
                     else
                     {
                         var go = new GameObject("印记角标", typeof(RectTransform));
                         go.transform.SetParent(card.transform, false);
-                        tmp = go.AddComponent<TextMeshProUGUI>();
-                        tmp.font = UiKit.Font;
-                        tmp.fontSize = 30f;
-                        tmp.enableAutoSizing = true;
-                        tmp.fontSizeMin = 8f;
-                        tmp.fontSizeMax = 30f;
-                        tmp.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
-                        tmp.overflowMode = TextOverflowModes.Overflow;
-                        tmp.alignment = TextAlignmentOptions.TopLeft;
-                        tmp.color = new Color32(0xE0, 0xE0, 0xD5, 0xFF);
-                        tmp.raycastTarget = false;
+                        img = go.AddComponent<Image>();
+                        img.raycastTarget = false;
+                        img.preserveAspect = true;
 
-                        // 锚到父牌上、留 6px 边距，角标永远不超出牌面
-                        var rt = tmp.rectTransform;
-                        rt.anchorMin = new Vector2(0f, 0f);
-                        rt.anchorMax = new Vector2(1f, 1f);
-                        rt.pivot = new Vector2(0.5f, 0.5f);
-                        rt.offsetMin = new Vector2(6f, 6f);
-                        rt.offsetMax = new Vector2(-6f, -6f);
+                        var rt = img.rectTransform;
+                        rt.anchorMin = new Vector2(0f, 1f);
+                        rt.anchorMax = new Vector2(0f, 1f);
+                        rt.pivot = new Vector2(0f, 1f);
+                        rt.anchoredPosition = new Vector2(6f, -6f);
+                        rt.sizeDelta = new Vector2(34f, 34f);
+
+                        var countGo = new GameObject("数量", typeof(RectTransform));
+                        countGo.transform.SetParent(go.transform, false);
+                        count = countGo.AddComponent<TextMeshProUGUI>();
+                        count.font = UiKit.Font;
+                        count.fontSize = 18f;
+                        count.enableAutoSizing = false;
+                        count.textWrappingMode = TextWrappingModes.NoWrap;
+                        count.alignment = TextAlignmentOptions.BottomRight;
+                        count.color = new Color32(0xE0, 0xE0, 0xD5, 0xFF);
+                        count.raycastTarget = false;
+                        var crt = count.rectTransform;
+                        crt.anchorMin = new Vector2(0f, 0f);
+                        crt.anchorMax = new Vector2(1f, 1f);
+                        crt.offsetMin = new Vector2(-6f, -2f);
+                        crt.offsetMax = new Vector2(10f, 10f);
                     }
-                    badges.Add(tmp);
+                    badges.Add(img);
+                    badgeCounts.Add(count);
                 }
                 badgeOwner = board;
             }
@@ -102,10 +122,24 @@ namespace Kurumi.UI
             for (int i = 0; i < badges.Count; i++)
             {
                 if (badges[i] == null) continue;
-                string text = Kurumi.Core.CardMarks.Has(i) ? Kurumi.Core.CardMarks.Describe(i) : "";
-                if (badges[i].text != text) badges[i].text = text;
 
-                // 只在牌背显示：翻牌之后牌面显示涨跌幅，不再压印记
+                bool has = Kurumi.Core.CardMarks.Has(i);
+                int count = has ? Kurumi.Core.CardMarks.Count(i) : 0;
+                Sprite sprite = null;
+                if (has)
+                {
+                    var kinds = Kurumi.Core.CardMarks.Get(i);
+                    if (kinds != null && kinds.Count > 0) sprite = BadgeSprite((int)kinds[0]);
+                }
+                if (badges[i].sprite != sprite) badges[i].sprite = sprite;
+
+                var countText = badgeCounts[i];
+                if (countText != null)
+                {
+                    string label = count > 1 ? "x" + count : "";
+                    if (countText.text != label) countText.text = label;
+                }
+
                 var card = list[i];
                 bool revealed = false;
                 if (card != null)
@@ -113,7 +147,7 @@ namespace Kurumi.UI
                     var flip = card.GetComponent<GH.Game.UI.CardFaceFlip>();
                     if (flip != null) revealed = flip.IsRevealed;
                 }
-                bool show = !revealed && !string.IsNullOrEmpty(text);
+                bool show = !revealed && sprite != null;
                 if (badges[i].gameObject.activeSelf != show) badges[i].gameObject.SetActive(show);
             }
         }
