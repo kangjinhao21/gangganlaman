@@ -195,8 +195,12 @@ public partial class InformationWindowController : MonoBehaviour
         }
 
         // 只生成已经到达显示日期的文章。
-        foreach (var item in view.pages)
+        // 新消息排最前：从末尾往前生成，最后到达的那条落在列表顶部。
+        for (int i = view.pages.Length - 1; i >= 0; i--)
+        {
+            var item = view.pages[i];
             if (item.firstDay <= day) AddRow(item);
+        }
         if (rows.Count == 0) AddRow(null);
         RefreshRows(true);
         UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);

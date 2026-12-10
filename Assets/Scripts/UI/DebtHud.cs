@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Kurumi.Economy;
@@ -103,6 +103,10 @@ public class DebtHud : MonoBehaviour
 
             repayButton.interactable =
                 available && debt.Debt > 0m;
+
+            // 已具备还款能力时，把「全额还款」提到最上层，避免被其他按钮遮住。
+            if (available && showRepay && CanShowFinalRepayment())
+                repayButton.transform.SetAsLastSibling();
         }
 
         if (stageCheckButton != null)
