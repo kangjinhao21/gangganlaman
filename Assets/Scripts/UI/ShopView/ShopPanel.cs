@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,6 +15,13 @@ public class ShopPanel : MonoBehaviour
     public Transform view;
     public List<ShopItems> ShopItemsList = new List<ShopItems>();
     public ShopItems nowItem = null;
+
+    /// <summary>刷新商品按钮（场景里挂 OnClick）。</summary>
+    public void OnRefreshProducts()
+    {
+        if (ShopController.Instance == null) return;
+        if (ShopController.Instance.TryRefreshWithCredit()) Init();
+    }
 
     void Start()
     {
@@ -64,7 +71,7 @@ public class ShopPanel : MonoBehaviour
         buyButton.gameObject.SetActive(true);
     }
 
-    /// <summary>把控制器算好的当日货架渲染到格子上�????</summary>
+    /// <summary>鎶婃帶鍒跺櫒绠楀ソ鐨勫綋鏃ヨ揣鏋舵覆鏌撳埌鏍煎瓙涓娿????</summary>
     public void Init()
     {
         var shop = ShopController.Instance;
@@ -98,9 +105,9 @@ public class ShopPanel : MonoBehaviour
     public void UpdateSelf(decimal _ = 0)
     {
         if (Kurumi.Economy.CreditEconomy.Enabled)
-            money.text = "信用�??  " + Kurumi.Economy.CreditEconomy.Credits;
+            money.text = "淇＄敤鐐??  " + Kurumi.Economy.CreditEconomy.Credits;
         else
-            money.text = "余额  ¥ " + StockController.Instance.Money.ToString("F2");
+            money.text = "浣欓  楼 " + StockController.Instance.Money.ToString("F2");
     }
 
     void Close()
@@ -112,17 +119,17 @@ public class ShopPanel : MonoBehaviour
     {
         if (nowItem == null || nowItem.itemData == null)
         {
-            Debug.LogWarning("[Shop] 还没有�??�中商品（nowItem 为空）�????");
+            Debug.LogWarning("[Shop] 杩樻病鏈夐??変腑鍟嗗搧锛坣owItem 涓虹┖锛夈????");
             return;
         }
 
-        // 背包物品是纯数据对象，直�?? new；不再复制整个商店面�??
+        // 鑳屽寘鐗╁搧鏄函鏁版嵁瀵硅薄锛岀洿鎺?? new锛涗笉鍐嶅鍒舵暣涓晢搴楅潰鏉??
         var source = nowItem.itemData;
         var toBuy = new BackpackItemData((ItemData)source.Clone(), 1);
 
         if (!ShopController.Instance.BuyItem(toBuy)) return;
 
-        // 库存只有 1 件：买走就从当日货架下架
+        // 搴撳瓨鍙湁 1 浠讹細涔拌蛋灏变粠褰撴棩璐ф灦涓嬫灦
         ShopController.Instance.MarkSold(source);
 
         nowItem.itemTexture.sprite = null;

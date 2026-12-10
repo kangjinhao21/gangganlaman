@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using TMPro;
@@ -23,7 +23,6 @@ namespace Kurumi.UI
         }
 
         ShopPanel shop;
-        BackpackPanel bag;
         CardBoardController board;
 
         readonly List<TMP_Text> moneyLabels = new List<TMP_Text>();
@@ -32,31 +31,8 @@ namespace Kurumi.UI
 
         void Update()
         {
-            TryInstallShop();
-            TryInstallBackpack();
             TrySyncShopCredit();
             TryInstallMarkBadges();
-        }
-
-        // ---------------- 商店：刷新按钮 ----------------
-        void TryInstallShop()
-        {
-            if (shop == null) shop = FindAnyObjectByType<ShopPanel>(FindObjectsInactive.Include);
-            if (shop == null) return;
-            if (!shop.gameObject.activeInHierarchy) return;
-            if (shop.transform.Find("刷新商品按钮") != null) return;
-
-            var btn = UiKit.Plate(shop.transform, "刷新商品按钮", "刷新商品", new Vector2(200f, 62f), Color.white, 22f);
-            var rt = (RectTransform)btn.transform;
-            rt.anchorMin = new Vector2(1f, 0f);
-            rt.anchorMax = new Vector2(1f, 0f);
-            rt.pivot = new Vector2(1f, 0f);
-            rt.anchoredPosition = new Vector2(-140f, 96f);
-            btn.onClick.AddListener(() =>
-            {
-                if (ShopController.Instance == null) return;
-                if (ShopController.Instance.TryRefreshWithCredit()) shop.Init();
-            });
         }
 
         // ---------------- 商店：信用点数字实时同步 ----------------
@@ -73,31 +49,6 @@ namespace Kurumi.UI
 
             string text = "信用点  " + Kurumi.Economy.CreditEconomy.Credits;
             if (shop.money != null) shop.money.text = text;
-        }
-
-        // ---------------- 背包：出售按钮 ----------------
-        void TryInstallBackpack()
-        {
-            if (bag == null) bag = FindAnyObjectByType<BackpackPanel>(FindObjectsInactive.Include);
-            if (bag == null) return;
-            if (!bag.gameObject.activeInHierarchy) return;
-            if (bag.transform.Find("出售道具按钮") != null) return;
-
-            var btn = UiKit.Plate(bag.transform, "出售道具按钮", "出售道具", new Vector2(200f, 62f), Color.white, 22f);
-            var rt = (RectTransform)btn.transform;
-            rt.anchorMin = new Vector2(0f, 0f);
-            rt.anchorMax = new Vector2(0f, 0f);
-            rt.pivot = new Vector2(0f, 0f);
-            rt.anchoredPosition = new Vector2(140f, 96f);
-            btn.onClick.AddListener(() =>
-            {
-                if (bag.nowItem == null)
-                {
-                    SettlementToast.Notify("出售：先在背包里点选一件道具", false);
-                    return;
-                }
-                bag.OnSellItem();
-            });
         }
 
         // ---------------- 牌面印记角标 ----------------
