@@ -18,9 +18,9 @@ MonoBehaviour:
   timely: 0
   canUse: 1
   size: 1
-  price: 12
+  price: 200
   unlockDay: 1
-  shopWeight: 0
+  shopWeight: 20
   allModeOnly: 1
   dailyUseLimit: 0
   runUseLimit: 0
