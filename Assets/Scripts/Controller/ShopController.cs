@@ -263,12 +263,14 @@ public class ShopController : MonoBehaviour
             if (Kurumi.Economy.CreditEconomy.Credits < price)
             {
                 Debug.LogWarning($"[Shop] 信用点不足：持有={Kurumi.Economy.CreditEconomy.Credits}，价格={price}");
+                SettlementToast.Notify($"信用点不够：需要 {price} 点，你只有 {Kurumi.Economy.CreditEconomy.Credits} 点", false);
                 return false;
             }
         }
         else if (stock.Money < price)
         {
             Debug.LogWarning($"[Shop] 余额不足：现金={stock.Money}，价格={price}");
+            SettlementToast.Notify($"钱不够：这件要 {price:F2}，你只有 {stock.Money:F2}", false);
             return false;
         }
 
@@ -276,6 +278,10 @@ public class ShopController : MonoBehaviour
         if (!bag.AddItem(item))
         {
             Debug.LogWarning($"[Shop] 背包放不下：已用={bag.UsedCapacity}，容量={bag.BackpackCapacity}，物品体积={item.itemData.size}");
+            if (bag.IsSlotFull)
+                SettlementToast.Notify($"背包道具栏已满（{bag.MaxItemSlots} 格），先丢一件再来买", false);
+            else
+                SettlementToast.Notify($"背包容量不够：这件要占 {item.itemData.size} 格，剩余 {bag.BackpackCapacity - bag.UsedCapacity} 格", false);
             return false;
         }
 

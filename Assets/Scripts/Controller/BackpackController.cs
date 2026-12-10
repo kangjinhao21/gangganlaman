@@ -467,6 +467,12 @@ investment);
         }
     }
 
+    /// <summary>道具栏槽位是否已满（给商店买不了时提示用）。</summary>
+    public bool IsSlotFull => playerModel.Backpack.Count >= maxItemSlots;
+
+    /// <summary>道具栏槽位上限。</summary>
+    public int MaxItemSlots => maxItemSlots;
+
     /// <summary>把一件物品放进背包：槽位、同种上限、容量三重校验，任一不过返回 false。</summary>
     public bool AddItem(BackpackItemData item)
     {

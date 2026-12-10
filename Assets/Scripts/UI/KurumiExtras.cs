@@ -83,7 +83,7 @@ namespace Kurumi.UI
                         tmp.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
                         tmp.overflowMode = TextOverflowModes.Overflow;
                         tmp.alignment = TextAlignmentOptions.TopLeft;
-                        tmp.color = new Color(0.36f, 0.18f, 0.12f, 1f);
+                        tmp.color = new Color32(0xE0, 0xE0, 0xD5, 0xFF);
                         tmp.raycastTarget = false;
 
                         // 锚到父牌上、留 6px 边距，角标永远不超出牌面
