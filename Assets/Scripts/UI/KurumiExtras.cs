@@ -149,7 +149,7 @@ namespace Kurumi.UI
             for (int i = 0; i < badges.Count; i++)
             {
                 if (badges[i] == null) continue;
-                string text = Kurumi.Core.CardMarks.Describe(i);
+                string text = Kurumi.Core.CardMarks.Has(i) ? Kurumi.Core.CardMarks.Describe(i) : "";
                 if (badges[i].text != text) badges[i].text = text;
 
                 // 只在牌背显示：翻牌之后牌面显示涨跌幅，不再压印记

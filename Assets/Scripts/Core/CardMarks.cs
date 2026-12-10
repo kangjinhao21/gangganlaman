@@ -90,6 +90,12 @@ namespace Kurumi.Core
             });
         }
 
+        /// <summary>这张牌身上有没有印记。</summary>
+        public static bool Has(int cardIndex)
+        {
+            return marks.TryGetValue(cardIndex, out var list) && list.Count > 0;
+        }
+
         /// <summary>选牌模式下牌面显示的印记文字。</summary>
         public static string Describe(int cardIndex)
         {
