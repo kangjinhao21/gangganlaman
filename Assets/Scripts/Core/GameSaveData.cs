@@ -8,7 +8,7 @@ namespace Kurumi.Save
     public class GameSaveData
     {
         // v8：新增背包临时效果快照；保留 v7 的信用点和道具次数。旧版本不自动迁移。
-        public const int CurrentVersion = 8;
+        public const int CurrentVersion = 9;
         public int version = CurrentVersion;
         public string savedAt = "";
 
@@ -41,6 +41,8 @@ namespace Kurumi.Save
         public string itemLimitState = "";
         public string creditState = "";
         public string backpackEffectState = "";
+        // v9：牌盘标记（index:kind,kind;...）
+        public string cardMarksState = "";
 
         public void AddBackpack(string itemName, int count)
         {

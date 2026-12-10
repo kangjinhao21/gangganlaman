@@ -56,6 +56,47 @@ namespace Kurumi.Core
 
         public static void Clear(int cardIndex) => marks.Remove(cardIndex);
 
+        /// <summary>存档用：index:kind,kind;index:kind</summary>
+        public static string Serialize()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var kv in marks)
+            {
+                if (kv.Value.Count == 0) continue;
+                if (sb.Length > 0) sb.Append(';');
+                sb.Append(kv.Key).Append(':');
+                for (int i = 0; i < kv.Value.Count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    sb.Append((int)kv.Value[i]);
+                }
+            }
+            return sb.ToString();
+        }
+
+        public static void Deserialize(string raw)
+        {
+            marks.Clear();
+            if (string.IsNullOrEmpty(raw)) return;
+
+            foreach (var card in raw.Split(';'))
+            {
+                var parts = card.Split(':');
+                if (parts.Length != 2) continue;
+                if (!int.TryParse(parts[0], out int idx)) continue;
+                var list = new List<CardMark>(MaxMarksPerCard);
+                foreach (var k in parts[1].Split(','))
+                {
+                    if (!int.TryParse(k, out int v)) continue;
+                    var kind = (CardMark)v;
+                    if (kind == CardMark.None) continue;
+                    if (list.Count >= MaxMarksPerCard) break;
+                    list.Add(kind);
+                }
+                if (list.Count > 0) marks[idx] = list;
+            }
+        }
+
         /// <summary>该牌的涨概率修正（百分点）：↑ +5，↓ -5，可叠加。</summary>
         public static int ChanceBonus(int cardIndex)
         {

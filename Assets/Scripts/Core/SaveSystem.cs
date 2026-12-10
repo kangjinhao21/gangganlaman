@@ -132,6 +132,7 @@ namespace Kurumi.Save
             data.allModeState = Kurumi.Core.AllModeEffects.CaptureState();
             data.itemLimitState = Kurumi.Core.ItemDailyLimit.CaptureState();
             data.creditState = Kurumi.Economy.CreditEconomy.CaptureState();
+            data.cardMarksState = Kurumi.Core.CardMarks.Serialize();
 
             var backpack = BackpackController.Instance;
             if (backpack == null)
@@ -814,6 +815,7 @@ namespace Kurumi.Save
             AStageSaveCoordinator stage)
         {
             // 先恢复信用点和校验目标，后续资金/债务通知才能刷新正确数值。
+            Kurumi.Core.CardMarks.Deserialize(data.cardMarksState);
             if (!Kurumi.Economy.CreditEconomy.TryRestoreState(data.creditState))
                 throw new InvalidOperationException("信用点及阶段校验恢复失败");
 
