@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
-  m_Name: "↑印记"
+  m_Name: "\u2191\u5370\u8BB0"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "↑印记"
+  itemName: "\u2191\u5370\u8BB0"
   ItemType: 3
   icon: {fileID: 0}
   timely: 0
@@ -25,4 +25,4 @@ MonoBehaviour:
   dailyUseLimit: 0
   runUseLimit: 0
   effect: 604
-  text: "选择一张牌打上 ↑：这张牌上涨概率 +5%。"
+  text: "\u2191 \u5370\u8BB0\uFF1A\u5728\u80CC\u5305\u4F7F\u7528\u540E\uFF0C\u56DE\u5230\u7FFB\u724C\u754C\u9762\u70B9\u51FB\u4E00\u5F20\u724C\u9644\u4E0A\u3002\u672C\u724C\u4E0A\u6DA8\u6982\u7387 +5%\u3002"

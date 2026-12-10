@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
-  m_Name: "清除印记"
+  m_Name: "\u6E05\u9664\u5370\u8BB0"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "清除印记"
+  itemName: "\u6E05\u9664\u5370\u8BB0"
   ItemType: 3
   icon: {fileID: 0}
   timely: 0
@@ -25,4 +25,4 @@ MonoBehaviour:
   dailyUseLimit: 0
   runUseLimit: 0
   effect: 606
-  text: "选择一张牌清除它身上的全部印记。"
+  text: "\u6E05\u9664\u5370\u8BB0\uFF1A\u5728\u80CC\u5305\u4F7F\u7528\u540E\uFF0C\u56DE\u5230\u7FFB\u724C\u754C\u9762\u70B9\u51FB\u4E00\u5F20\u724C\uFF0C\u6E05\u7A7A\u5B83\u8EAB\u4E0A\u7684\u5168\u90E8\u5370\u8BB0\u3002"

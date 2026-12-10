@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c8d9f6113a67ef48a8483756526b527, type: 3}
-  m_Name: "美元印记"
+  m_Name: "\u7F8E\u5143\u5370\u8BB0"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "美元印记"
+  itemName: "\u7F8E\u5143\u5370\u8BB0"
   ItemType: 3
   icon: {fileID: 0}
   timely: 0
@@ -25,4 +25,4 @@ MonoBehaviour:
   dailyUseLimit: 0
   runUseLimit: 0
   effect: 601
-  text: "选择一张牌打上 $：翻开时 50% 概率获得总资产 1%（至少 200）。"
+  text: "$ \u5370\u8BB0\uFF1A\u5728\u80CC\u5305\u4F7F\u7528\u540E\uFF0C\u56DE\u5230\u7FFB\u724C\u754C\u9762\u70B9\u51FB\u4E00\u5F20\u724C\u9644\u4E0A\u3002\u672C\u724C\u7FFB\u5F00\u65F6\u989D\u5916\u83B7\u5F97 200 \u5143\u6216\u603B\u8D44\u4EA7\u7684 1%\uFF08\u53D6\u9AD8\uFF09\u3002"

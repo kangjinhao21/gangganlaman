@@ -28,7 +28,7 @@ MonoBehaviour:
     upMagnitudePoints: 0
     downMagnitudePoints: 0
     headline: "\u68AD\u54C8\uFF01"
-    image: {fileID: 21300000, guid: f0c2aa63fb935d145bb920071e15cfee, type: 3}
+    image: {fileID: 21300000, guid: 7efebabc4c5a15542a180a009e1b2f97, type: 3}
     bulletinBody: "\u4ECA\u5929\u4E70\u80A1\u7968\u4E0D\u80FD\u81EA\u5B9A\u4E49\u6570\u91CF\uFF0C\u7EDF\u7EDF\u68AD\u54C8\u5168\u90E8\u672C\u91D1\u3002"
     news: "\u3010\u5FEB\u8BAF\u3011\u5238\u5546\u4E34\u65F6\u8C03\u6574\u89C4\u5219\uFF1A\u4ECA\u65E5\u4E70\u5165\u4E0D\u652F\u6301\u81EA\u5B9A\u4E49\u4EFD\u989D\uFF0C\u53EA\u63A5\u53D7\u5168\u4ED3\u59D4\u6258\u3002"
     chat: "\u7FA4\u91CC\uFF1A\u4ECA\u5929\u70B9\u4E70\u5165\u5C31\u662F\u5168\u68AD\uFF0C\u522B\u60F3\u7740\u8BD5\u6C34\u3002"

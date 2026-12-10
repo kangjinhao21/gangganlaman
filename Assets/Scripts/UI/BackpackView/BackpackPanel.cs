@@ -32,6 +32,25 @@ public class BackpackPanel : MonoBehaviour
         BackpackController.Instance.OnClickItemButton += UpdateItemDescribe;
         BackpackController.Instance.OnItemMessage += ShowItemMessage;
         UpdateSelf();
+        CreateSellButton();
+    }
+
+    void CreateSellButton()
+    {
+        // 出售按钮由 KurumiExtras 在面板打开时创建，这里保留空实现避免重复创建
+    }
+
+    public void OnSellItem()
+    {
+        if (nowItem == null)
+        {
+            SettlementToast.Notify("出售：先在背包里点选一件道具", false);
+            return;
+        }
+        BackpackController.Instance.SellItem(nowItem);
+        nowItem = null;
+        DefaultItemDes();
+        UpdateSelf();
     }
 
     void OnDestroy()
