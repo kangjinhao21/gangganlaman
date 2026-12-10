@@ -182,6 +182,17 @@ public partial class CardBoardController : MonoBehaviour
         }
 
         float percent = Kurumi.Core.AllModeEffects.AdjustFlipPercent(marketEvents.RollPercent());
+
+        // 标记：▲▼ 改方向概率，三角放大幅度，$ / ★ 直接结算，方块挡下跌
+        if (Kurumi.Core.GameMode.IsAllIn && Kurumi.Core.CardMarks.Count(index) > 0)
+        {
+            percent = Kurumi.Core.CardMarks.AdjustDirection(index, percent);
+            percent *= Kurumi.Core.CardMarks.MagnitudeFactor(index);
+            Kurumi.Core.CardMarks.SettleExtras(index);
+            if (percent < 0f && Kurumi.Core.CardMarks.TryBlockDrop(index))
+                percent = 0f;
+        }
+
         Kurumi.Core.AllModeEffects.OnFlip(percent);
         if (!timeController.TrySpend(1)) return;
         revealed[index] = true;

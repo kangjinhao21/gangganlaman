@@ -96,41 +96,39 @@ namespace Kurumi.Core
             return false;
         }
 
-        /// <summary>翻牌结算：返回修正后的幅度，并结算 $ 与 ★。</summary>
-        public static float ApplyFlip(int cardIndex, float percent, decimal money, decimal[] asset)
+        /// <summary>结算 $ 与 ★（翻牌时调用一次）。</summary>
+        public static void SettleExtras(int cardIndex)
         {
-            if (!marks.TryGetValue(cardIndex, out var list)) return percent;
+            if (!marks.TryGetValue(cardIndex, out var list)) return;
 
-            percent *= MagnitudeFactor(cardIndex);
-
+            var stock = Object.FindAnyObjectByType<StockController>();
             foreach (var m in list)
             {
                 if (m == CardMark.Dollar)
                 {
                     if (Random.value >= 0.5f) continue;
-                    decimal gain = asset != null && asset.Length > 0 ? asset[0] : 0m;
-                    gain = System.Math.Max(200m, gain * 0.01m);
-                    if (AssetSink.Instance != null)
-                        AssetSink.Instance.AddMoney(gain);
+                    decimal asset = stock != null
+                        ? stock.Money + (stock.Stock != null ? stock.Stock.has * stock.Stock.price : 0m)
+                        : 0m;
+                    decimal gain = System.Math.Max(200m, asset * 0.01m);
+                    if (stock != null) stock.Money += gain;
                 }
                 else if (m == CardMark.Star)
                 {
                     Kurumi.Economy.CreditEconomy.Add(1);
                 }
             }
-
-            if (percent < 0f && TryBlockDrop(cardIndex))
-                percent = 0f;
-
-            return percent;
         }
-    }
 
-    /// <summary>把标记效果结算回全局资产的最小适配层，由集成层实现。</summary>
-    public interface IAssetSink { void AddMoney(decimal amount); }
+        /// <summary>翻牌方向修正：▲▼ 只改「涨还是跌」，幅度由三角倍率负责。</summary>
+        public static float AdjustDirection(int cardIndex, float percent)
+        {
+            int bonus = ChanceBonus(cardIndex);
+            if (bonus == 0) return percent;
 
-    public static class AssetSink
-    {
-        public static IAssetSink Instance { get; set; }
+            int chance = Mathf.Clamp(50 + bonus, 1, 99);
+            bool up = Random.Range(0, 100) < chance;
+            return up ? Mathf.Abs(percent) : -Mathf.Abs(percent);
+        }
     }
 }
