@@ -151,6 +151,17 @@ namespace Kurumi.UI
                 if (badges[i] == null) continue;
                 string text = Kurumi.Core.CardMarks.Describe(i);
                 if (badges[i].text != text) badges[i].text = text;
+
+                // 只在牌背显示：翻牌之后牌面显示涨跌幅，不再压印记
+                var card = list[i];
+                bool revealed = false;
+                if (card != null)
+                {
+                    var flip = card.GetComponent<GH.Game.UI.CardFaceFlip>();
+                    if (flip != null) revealed = flip.IsRevealed;
+                }
+                bool show = !revealed && !string.IsNullOrEmpty(text);
+                if (badges[i].gameObject.activeSelf != show) badges[i].gameObject.SetActive(show);
             }
         }
     }
