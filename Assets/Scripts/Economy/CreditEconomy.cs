@@ -3,42 +3,85 @@ using UnityEngine;
 
 namespace Kurumi.Economy
 {
-    /// <summary>ALL IN é•¿å‘¨æœŸï¼ˆå¤§äº7å¤©ï¼‰ä¿¡ç”¨ç‚¹åŠé˜¶æ®µèµ„äº§æ ¡éªŒã€‚</summary>
+    /// <summary>ALL IN ³¤ÖÜÆÚĞÅÓÃµã¼°½×¶Î×Ê²úĞ£Ñé¡£</summary>
     public static class CreditEconomy
     {
         public static int Credits { get; private set; }
         public static int StageIndex { get; private set; }
-        public static bool Enabled => Kurumi.Core.GameMode.IsAllIn && Kurumi.Core.GameMode.Selected > 7;
 
-        // ä¿ç•™ B ä¾§ç°æœ‰æ•°å€¼é…ç½®ä¸å…¬å¼€æ¥å£ã€‚
+        public static bool Enabled =>
+            Kurumi.Core.GameMode.IsAllIn &&
+            Kurumi.Core.GameMode.Selected > 7;
+
+        // »ù´¡¾­¼ÃÅäÖÃ¡£
         public static int RewardBase = 5;
         public static int InterestCap = 10;
         public static int FirstTarget = 2000;
         public static float FirstGrowth = 1.5f;
         public static float GrowthStep = 0.2f;
 
+        // Ê£ÓàË«±¶ÀûÏ¢Ğ£Ñé´ÎÊı¡£
+        public static int DoubleInterestChecksRemaining
+        {
+            get;
+            private set;
+        }
+
+        // µ±Ç°Êµ¼ÊÉúĞ§µÄÀûÏ¢ÉÏÏŞ¡£
+        public static int EffectiveInterestCap =>
+            DoubleInterestChecksRemaining > 0
+                ? (int)Math.Min(
+                    (long)InterestCap * 2,
+                    int.MaxValue)
+                : InterestCap;
+
+        // µ±Ç°ĞÅÓÃµãÄÜ¹»²úÉúµÄÀûÏ¢¡£
+        public static int CurrentInterest =>
+            Mathf.Clamp(
+                Credits / 10,
+                0,
+                EffectiveInterestCap);
+
+        // ================= ½×¶ÎÄ¿±ê =================
+
         public static int TargetForStage(int index)
         {
-            if (index <= 1) return FirstTarget;
+            if (index <= 1)
+                return FirstTarget;
+
             float v = FirstTarget;
             float growth = FirstGrowth;
+
             for (int i = 2; i <= index; i++)
             {
                 v *= growth;
                 growth += GrowthStep;
             }
+
             return Mathf.RoundToInt(v);
         }
 
-        public static int NextTarget => TargetForStage(StageIndex + 1);
+        public static int NextTarget =>
+            TargetForStage(StageIndex + 1);
+
         private static int deadlineBaseDay = 7;
-        public static int NextDeadlineDay => deadlineBaseDay + DeadlineExtension;
-        public static int DeadlineExtension { get; private set; }
+
+        public static int NextDeadlineDay =>
+            deadlineBaseDay + DeadlineExtension;
+
+        public static int DeadlineExtension
+        {
+            get;
+            private set;
+        }
 
         public static void ExtendDeadline(int days)
         {
-            if (days > 0) DeadlineExtension += days;
+            if (days > 0)
+                DeadlineExtension += days;
         }
+
+        // ================= ĞÂ¾ÖÖØÖÃ =================
 
         public static void ResetForNewGame()
         {
@@ -46,14 +89,19 @@ namespace Kurumi.Economy
             StageIndex = 0;
             DeadlineExtension = 0;
             deadlineBaseDay = 7;
+
             RewardBase = 5;
             InterestCap = 10;
+
+            DoubleInterestChecksRemaining = 0;
+
             FirstTarget = 2000;
             FirstGrowth = 1.5f;
             GrowthStep = 0.2f;
         }
 
-        // v7 ä¿¡ç”¨ç‚¹å¿«ç…§ã€‚ä¿å­˜åŸºå‡†æˆªæ­¢æ—¥ï¼Œä¸å°†å»¶é•¿å¤©æ•°é‡å¤è®¡å…¥ã€‚
+        // ================= ´æµµ½á¹¹ =================
+
         [Serializable]
         public class State
         {
@@ -64,77 +112,198 @@ namespace Kurumi.Economy
             public int deadlineExtension;
             public int rewardBase;
             public int interestCap;
+            public int doubleInterestChecksRemaining;
             public int firstTarget;
             public float firstGrowth;
             public float growthStep;
         }
 
-        public static string CaptureState() => JsonUtility.ToJson(new State
+        // ²É¼¯ĞÅÓÃµã¼°µÀ¾ßĞ§¹û¿ìÕÕ¡£
+        public static string CaptureState() =>
+            JsonUtility.ToJson(new State
+            {
+                version = 1,
+                credits = Credits,
+                stageIndex = StageIndex,
+                deadlineBaseDay = deadlineBaseDay,
+                deadlineExtension = DeadlineExtension,
+                rewardBase = RewardBase,
+                interestCap = InterestCap,
+
+                doubleInterestChecksRemaining =
+                    DoubleInterestChecksRemaining,
+
+                firstTarget = FirstTarget,
+                firstGrowth = FirstGrowth,
+                growthStep = GrowthStep
+            });
+
+        private static bool IsFinite(float v)
         {
-            version = 1,
-            credits = Credits,
-            stageIndex = StageIndex,
-            deadlineBaseDay = deadlineBaseDay,
-            deadlineExtension = DeadlineExtension,
-            rewardBase = RewardBase,
-            interestCap = InterestCap,
-            firstTarget = FirstTarget,
-            firstGrowth = FirstGrowth,
-            growthStep = GrowthStep
-        });
+            return !float.IsNaN(v) &&
+                   !float.IsInfinity(v);
+        }
 
-        private static bool IsFinite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
-
-        private static bool TryReadState(string json, out State state)
+        // ¶ÁÈ¡²¢Ğ£ÑéĞÅÓÃµã´æµµ¡£
+        private static bool TryReadState(
+            string json,
+            out State state)
         {
             state = null;
-            if (string.IsNullOrWhiteSpace(json)) return false;
+
+            if (string.IsNullOrWhiteSpace(json))
+                return false;
+
             try
             {
                 state = JsonUtility.FromJson<State>(json);
-                return state != null && state.version == 1 &&
-                    state.credits >= 0 && state.stageIndex >= 0 && state.stageIndex < int.MaxValue &&
-                    state.deadlineBaseDay >= 7 && state.deadlineExtension >= 0 &&
-                    (long)state.deadlineBaseDay + state.deadlineExtension <= int.MaxValue &&
-                    state.rewardBase >= 0 && state.interestCap >= 0 && state.firstTarget > 0 &&
-                    IsFinite(state.firstGrowth) && state.firstGrowth > 0f &&
-                    IsFinite(state.growthStep) && state.growthStep >= 0f;
+
+                return state != null &&
+                    state.version == 1 &&
+                    state.credits >= 0 &&
+                    state.stageIndex >= 0 &&
+                    state.stageIndex < int.MaxValue &&
+                    state.deadlineBaseDay >= 7 &&
+                    state.deadlineExtension >= 0 &&
+                    (long)state.deadlineBaseDay +
+                        state.deadlineExtension <= int.MaxValue &&
+                    state.rewardBase >= 0 &&
+                    state.interestCap >= 0 &&
+                    state.doubleInterestChecksRemaining >= 0 &&
+                    state.doubleInterestChecksRemaining <= 2 &&
+                    state.firstTarget > 0 &&
+                    IsFinite(state.firstGrowth) &&
+                    state.firstGrowth > 0f &&
+                    IsFinite(state.growthStep) &&
+                    state.growthStep >= 0f;
             }
-            catch { return false; }
+            catch
+            {
+                return false;
+            }
         }
 
-        public static bool ValidateState(string json) => TryReadState(json, out _);
+        public static bool ValidateState(string json)
+        {
+            return TryReadState(json, out _);
+        }
 
+        // »Ö¸´ĞÅÓÃµã¼°µÀ¾ßĞ§¹û¡£
         public static bool TryRestoreState(string json)
         {
-            if (!TryReadState(json, out State s)) return false;
+            if (!TryReadState(json, out State s))
+                return false;
+
             Credits = s.credits;
             StageIndex = s.stageIndex;
             deadlineBaseDay = s.deadlineBaseDay;
             DeadlineExtension = s.deadlineExtension;
             RewardBase = s.rewardBase;
             InterestCap = s.interestCap;
+
+            DoubleInterestChecksRemaining =
+                s.doubleInterestChecksRemaining;
+
             FirstTarget = s.firstTarget;
             FirstGrowth = s.firstGrowth;
             GrowthStep = s.growthStep;
+
             return true;
         }
 
-        public static void SetCredits(int value) => Credits = Mathf.Max(0, value);
+        // ================= ĞÅÓÃµã²Ù×÷ =================
+
+        public static void SetCredits(int value)
+        {
+            Credits = Mathf.Max(0, value);
+        }
 
         public static void Add(int amount)
         {
-            if (amount <= 0) return;
+            if (amount <= 0)
+                return;
+
             Credits += amount;
         }
 
         public static bool TrySpend(int amount)
         {
-            if (amount <= 0) return true;
-            if (Credits < amount) return false;
+            if (amount <= 0)
+                return true;
+
+            if (Credits < amount)
+                return false;
+
             Credits -= amount;
             return true;
         }
+
+        // ================= ¾­¼ÃÀàµÀ¾ß =================
+
+        public static bool IsCreditItem(ItemEffect effect)
+        {
+            return effect == ItemEffect.AllCreditInterestCap ||
+                effect == ItemEffect.AllCreditCashInterest ||
+                effect == ItemEffect.AllCreditRewardBonus ||
+                effect == ItemEffect.AllCreditDoubleInterest;
+        }
+
+        public static bool TryApplyCreditItem(ItemEffect effect)
+        {
+            if (!Enabled)
+                return false;
+
+            switch (effect)
+            {
+                // ÀûÂÊÌØĞí£ºÓÀ¾ÃÌá¸ßÀûÏ¢ÉÏÏŞ¡£
+                case ItemEffect.AllCreditInterestCap:
+                    {
+                        if (InterestCap == int.MaxValue)
+                            return false;
+
+                        InterestCap++;
+                        return true;
+                    }
+
+                // ÌáÇ°¶ÒÏ¢£ºÁ¢¼´»ñµÃµ±Ç°ÀûÏ¢µÄËÄ±¶¡£
+                case ItemEffect.AllCreditCashInterest:
+                    {
+                        long reward = (long)CurrentInterest * 4;
+
+                        if (reward <= 0 ||
+                            reward > int.MaxValue - (long)Credits)
+                            return false;
+
+                        Add((int)reward);
+                        return true;
+                    }
+
+                // ĞÅÓÃÆÀ¼¶£ºÓÀ¾ÃÌá¸ßĞ£Ñé»ù´¡½±Àø¡£
+                case ItemEffect.AllCreditRewardBonus:
+                    {
+                        if (RewardBase == int.MaxValue)
+                            return false;
+
+                        RewardBase++;
+                        return true;
+                    }
+
+                // Ë«±¶ÀûÏ¢Ğ­Òé£º½ÓÏÂÀ´Á½´ÎĞ£ÑéÉÏÏŞ·­±¶¡£
+                case ItemEffect.AllCreditDoubleInterest:
+                    {
+                        if (DoubleInterestChecksRemaining > 0)
+                            return false;
+
+                        DoubleInterestChecksRemaining = 2;
+                        return true;
+                    }
+
+                default:
+                    return false;
+            }
+        }
+
+        // ================= ½×¶ÎĞ£Ñé½á¹û =================
 
         public struct CheckResult
         {
@@ -147,19 +316,22 @@ namespace Kurumi.Economy
             public int total;
 
             public string Describe() =>
-                (passed ? "æ ¡éªŒé€šè¿‡" : "æ ¡éªŒå¤±è´¥") +
-                "\nç›®æ ‡èµ„äº§ï¼š" + target.ToString("N0") +
-                "\nå½“å‰æ€»èµ„äº§ï¼š" + asset.ToString("N0") +
+                (passed ? "Ğ£ÑéÍ¨¹ı" : "Ğ£ÑéÊ§°Ü") +
+                "\nÄ¿±ê×Ê²ú£º" + target.ToString("N0") +
+                "\nµ±Ç°×Ü×Ê²ú£º" + asset.ToString("N0") +
                 (passed
-                    ? "\nåŸºç¡€å¥–åŠ±ï¼š+" + baseReward +
-                      "\næå‰å¥–åŠ±ï¼š+" + earlyBonus +
-                      "\nä¿¡ç”¨ç‚¹åˆ©æ¯ï¼š+" + interest +
-                      "\nåˆè®¡ï¼š+" + total
+                    ? "\n»ù´¡½±Àø£º+" + baseReward +
+                      "\nÌáÇ°½±Àø£º+" + earlyBonus +
+                      "\nĞÅÓÃµãÀûÏ¢£º+" + interest +
+                      "\nºÏ¼Æ£º+" + total
                     : string.Empty);
         }
 
-        // ä¿ç•™ B ä¾§åŸæœ‰æ ¡éªŒå’Œå¥–åŠ±å…¬å¼ï¼Œæ•°å€¼å¹³è¡¡å¦è¡Œç¡®è®¤ã€‚
-        public static CheckResult RunCheck(decimal asset, int currentDay)
+        // ================= ½×¶ÎĞ£Ñé½áËã =================
+
+        public static CheckResult RunCheck(
+            decimal asset,
+            int currentDay)
         {
             var result = new CheckResult
             {
@@ -167,17 +339,36 @@ namespace Kurumi.Economy
                 asset = asset,
                 passed = asset >= NextTarget
             };
-            if (!result.passed) return result;
-            int earlyDays = Mathf.Max(0, NextDeadlineDay - currentDay);
-            int interest = Mathf.Clamp(Credits / 10, 0, InterestCap);
+
+            // Ğ£ÑéÊ§°Ü²»·¢·Å½±Àø£¬²»ÏûºÄµÀ¾ß´ÎÊı¡£
+            if (!result.passed)
+                return result;
+
+            int earlyDays = Mathf.Max(
+                0,
+                NextDeadlineDay - currentDay);
+
+            int interest = CurrentInterest;
+
             result.baseReward = RewardBase;
             result.earlyBonus = earlyDays;
             result.interest = interest;
-            result.total = result.baseReward + result.earlyBonus + result.interest;
+
+            result.total =
+                result.baseReward +
+                result.earlyBonus +
+                result.interest;
+
             Credits += result.total;
             StageIndex++;
+
+            // ³É¹¦Ğ£ÑéºóÏûºÄÒ»´ÎË«±¶ÀûÏ¢»ú»á¡£
+            if (DoubleInterestChecksRemaining > 0)
+                DoubleInterestChecksRemaining--;
+
             DeadlineExtension = 0;
             deadlineBaseDay = currentDay + 7;
+
             return result;
         }
     }

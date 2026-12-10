@@ -1143,7 +1143,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.3993751, y: 0.007779043}
   m_AnchorMax: {x: 0.49062407, y: 0.043332253}
-  m_AnchoredPosition: {x: -1.3940887, y: 0.8192749}
+  m_AnchoredPosition: {x: -1.394104, y: 0.8190918}
   m_SizeDelta: {x: -2.4927979, y: -3.362793}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &65661239
@@ -1684,7 +1684,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.09762514, y: 0.11088882}
   m_AnchorMax: {x: 0.16637488, y: 0.15788913}
-  m_AnchoredPosition: {x: -0.099975586, y: -0.45483398}
+  m_AnchoredPosition: {x: -0.099853516, y: -0.45483398}
   m_SizeDelta: {x: -1.259491, y: -2.7066994}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &84272242
@@ -6921,7 +6921,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.62770045}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0.76200867}
+  m_AnchoredPosition: {x: 0, y: 0.7620239}
   m_SizeDelta: {x: 0, y: -1.5230999}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &380414288
@@ -21450,7 +21450,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.037356507, y: 0.74448544}
   m_AnchorMax: {x: 0.33876744, y: 0.8732282}
-  m_AnchoredPosition: {x: -10.8294525, y: 17.600037}
+  m_AnchoredPosition: {x: -10.829468, y: 17.600037}
   m_SizeDelta: {x: 79.1634, y: 14.4991}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1242391164
@@ -35146,6 +35146,7 @@ MonoBehaviour:
   debtText: {fileID: 1757964408}
   repayButton: {fileID: 1803857794}
   repayButtonText: {fileID: 1100543161}
+  stageCheckButton: {fileID: 65661237}
   debtFormat: "\u6B20\u6B3E \xA5{0:0.00}    \u8DDD\u5230\u671F {1} \u5929"
   bankruptText: "\u5DF2\u7834\u4EA7"
   repayLabel: "\u5168\u989D\u8FD8\u6B3E"
@@ -37721,7 +37722,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2665782120600793128, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -14.313675
+      value: -14.313736
       objectReference: {fileID: 0}
     - target: {fileID: 2711230859727786714, guid: ec9f821e33c74cd488b4f2c3da7fd22e, type: 3}
       propertyPath: m_IsActive

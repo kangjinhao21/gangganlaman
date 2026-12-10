@@ -1,20 +1,20 @@
-ï»¿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// å•†åº—ï¼šæ¯æ—¥åˆ·æ–°è´§æ¶ã€æ ¡éªŒè§£é”å¤©æ•° / ä½™é¢ / å®¹é‡ã€æ‰£æ¬¾å…¥åº“ã€‚
-/// è§„åˆ™æ¥æºã€Šé“å…·ä¸å•†åº—è¡¨ã€‹å•†åº—é…ç½®ï¼šæ¯æ—¥ä¸Šæ¶ 3 ä»¶ã€æ¯ç§åº“å­˜ 1ã€è‡³å°‘ 1 ä»¶ä¿¡æ¯ç±»ã€
-/// å½“æ—¥å”®ç½„ä¸è¡¥ã€ä¸åŒå¤©å¯é‡å¤ä¸Šæ¶ã€ä¸æ”¯æŒæ‰‹åŠ¨åˆ·æ–°ã€‚
+/// ÉÌµê£ºÃ¿ÈÕË¢ĞÂ»õ¼Ü¡¢Ğ£Ñé½âËøÌìÊı / Óà¶î / ÈİÁ¿¡¢¿Û¿îÈë¿â¡£
+/// ¹æÔòÀ´Ô´¡¶µÀ¾ßÓëÉÌµê±í¡·ÉÌµêÅäÖÃ£ºÃ¿ÈÕÉÏ¼Ü 3 ¼ş¡¢Ã¿ÖÖ¿â´æ 1¡¢ÖÁÉÙ 1 ¼şĞÅÏ¢Àà¡¢
+/// µ±ÈÕÊÛóÀ²»²¹¡¢²»Í¬Ìì¿ÉÖØ¸´ÉÏ¼Ü¡¢²»Ö§³ÖÊÖ¶¯Ë¢ĞÂ¡£
 /// </summary>
 public class ShopController : MonoBehaviour
 {
     [SerializeField] private int shopItemsNum = 3;
-    [Tooltip("æ¯å¤©è‡³å°‘ä¸Šæ¶å‡ ä»¶ä¿¡æ¯ç±»é“å…·")]
+    [Tooltip("Ã¿ÌìÖÁÉÙÉÏ¼Ü¼¸¼şĞÅÏ¢ÀàµÀ¾ß")]
     [SerializeField] private int guaranteedInfoPerDay = 1;
-    [Tooltip("å‹¾ä¸Šåï¼Œæœªåˆ°è§£é”å¤©æ•°çš„é“å…·ä¹°ä¸äº† / åˆ·ä¸å‡ºæ¥")]
+    [Tooltip("¹´ÉÏºó£¬Î´µ½½âËøÌìÊıµÄµÀ¾ßÂò²»ÁË / Ë¢²»³öÀ´")]
     [SerializeField] private bool enforceUnlockDay = true;
-    [Tooltip("å½“æ—¥ä¸é‡å¤ä¸Šæ¶åŒä¸€ç§é“å…·")]
+    [Tooltip("µ±ÈÕ²»ÖØ¸´ÉÏ¼ÜÍ¬Ò»ÖÖµÀ¾ß")]
     [SerializeField] private bool uniquePerDay = true;
 
     public int ShopItemsNum => shopItemsNum;
@@ -28,10 +28,10 @@ public class ShopController : MonoBehaviour
     int stockedDay = -1;
     bool subscribed;
 
-    /// <summary>ä»Šå¤©è´§æ¶ä¸Šçš„å•†å“ï¼ˆä¹°æ‰ä¼šä»è¿™é‡Œç§»é™¤ï¼‰ã€‚</summary>
+    /// <summary>½ñÌì»õ¼ÜÉÏµÄÉÌÆ·£¨Âòµô»á´ÓÕâÀïÒÆ³ı£©¡£</summary>
     public IReadOnlyList<ItemData> TodayStock => todayStock;
 
-    /// <summary>å½“å‰æ˜¯ç¬¬å‡ å¤©ï¼›åœºæ™¯é‡Œæ²¡æœ‰ GameBridge æ—¶æŒ‰ç¬¬ 1 å¤©ç®—ã€‚</summary>
+    /// <summary>µ±Ç°ÊÇµÚ¼¸Ìì£»³¡¾°ÀïÃ»ÓĞ GameBridge Ê±°´µÚ 1 ÌìËã¡£</summary>
     public static int CurrentDay()
     {
         var bridge = Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
@@ -50,7 +50,7 @@ public class ShopController : MonoBehaviour
 
     private void Update()
     {
-        // TimeController çš„ Awake é¡ºåºä¸ä¿è¯ï¼Œè¿™é‡Œåšä¸€æ¬¡å»¶è¿Ÿè®¢é˜…
+        // TimeController µÄ Awake Ë³Ğò²»±£Ö¤£¬ÕâÀï×öÒ»´ÎÑÓ³Ù¶©ÔÄ
         if (subscribed || TimeController.Instance == null) return;
         TimeController.Instance.DayStarted += HandleNewDay;
         subscribed = true;
@@ -62,9 +62,9 @@ public class ShopController : MonoBehaviour
             TimeController.Instance.DayStarted -= HandleNewDay;
     }
 
-    // TimeController.DayStarted è§¦å‘æ—¶ï¼ŒGameBridge çš„å¤©æ•°ä¸ä¸€å®šå·²ç»æ¨è¿›ï¼ˆä¸¤è€…æ²¡æœ‰å…ˆåçº¦å®šï¼‰ï¼Œ
-    // è¿™é‡Œç›´æ¥ RefreshForDay(CurrentDay()) ä¼šæ‹¿åˆ°æ˜¨å¤©çš„å¤©æ•°ï¼Œæ—¥å¿—å’Œè´§æ¶éƒ½ä¼šæ…¢ä¸€å¤©ã€‚
-    // æ”¹æˆåªæŠŠè´§æ¶æ ‡è®°ä¸º"è¿‡æœŸ"ï¼ŒçœŸæ­£åˆ·æ–°äº¤ç»™ä¸‹ä¸€æ¬¡è®¿é—® EnsureTodayStockã€‚
+    // TimeController.DayStarted ´¥·¢Ê±£¬GameBridge µÄÌìÊı²»Ò»¶¨ÒÑ¾­ÍÆ½ø£¨Á½ÕßÃ»ÓĞÏÈºóÔ¼¶¨£©£¬
+    // ÕâÀïÖ±½Ó RefreshForDay(CurrentDay()) »áÄÃµ½×òÌìµÄÌìÊı£¬ÈÕÖ¾ºÍ»õ¼Ü¶¼»áÂıÒ»Ìì¡£
+    // ¸Ä³ÉÖ»°Ñ»õ¼Ü±ê¼ÇÎª"¹ıÆÚ"£¬ÕæÕıË¢ĞÂ½»¸øÏÂÒ»´Î·ÃÎÊ EnsureTodayStock¡£
     private void HandleNewDay()
     {
         stockedDay = -1;
@@ -74,7 +74,7 @@ public class ShopController : MonoBehaviour
     public void UpdateItemDes(ShopItems items) => OnUpdateItemDes?.Invoke(items);
     public void UpdateItemButton() => OnUpdateItemButton?.Invoke();
 
-    /// <summary>ä»Šå¤©è¿˜æ²¡åˆ·è¿‡å°±åˆ·ä¸€æ¬¡ï¼›æ¯å¤©å¼€å¤´è‡ªåŠ¨åˆ·æ–°ã€‚</summary>
+    /// <summary>½ñÌì»¹Ã»Ë¢¹ı¾ÍË¢Ò»´Î£»Ã¿Ìì¿ªÍ·×Ô¶¯Ë¢ĞÂ¡£</summary>
     public void EnsureTodayStock()
     {
         int day = CurrentDay();
@@ -82,7 +82,7 @@ public class ShopController : MonoBehaviour
         if (stockedDay != day) RefreshForDay(day);
     }
 
-    /// <summary>æŒ‰å¤©æ•°é‡å»ºè´§æ¶ã€‚</summary>
+    /// <summary>°´ÌìÊıÖØ½¨»õ¼Ü¡£</summary>
     public void RefreshForDay(int day)
     {
         if (day < 1) day = 1;
@@ -101,15 +101,18 @@ public class ShopController : MonoBehaviour
         {
             var item = dic.itemsList[i];
             if (item == null) continue;
-            // shopWeight <= 0 çš„é“å…·ä¸ä¸Šæ¶ï¼ˆæµ‹è¯•é“å…· Test/Timely ç”¨å®ƒæ’é™¤ï¼Œåˆ«è®©ç­–åˆ’è¡¨é‡Œçš„æƒé‡è¢«æµ‹è¯•æ•°æ®ç¨€é‡Šï¼‰
+            // shopWeight <= 0 µÄµÀ¾ß²»ÉÏ¼Ü£¨²âÊÔµÀ¾ß Test/Timely ÓÃËüÅÅ³ı£¬±ğÈÃ²ß»®±íÀïµÄÈ¨ÖØ±»²âÊÔÊı¾İÏ¡ÊÍ£©
             if (item.shopWeight <= 0) continue;
-            // ALL IN ä¸“å±é“å…·åªåœ¨ ALL IN æ¨¡å¼ä¸Šæ¶
+            // ALL IN ×¨ÊôµÀ¾ßÖ»ÔÚ ALL IN Ä£Ê½ÉÏ¼Ü
             if (item.allModeOnly && !Kurumi.Core.GameMode.IsAllIn) continue;
+            if (Kurumi.Economy.CreditEconomy.IsCreditItem(item.effect) &&
+    !Kurumi.Economy.CreditEconomy.Enabled)
+                continue;
             if (enforceUnlockDay && !item.IsUnlocked(day)) continue;
             pool.Add(item);
         }
 
-        // 1) ä¿åº•ï¼šè‡³å°‘ guaranteedInfoPerDay ä»¶ä¿¡æ¯ç±»
+        // 1) ±£µ×£ºÖÁÉÙ guaranteedInfoPerDay ¼şĞÅÏ¢Àà
         int shelf = shopItemsNum;
         if (Kurumi.Core.GameMode.IsAllIn)
         {
@@ -132,17 +135,17 @@ public class ShopController : MonoBehaviour
             infoPicked++;
         }
 
-        // 2) å…¶ä½™æŒ‰ä¸Šæ¶æƒé‡éšæœºè¡¥é½
+        // 2) ÆäÓà°´ÉÏ¼ÜÈ¨ÖØËæ»ú²¹Æë
         while (todayStock.Count < shelf && pool.Count > 0)
         {
             var picked = PickWeighted(pool, null);
             if (picked == null) break;
             todayStock.Add(picked);
             if (uniquePerDay) pool.Remove(picked);
-            else pool.Remove(picked);   // æ± å­ç”¨å°½å³åœï¼Œé¿å…æ­»å¾ªç¯
+            else pool.Remove(picked);   // ³Ø×ÓÓÃ¾¡¼´Í££¬±ÜÃâËÀÑ­»·
         }
 
-        Debug.Log($"[Shop] ç¬¬ {day} å¤©åˆ·æ–°è´§æ¶ï¼š{string.Join("ã€", todayStock.ConvertAll(x => x.itemName))}");
+        Debug.Log($"[Shop] µÚ {day} ÌìË¢ĞÂ»õ¼Ü£º{string.Join("¡¢", todayStock.ConvertAll(x => x.itemName))}");
         OnShopRefreshed?.Invoke();
     }
 
@@ -166,19 +169,19 @@ public class ShopController : MonoBehaviour
         return null;
     }
 
-    /// <summary>æŸä¸ªå•†å“è¢«ä¹°èµ°äº†ï¼ˆåº“å­˜ 1ï¼Œç›´æ¥ä¸‹æ¶ï¼‰ã€‚</summary>
+    /// <summary>Ä³¸öÉÌÆ·±»Âò×ßÁË£¨¿â´æ 1£¬Ö±½ÓÏÂ¼Ü£©¡£</summary>
     public void MarkSold(ItemData item)
     {
         if (item != null) todayStock.Remove(item);
     }
 
-    /// <summary>å½“å‰äº‹ä»¶ä¸‹çš„å®é™…å”®ä»·ï¼šç‹ä¹‹è´¢å®å…è´¹ã€ç“¦å°”æ™®å‰æ–¯ä¹‹å¤œåŠä»·ã€‚</summary>
+    /// <summary>µ±Ç°ÊÂ¼şÏÂµÄÊµ¼ÊÊÛ¼Û£ºÍõÖ®²Æ±¦Ãâ·Ñ¡¢Íß¶ûÆÕ¼ªË¹Ö®Ò¹°ë¼Û¡£</summary>
     public static decimal ShopPrice(ItemData data)
     {
         if (data == null) return 0m;
         decimal price = (decimal)data.price;
 
-        // ALL é•¿å‘¨æœŸæ¨¡å¼ï¼šå•†å“å®šä»·å‹åˆ°åŸä»· 1%ï¼Œæœ€ä½ 1 ä¿¡ç”¨ç‚¹
+        // ALL ³¤ÖÜÆÚÄ£Ê½£ºÉÌÆ·¶¨¼ÛÑ¹µ½Ô­¼Û 1%£¬×îµÍ 1 ĞÅÓÃµã
         if (Kurumi.Economy.CreditEconomy.Enabled)
             price = Mathf.Max(1, Mathf.RoundToInt((float)price * 0.01f));
 
@@ -187,17 +190,17 @@ public class ShopController : MonoBehaviour
         return price;
     }
 
-    /// <summary>ä¹°ä¸€ä»¶ç‰©å“ï¼šæ ¡éªŒè§£é”å¤©æ•°ã€ä½™é¢ä¸å®¹é‡ â†’ å…¥åº“ â†’ æ‰£é’±ã€‚</summary>
+    /// <summary>ÂòÒ»¼şÎïÆ·£ºĞ£Ñé½âËøÌìÊı¡¢Óà¶îÓëÈİÁ¿ ¡ú Èë¿â ¡ú ¿ÛÇ®¡£</summary>
     public bool BuyItem(BackpackItemData item)
     {
         if (item == null || item.itemData == null)
         {
-            Debug.LogWarning("[Shop] ç‰©å“æ•°æ®ä¸ºç©ºï¼Œæ— æ³•è´­ä¹°ã€‚");
+            Debug.LogWarning("[Shop] ÎïÆ·Êı¾İÎª¿Õ£¬ÎŞ·¨¹ºÂò¡£");
             return false;
         }
         if (Kurumi.Integration.GameBridge.DayLocked)
         {
-            Debug.LogWarning("[Shop] å½“å¤©å·²ç»“ç®—ï¼Œè¿›å…¥æ¬¡æ—¥ä¹‹å‰ä¸èƒ½è´­ä¹°ã€‚");
+            Debug.LogWarning("[Shop] µ±ÌìÒÑ½áËã£¬½øÈë´ÎÈÕÖ®Ç°²»ÄÜ¹ºÂò¡£");
             return false;
         }
 
@@ -205,13 +208,13 @@ public class ShopController : MonoBehaviour
         var bag = BackpackController.Instance;
         if (stock == null || bag == null)
         {
-            Debug.LogWarning($"[Shop] ç¼ºå°‘ä¾èµ–ï¼šStockController={stock != null}, BackpackController={bag != null}");
+            Debug.LogWarning($"[Shop] È±ÉÙÒÀÀµ£ºStockController={stock != null}, BackpackController={bag != null}");
             return false;
         }
 
         if (enforceUnlockDay && !item.itemData.IsUnlocked(CurrentDay()))
         {
-            Debug.LogWarning($"[Shop] è¿˜æ²¡è§£é”ï¼š{item.itemData.itemName} éœ€è¦ç¬¬ {item.itemData.unlockDay} å¤©ï¼Œå½“å‰ç¬¬ {CurrentDay()} å¤©ã€‚");
+            Debug.LogWarning($"[Shop] »¹Ã»½âËø£º{item.itemData.itemName} ĞèÒªµÚ {item.itemData.unlockDay} Ìì£¬µ±Ç°µÚ {CurrentDay()} Ìì¡£");
             return false;
         }
 
@@ -220,7 +223,7 @@ public class ShopController : MonoBehaviour
 
         if (price < 0m)
         {
-            Debug.LogWarning($"[Shop] ä»·æ ¼å¼‚å¸¸ï¼š{price}");
+            Debug.LogWarning($"[Shop] ¼Û¸ñÒì³££º{price}");
             return false;
         }
 
@@ -228,32 +231,32 @@ public class ShopController : MonoBehaviour
         {
             if (Kurumi.Economy.CreditEconomy.Credits < price)
             {
-                Debug.LogWarning($"[Shop] ä¿¡ç”¨ç‚¹ä¸è¶³ï¼šæŒæœ‰={Kurumi.Economy.CreditEconomy.Credits}ï¼Œä»·æ ¼={price}");
+                Debug.LogWarning($"[Shop] ĞÅÓÃµã²»×ã£º³ÖÓĞ={Kurumi.Economy.CreditEconomy.Credits}£¬¼Û¸ñ={price}");
                 return false;
             }
         }
         else if (stock.Money < price)
         {
-            Debug.LogWarning($"[Shop] ä½™é¢ä¸è¶³ï¼šç°é‡‘={stock.Money}ï¼Œä»·æ ¼={price}");
+            Debug.LogWarning($"[Shop] Óà¶î²»×ã£ºÏÖ½ğ={stock.Money}£¬¼Û¸ñ={price}");
             return false;
         }
 
-        // AddItem å†…éƒ¨ä¼šå†æ ¡éªŒä¸€æ¬¡å®¹é‡ï¼›å¤±è´¥åˆ™ä¸æ‰£é’±
+        // AddItem ÄÚ²¿»áÔÙĞ£ÑéÒ»´ÎÈİÁ¿£»Ê§°ÜÔò²»¿ÛÇ®
         if (!bag.AddItem(item))
         {
-            Debug.LogWarning($"[Shop] èƒŒåŒ…æ”¾ä¸ä¸‹ï¼šå·²ç”¨={bag.UsedCapacity}ï¼Œå®¹é‡={bag.BackpackCapacity}ï¼Œç‰©å“ä½“ç§¯={item.itemData.size}");
+            Debug.LogWarning($"[Shop] ±³°ü·Å²»ÏÂ£ºÒÑÓÃ={bag.UsedCapacity}£¬ÈİÁ¿={bag.BackpackCapacity}£¬ÎïÆ·Ìå»ı={item.itemData.size}");
             return false;
         }
 
         if (useCredits)
         {
             Kurumi.Economy.CreditEconomy.TrySpend(Mathf.RoundToInt((float)price));
-            Debug.Log($"[Shop] è´­ä¹°æˆåŠŸï¼ˆä¿¡ç”¨ç‚¹ï¼‰ï¼š{item.itemData.itemName}ï¼ŒèŠ±è´¹ {price}ï¼Œä½™é¢ {Kurumi.Economy.CreditEconomy.Credits}");
+            Debug.Log($"[Shop] ¹ºÂò³É¹¦£¨ĞÅÓÃµã£©£º{item.itemData.itemName}£¬»¨·Ñ {price}£¬Óà¶î {Kurumi.Economy.CreditEconomy.Credits}");
         }
         else
         {
             stock.Money -= price;
-            Debug.Log($"[Shop] è´­ä¹°æˆåŠŸï¼š{item.itemData.itemName}ï¼ŒèŠ±è´¹ {price}ï¼Œä½™é¢ {stock.Money}");
+            Debug.Log($"[Shop] ¹ºÂò³É¹¦£º{item.itemData.itemName}£¬»¨·Ñ {price}£¬Óà¶î {stock.Money}");
         }
         return true;
     }

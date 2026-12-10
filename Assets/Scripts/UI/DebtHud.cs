@@ -1,20 +1,23 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Kurumi.Economy;
 
-/// <summary>
-/// 债务面板（纯视图）：在场景里自己搭好 Text 和 Button，拖进下面的槽位即可。
-/// 不生成任何 UI，所有显示与布局都能在 Unity 里调。
-/// </summary>
 public class DebtHud : MonoBehaviour
 {
-    [Header("场景引用（把 Hierarchy 里的对象拖进来）")]
+    [Header("场景引用")]
     [SerializeField] private TMP_Text debtText;
     [SerializeField] private Button repayButton;
     [SerializeField] private TMP_Text repayButtonText;
 
+    // 阶段资产校验入口按钮。
+    [SerializeField] private GameObject stageCheckButton;
+
     [Header("显示配置")]
-    [SerializeField] private string debtFormat = "欠款 ¥{0:0.00}    距到期 {1} 天";
+    [SerializeField]
+    private string debtFormat =
+        "欠款 ¥{0:0.00}    距到期 {1} 天";
+
     [SerializeField] private string bankruptText = "已破产";
     [SerializeField] private string repayLabel = "全额还款";
 
@@ -28,23 +31,92 @@ public class DebtHud : MonoBehaviour
 
         if (debt == null)
         {
-            Debug.LogError("[DebtHud] 场景里找不到 DebtController，请把它挂到 GameRoot 上。", this);
+            Debug.LogError("[DebtHud] 缺少债务控制器。");
             enabled = false;
             return;
         }
 
-        if (repayButton != null) repayButton.onClick.AddListener(RepayAll);
-        if (repayButtonText != null) repayButtonText.text = repayLabel;
+        if (repayButton != null)
+            repayButton.onClick.AddListener(RepayAll);
+
+        if (repayButtonText != null)
+            repayButtonText.text = repayLabel;
 
         debt.OnDebtChanged += Refresh;
         debt.OnBankrupt += HandleBankrupt;
         debt.OnVictory += HandleVictory;
 
-        // 现金一变，还款按钮的可用状态就要重算，否则钱够了按钮还是灰的
-        if (economy != null) economy.OnMoneyChanged += HandleMoneyChanged;
-        if (TimeController.Instance != null) TimeController.Instance.DayStarted += HandleNewDay;
+        if (economy != null)
+            economy.OnMoneyChanged += HandleMoneyChanged;
+
+        if (TimeController.Instance != null)
+            TimeController.Instance.DayStarted += HandleNewDay;
 
         Refresh(debt.Debt);
+    }
+
+    // 计算是否满足最后一周还款条件。
+    public bool CanShowFinalRepayment()
+    {
+        if (debt == null ||
+            economy == null ||
+            economy.Stock == null ||
+            debt.IsBankrupt ||
+            debt.Debt <= 0m)
+            return false;
+
+        int daysLeft = debt.DueDay - debt.Day;
+
+        // 包含到期当天，共七天。
+        if (daysLeft < 0 || daysLeft > 6)
+            return false;
+
+        decimal assets = economy.Money +
+            economy.Stock.has * economy.Stock.price;
+
+        // 排除尚未偿还的贷款。
+        var margin = MarginAccount.Instance;
+
+        if (margin != null)
+            assets -= margin.TotalDebt;
+
+        return assets >= debt.Debt;
+    }
+
+    // 两个入口按钮互斥显示。
+    private void RefreshButtonVisibility()
+    {
+        bool stageMode = CreditEconomy.Enabled;
+
+        bool showRepay =
+            !stageMode || CanShowFinalRepayment();
+
+        bool available =
+            debt != null &&
+            !debt.IsBankrupt &&
+            !debt.IsVictory;
+
+        if (repayButton != null)
+        {
+            repayButton.gameObject.SetActive(
+                available && showRepay);
+
+            repayButton.interactable =
+                available && debt.Debt > 0m;
+        }
+
+        if (stageCheckButton != null)
+        {
+            stageCheckButton.SetActive(
+                available && stageMode && !showRepay);
+        }
+    }
+
+    // ALL IN 股价持续变化，因此需要实时判断。
+    private void LateUpdate()
+    {
+        if (debt != null)
+            Refresh(debt.Debt);
     }
 
     private void HandleNewDay()
@@ -62,69 +134,112 @@ public class DebtHud : MonoBehaviour
         Refresh(0m);
     }
 
-    private void OnDestroy()
-    {
-        if (debt == null) return;
-        debt.OnDebtChanged -= Refresh;
-        debt.OnBankrupt -= HandleBankrupt;
-        debt.OnVictory -= HandleVictory;
-        if (economy != null) economy.OnMoneyChanged -= HandleMoneyChanged;
-        if (TimeController.Instance != null) TimeController.Instance.DayStarted -= HandleNewDay;
-    }
-
-    /// <summary>供外部（如还款按钮的回调）主动刷新。</summary>
     public void Refresh(decimal amount)
     {
-        if (debtText == null) return;
+        RefreshButtonVisibility();
 
-        // ALL 长周期：欠款条优先显示当前阶段的资产校验目标
-        if (Kurumi.Economy.CreditEconomy.Enabled)
+        if (debtText == null || debt == null)
+            return;
+
+        if (debt.IsBankrupt)
         {
-            int left = Kurumi.Economy.CreditEconomy.NextDeadlineDay - (debt != null ? debt.Day : 1);
-            debtText.text = "校验目标 ¥" + Kurumi.Economy.CreditEconomy.NextTarget.ToString("N0") +
-                "    距截止 " + Mathf.Max(0, left) + " 天";
+            debtText.text = bankruptText;
             return;
         }
 
-        if (debt != null && debt.IsBankrupt)
+        // 未达到最终还款条件时显示阶段目标。
+        if (CreditEconomy.Enabled &&
+            !CanShowFinalRepayment())
         {
-            debtText.text = bankruptText;
-        }
-        else
-        {
-            int daysLeft = debt != null ? Mathf.Max(0, debt.DueDay - debt.Day) : 0;
-            debtText.text = string.Format(debtFormat, amount, daysLeft);
+            int left = Mathf.Max(
+                0,
+                CreditEconomy.NextDeadlineDay - debt.Day);
+
+            debtText.text =
+                "校验目标 ¥" +
+                CreditEconomy.NextTarget.ToString("N0") +
+                "    距截止 " + left + " 天";
+
+            return;
         }
 
-        // 有欠款就能点：钱不够时按现有现金部分还款，避免按钮直接变灰没有反馈
-        if (repayButton != null)
-            repayButton.interactable = debt != null && !debt.IsBankrupt && debt.Debt > 0m;
+        int daysLeft = Mathf.Max(
+            0, debt.DueDay - debt.Day);
+
+        debtText.text = string.Format(
+            debtFormat, amount, daysLeft);
     }
 
     private void RepayAll()
     {
-        if (debt == null || debt.IsBankrupt || debt.Debt <= 0m) return;
+        if (debt == null ||
+            debt.IsBankrupt ||
+            debt.Debt <= 0m)
+            return;
 
-        decimal cash = economy != null ? economy.Money : 0m;
+        decimal cash =
+            economy != null ? economy.Money : 0m;
+
+        // 长周期 ALL IN 仅允许满足条件后全额还款。
+        if (CreditEconomy.Enabled)
+        {
+            if (!CanShowFinalRepayment())
+                return;
+
+            if (cash < debt.Debt)
+            {
+                SettlementToast.Notify(
+                    "请先卖出股票，准备足够现金还款。",
+                    false);
+
+                return;
+            }
+        }
+
         if (cash <= 0m)
         {
-            SettlementToast.Notify("现金不足，先卖点股票或结束当天吧。", false);
+            SettlementToast.Notify(
+                "现金不足。", false);
+
             return;
         }
 
-        decimal pay = cash < debt.Debt ? cash : debt.Debt;
+        decimal pay =
+            cash < debt.Debt ? cash : debt.Debt;
+
         if (debt.Repay(pay))
         {
-            SettlementToast.Notify(pay < debt.Debt + pay
-                ? "还款 " + Kurumi.UI.MoneyText.WithSymbol(pay)
-                : "已全额还清", true);
+            SettlementToast.Notify(
+                debt.Debt > 0m
+                    ? "还款 " + Kurumi.UI.MoneyText.WithSymbol(pay)
+                    : "已全额还清",
+                true);
         }
+
         Refresh(debt.Debt);
     }
 
     private void HandleBankrupt()
     {
-        if (debtText != null) debtText.text = bankruptText;
-        if (repayButton != null) repayButton.interactable = false;
+        Refresh(debt != null ? debt.Debt : 0m);
+    }
+
+    private void OnDestroy()
+    {
+        if (repayButton != null)
+            repayButton.onClick.RemoveListener(RepayAll);
+
+        if (debt == null)
+            return;
+
+        debt.OnDebtChanged -= Refresh;
+        debt.OnBankrupt -= HandleBankrupt;
+        debt.OnVictory -= HandleVictory;
+
+        if (economy != null)
+            economy.OnMoneyChanged -= HandleMoneyChanged;
+
+        if (TimeController.Instance != null)
+            TimeController.Instance.DayStarted -= HandleNewDay;
     }
 }

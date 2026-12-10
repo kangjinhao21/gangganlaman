@@ -1,4 +1,4 @@
-ï»¿using System;
+using System;
 using UnityEngine;
 public enum ItemType 
 {
@@ -9,56 +9,62 @@ public enum ItemType
 
 }
 
-/// <summary>é“å…·çš„å…·ä½“æ•ˆæœã€‚Auto = æŒ‰æ—§çš„ ItemType åˆ¤æ–­ï¼Œä¿æŒè€èµ„äº§å¯ç”¨ã€‚</summary>
+/// <summary>µÀ¾ßµÄ¾ßÌåĞ§¹û¡£Auto = °´¾ÉµÄ ItemType ÅĞ¶Ï£¬±£³ÖÀÏ×Ê²ú¿ÉÓÃ¡£</summary>
 public enum ItemEffect
 {
     Auto,
-    GainTime,           // é€Ÿæº¶å’–å•¡ï¼šç«‹åˆ» +1 æ ¼æ—¶é—´
-    ReduceInfoCost,     // é«˜é€Ÿç½‘ç»œï¼šå½“æ—¥ä¸‹ä¸€æ¬¡ä¿¡æ¯é˜…è¯»å°‘ 1 æ ¼
-    ReduceMailWait,     // é‚®ä»¶åŠ æ€¥åˆ¸ï¼šå‡å°‘é‚®ä»¶ç­‰å¾… 2 æ ¼
-    RaiseAccuracy,      // è°£è¨€é‰´åˆ«å™¨ï¼šæƒ…æŠ¥å‡†ç¡®ç‡ 80%
-    InfoDiscount,       // ä¸´æ—¶è®¢é˜…ä¼šå‘˜ï¼šæ¯æ¬¡ä¿¡æ¯é˜…è¯»å°‘ 1 æ ¼ï¼Œå…± 2 æ¬¡
-    Insurance,          // æŠ•èµ„ä¿é™©ï¼šäºæŸè¡¥å¿ 50%ï¼Œå•æ¬¡æœ€å¤š 60 å…ƒ
-    Leverage,           // æ æ†åè®®ï¼šæœ¬æ¬¡ç¿»ç‰Œç›ˆäº Ã—1.5
-    StopLoss,           // æ­¢æŸåè®®ï¼šæœ¬æ¬¡ç¿»ç‰Œè·Œå¹…æœ€å¤š 8%
+    GainTime,           // ËÙÈÜ¿§·È£ºÁ¢¿Ì +1 ¸ñÊ±¼ä
+    ReduceInfoCost,     // ¸ßËÙÍøÂç£ºµ±ÈÕÏÂÒ»´ÎĞÅÏ¢ÔÄ¶ÁÉÙ 1 ¸ñ
+    ReduceMailWait,     // ÓÊ¼ş¼Ó¼±È¯£º¼õÉÙÓÊ¼şµÈ´ı 2 ¸ñ
+    RaiseAccuracy,      // Ò¥ÑÔ¼ø±ğÆ÷£ºÇé±¨×¼È·ÂÊ 80%
+    InfoDiscount,       // ÁÙÊ±¶©ÔÄ»áÔ±£ºÃ¿´ÎĞÅÏ¢ÔÄ¶ÁÉÙ 1 ¸ñ£¬¹² 2 ´Î
+    Insurance,          // Í¶×Ê±£ÏÕ£º¿÷Ëğ²¹³¥ 50%£¬µ¥´Î×î¶à 60 Ôª
+    Leverage,           // ¸Ü¸ËĞ­Òé£º±¾´Î·­ÅÆÓ¯¿÷ ¡Á1.5
+    StopLoss,           // Ö¹ËğĞ­Òé£º±¾´Î·­ÅÆµø·ù×î¶à 8%
 
-    // ===== ä»¥ä¸‹ä»… ALL IN æ¨¡å¼ä½¿ç”¨ï¼Œäº¤ç»™ Kurumi.Core.AllModeEffects æ‰§è¡Œ =====
-    AllVolatility,       // åŠ æ³¨ï¼ä»Šå¤©æ¶¨è·Œå¹… x3
-    AllWorkAsset,        // èƒ½å·¥æ™ºäººï¼šæ‰“å·¥æ”¶å…¥ = æ€»èµ„äº§ 1%ï¼Œæœ€å°‘ 200
-    AllGamble,           // å­¤æ³¨ä¸€æ·ï¼š50% å¾— 4 å€æ€»èµ„äº§ / 50% åªå‰© 25%
-    AllLiquidationFloor, // å±¹ç«‹ä¸å€’ï¼šäºæŸæˆ–çˆ†ä»“æ—¶èµ„äº§ä¿åº•å›åˆ°è­¦æˆ’çº¿
-    AllBagSlot,          // èƒŒåŒ…æ‰©å®¹ï¼šèƒŒåŒ… +1 æ ¼
-    AllShopSlot,         // å•†åº—æ‰©å®¹ï¼šå½“å¤©è´§æ¶ +1 ä»¶ï¼ˆæœ€å¤š 6ï¼‰
-    AllFreezeTimer,      // ç ¸ç“¦é²å¤šï¼šæš‚åœ ALL å€’è®¡æ—¶ 10 ç§’
-    AllGrudge,           // å¼ºè€…æ€ç»´ï¼šé•¿æœŸï¼Œä¸Šæ¬¡è·Œå¤šå°‘ï¼Œä¸‹æ¬¡æ¶¨å¹…åŠ æˆ 5%
-    AllDeadWood,         // æ£æœ¨ï¼šæ²¡æœ‰æ•ˆæœ
-    AllWeakMind,         // å¼±è€…æ€ç»´ï¼šä»Šå¤©ä¸èƒ½ç¿»ç‰Œä¹°å–ï¼Œä½†æ‰“å·¥ 0.5% èµ„äº§ï¼Œæœ€å°‘ 100
-    AllRevive,           // éå†æ­»åœ°è€Œåç”Ÿï¼šç ´äº§ä¿æœ¬é‡‘æ¸…å€ºï¼Œè‡³å°‘ 5000
+    // ===== ÒÔÏÂ½ö ALL IN Ä£Ê½Ê¹ÓÃ£¬½»¸ø Kurumi.Core.AllModeEffects Ö´ĞĞ =====
+    AllVolatility,       // ¼Ó×¢£¡½ñÌìÕÇµø·ù x3
+    AllWorkAsset,        // ÄÜ¹¤ÖÇÈË£º´ò¹¤ÊÕÈë = ×Ü×Ê²ú 1%£¬×îÉÙ 200
+    AllGamble,           // ¹Â×¢Ò»ÖÀ£º50% µÃ 4 ±¶×Ü×Ê²ú / 50% Ö»Ê£ 25%
+    AllLiquidationFloor, // ÒÙÁ¢²»µ¹£º¿÷Ëğ»ò±¬²ÖÊ±×Ê²ú±£µ×»Øµ½¾¯½äÏß
+    AllBagSlot,          // ±³°üÀ©Èİ£º±³°ü +1 ¸ñ
+    AllShopSlot,         // ÉÌµêÀ©Èİ£ºµ±Ìì»õ¼Ü +1 ¼ş£¨×î¶à 6£©
+    AllFreezeTimer,      // ÔÒÍßÂ³¶à£ºÔİÍ£ ALL µ¹¼ÆÊ± 10 Ãë
+    AllGrudge,           // Ç¿ÕßË¼Î¬£º³¤ÆÚ£¬ÉÏ´Îµø¶àÉÙ£¬ÏÂ´ÎÕÇ·ù¼Ó³É 5%
+    AllDeadWood,         // ¹÷Ä¾£ºÃ»ÓĞĞ§¹û
+    AllWeakMind,         // ÈõÕßË¼Î¬£º½ñÌì²»ÄÜ·­ÅÆÂòÂô£¬µ«´ò¹¤ 0.5% ×Ê²ú£¬×îÉÙ 100
+    AllRevive,           // ±éÀúËÀµØ¶øºóÉú£ºÆÆ²ú±£±¾½ğÇåÕ®£¬ÖÁÉÙ 5000
 
-    // ===== åç»­è¡¥å……çš„ ALL IN é“å…· =====
-    AllTT4,              // æ¯å¤©æ—¶é—´ä¸Šé™ +2
-    AllTT2,              // ç«‹åˆ»å›æ»¡ä»Šå¤©æ—¶é—´
-    AllLuckyWall,        // æŒæœ‰æœŸé—´è·Œå¹…ç¿»æˆæ¶¨å¹…
-    AllBindKing,         // æ»¡æ—¶é—´ä½¿ç”¨ï¼šç»“æŸä»Šå¤©ï¼Œæ˜å¤©é¦–ç¿» +100%
-    AllPerseverance,     // æ‰“å·¥æ”¶ç›Šæ°¸ä¹… +5%
-    AllHajia,            // ä¸‹ä¸€æ¬¡ç¿»ç‰Œå¿…æ¶¨
-    AllClearEvents,      // æ¸…ç©ºå½“å¤©äº‹ä»¶
-    AllGenerateItems,    // éšæœºè·å¾—ä¸¤ä»¶é“å…·
-    AllRandomEvent,      // éšæœºè§¦å‘ä¸€ä¸ªäº‹ä»¶
-    AllPauseAtAction,    // å€’è®¡æ—¶æš‚åœåˆ°ä¸‹æ¬¡ç‚¹å‡»
-    AllSoaring,          // è’¸è’¸æ—¥ä¸Šï¼šN ç§’å†…æ¯æ¬¡è·³åŠ¨éƒ½å¿…æ¶¨
-    AllCountdownBonus,   // ç ¸ç ¸ç“¦é²å¤šï¼šå€’è®¡æ—¶æ°¸ä¹… +N ç§’
-        AllOrNothing,        // æ‰€æœ‰æˆ–ä¸€æ— æ‰€æœ‰ï¼šç°é‡‘ x15ï¼Œå†æŒ‰ç°é‡‘å…¨é¢è´·é«˜åˆ©è´·
-        AllMagnitudeUp,      // æ¶¨å¹…å‡çº§ï¼šæ°¸ä¹… +N% æ¶¨å¹…
-        AllMagnitudeSwing    // æ‘‡æ‘†ä¸å®šï¼šæ°¸ä¹… Â±N% æ¶¨è·Œå¹…
+    // ===== ºóĞø²¹³äµÄ ALL IN µÀ¾ß =====
+    AllTT4,              // Ã¿ÌìÊ±¼äÉÏÏŞ +2
+    AllTT2,              // Á¢¿Ì»ØÂú½ñÌìÊ±¼ä
+    AllLuckyWall,        // ³ÖÓĞÆÚ¼äµø·ù·­³ÉÕÇ·ù
+    AllBindKing,         // ÂúÊ±¼äÊ¹ÓÃ£º½áÊø½ñÌì£¬Ã÷ÌìÊ×·­ +100%
+    AllPerseverance,     // ´ò¹¤ÊÕÒæÓÀ¾Ã +5%
+    AllHajia,            // ÏÂÒ»´Î·­ÅÆ±ØÕÇ
+    AllClearEvents,      // Çå¿Õµ±ÌìÊÂ¼ş
+    AllGenerateItems,    // Ëæ»ú»ñµÃÁ½¼şµÀ¾ß
+    AllRandomEvent,      // Ëæ»ú´¥·¢Ò»¸öÊÂ¼ş
+    AllPauseAtAction,    // µ¹¼ÆÊ±ÔİÍ£µ½ÏÂ´Îµã»÷
+    AllSoaring,          // ÕôÕôÈÕÉÏ£ºN ÃëÄÚÃ¿´ÎÌø¶¯¶¼±ØÕÇ
+    AllCountdownBonus,   // ÔÒÔÒÍßÂ³¶à£ºµ¹¼ÆÊ±ÓÀ¾Ã +N Ãë
+        AllOrNothing,        // ËùÓĞ»òÒ»ÎŞËùÓĞ£ºÏÖ½ğ x15£¬ÔÙ°´ÏÖ½ğÈ«¶î´û¸ßÀû´û
+        AllMagnitudeUp,      // ÕÇ·ùÉı¼¶£ºÓÀ¾Ã +N% ÕÇ·ù
+    AllMagnitudeSwing,
+
+    // ĞÅÓÃµã¾­¼ÃÀàµÀ¾ß¡£
+    AllCreditInterestCap,
+    AllCreditCashInterest,
+    AllCreditRewardBonus,
+    AllCreditDoubleInterest
 }
 
 
-// è¿™ä¸ªç‰¹æ€§ä¼šåœ¨ Unity ç¼–è¾‘å™¨çš„ Assets -> Create èœå•ä¸­ç”Ÿæˆä¸€ä¸ªå¿«æ·å…¥å£
+// Õâ¸öÌØĞÔ»áÔÚ Unity ±à¼­Æ÷µÄ Assets -> Create ²Ëµ¥ÖĞÉú³ÉÒ»¸ö¿ì½İÈë¿Ú
 [CreateAssetMenu(fileName = "NewItemData", order = 1)]
 public class ItemData : ScriptableObject
 {
-    [Header("åŸºç¡€ä¿¡æ¯")]
+    [Header("»ù´¡ĞÅÏ¢")]
     public string itemName;
     public ItemType ItemType;
     public Sprite icon;
@@ -66,31 +72,31 @@ public class ItemData : ScriptableObject
     public bool canUse;
     public int size;
     public float price;
-    [Tooltip("ç¬¬å‡ å¤©èµ·å¯ä»¥åœ¨å•†åº—ä¹°åˆ°ï¼ˆ1 = å¼€å±€å°±æœ‰ï¼‰")]
+    [Tooltip("µÚ¼¸ÌìÆğ¿ÉÒÔÔÚÉÌµêÂòµ½£¨1 = ¿ª¾Ö¾ÍÓĞ£©")]
     public int unlockDay = 1;
-    [Tooltip("ä¸Šæ¶æƒé‡ï¼Œè¶Šå¤§è¶Šå®¹æ˜“åˆ·å‡ºæ¥")]
+    [Tooltip("ÉÏ¼ÜÈ¨ÖØ£¬Ô½´óÔ½ÈİÒ×Ë¢³öÀ´")]
     public int shopWeight = 100;
-    [Tooltip("åªåœ¨ ALL IN æ¨¡å¼çš„å•†åº—é‡Œå‡ºç°")]
+    [Tooltip("Ö»ÔÚ ALL IN Ä£Ê½µÄÉÌµêÀï³öÏÖ")]
     public bool allModeOnly;
 
-    [Tooltip("æ¯å¤©æœ€å¤šç”¨å‡ æ¬¡ï¼›0 = ä¸é™")]
+    [Tooltip("Ã¿Ìì×î¶àÓÃ¼¸´Î£»0 = ²»ÏŞ")]
     public int dailyUseLimit;
 
-    [Tooltip("æ•´å±€æœ€å¤šç”¨å‡ æ¬¡ï¼›0 = ä¸é™")]
+    [Tooltip("Õû¾Ö×î¶àÓÃ¼¸´Î£»0 = ²»ÏŞ")]
     public int runUseLimit;
-    [Tooltip("å…·ä½“æ•ˆæœï¼›Auto = æŒ‰ ItemType èµ°æ—§é€»è¾‘")]
+    [Tooltip("¾ßÌåĞ§¹û£»Auto = °´ ItemType ×ß¾ÉÂß¼­")]
     public ItemEffect effect = ItemEffect.Auto;
     [TextArea(10, 50)]
     public string text;
 
-    //  [Header("å±æ€§")]
+    //  [Header("ÊôĞÔ")]
 
     public ItemData Clone()
     {
-        // MemberwiseClone æ˜¯ C# è‡ªå¸¦çš„æµ…æ‹·è´é­”æ³•æ–¹æ³•
+        // MemberwiseClone ÊÇ C# ×Ô´øµÄÇ³¿½±´Ä§·¨·½·¨
         return Instantiate(this);
     }
 
-    /// <summary>è¯¥é“å…·åœ¨ç¬¬ day å¤©æ˜¯å¦å·²ç»è§£é”ä¸Šæ¶ã€‚</summary>
+    /// <summary>¸ÃµÀ¾ßÔÚµÚ day ÌìÊÇ·ñÒÑ¾­½âËøÉÏ¼Ü¡£</summary>
     public bool IsUnlocked(int day) => day >= Mathf.Max(1, unlockDay);
 }

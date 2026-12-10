@@ -5,12 +5,12 @@ using UnityEngine.UI;
 
 namespace Kurumi.UI
 {
-    /// <summary>ALL é•¿å‘¨æœŸæ¨¡å¼çš„é˜¶æ®µèµ„äº§æ ¡éªŒé¢æ¿ã€‚</summary>
+    /// <summary>ALL ³¤ÖÜÆÚÄ£Ê½µÄ½×¶Î×Ê²úĞ£ÑéÃæ°å¡£</summary>
     public sealed class StageCheckPanel : MonoBehaviour
     {
         public static StageCheckPanel Instance { get; private set; }
 
-        [Header("æ˜¾ç¤º")]
+        [Header("ÏÔÊ¾")]
         [SerializeField] private GameObject visibleRoot;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
@@ -19,8 +19,8 @@ namespace Kurumi.UI
         [SerializeField] private Button closeButton;
         [SerializeField] private GameObject entryButton;
 
-        [Header("æ–‡æ¡ˆ")]
-        [SerializeField] private string checkedButtonLabel = "æ ¡éªŒ";
+        [Header("ÎÄ°¸")]
+        [SerializeField] private string checkedButtonLabel = "Ğ£Ñé";
         private Action onChecked;
 
         private void Awake()
@@ -39,7 +39,6 @@ namespace Kurumi.UI
             }
             if (entryButton != null)
             {
-                entryButton.SetActive(Kurumi.Economy.CreditEconomy.Enabled);
                 var btn = entryButton.GetComponent<Button>();
                 if (btn != null)
                 {
@@ -77,19 +76,33 @@ namespace Kurumi.UI
             int day = Kurumi.Economy.CreditEconomy.NextDeadlineDay;
             int ext = Kurumi.Economy.CreditEconomy.DeadlineExtension;
             bool ok = asset >= target;
-            if (titleText != null) titleText.text = "é˜¶æ®µèµ„äº§æ ¡éªŒ";
+            if (titleText != null) titleText.text = "½×¶Î×Ê²úĞ£Ñé";
             if (bodyText != null)
             {
                 bodyText.text =
-                    "ç›®æ ‡èµ„äº§ï¼š" + target.ToString("N0") +
-                    "\nå½“å‰æ€»èµ„äº§ï¼ˆä¸å«å€Ÿè´·ï¼‰ï¼š" + asset.ToString("N0") +
-                    "\næˆªæ­¢æ—¥ï¼šç¬¬ " + day + " å¤©" +
-                    (ext > 0 ? "ï¼ˆå«é“å…·å»¶é•¿ " + ext + " å¤©ï¼‰" : string.Empty) +
-                    "\næŒæœ‰ä¿¡ç”¨ç‚¹ï¼š" + Kurumi.Economy.CreditEconomy.Credits +
-                    "\n\næå‰æ ¡éªŒæˆåŠŸå¯è·å¾—ï¼šåŸºç¡€ " + Kurumi.Economy.CreditEconomy.RewardBase +
-                    " + æå‰å¤©æ•° + ä¿¡ç”¨ç‚¹åˆ©æ¯ï¼ˆä¸Šé™ " +
-                    Kurumi.Economy.CreditEconomy.InterestCap + "ï¼‰";
-                bodyText.text += ok ? "\n\nå½“å‰èµ„äº§å·²è¾¾æ ‡ï¼Œå¯ä»¥ç›´æ¥æ ¡éªŒã€‚" : "\n\nå½“å‰èµ„äº§ä¸è¶³ï¼Œç»§ç»­èµšé’±å§ã€‚";
+                    "Ä¿±ê×Ê²ú£º" + target.ToString("N0") +
+                    "\nµ±Ç°×Ü×Ê²ú£¨²»º¬½è´û£©£º" + asset.ToString("N0") +
+                    "\n½ØÖ¹ÈÕ£ºµÚ " + day + " Ìì" +
+                    (ext > 0 ? "£¨º¬µÀ¾ßÑÓ³¤ " + ext + " Ìì£©" : string.Empty) +
+                    "\n³ÖÓĞĞÅÓÃµã£º" + Kurumi.Economy.CreditEconomy.Credits +
+                    "\n\nÌáÇ°Ğ£Ñé³É¹¦¿É»ñµÃ£º»ù´¡ " + Kurumi.Economy.CreditEconomy.RewardBase +
+                    " + ÌáÇ°ÌìÊı + ĞÅÓÃµãÀûÏ¢£¨ÉÏÏŞ " +
+                    Kurumi.Economy.CreditEconomy.EffectiveInterestCap + "£©";
+                bodyText.text +=
+    "\nµ±Ç°ĞÅÓÃµãÀûÏ¢£º" +
+    Kurumi.Economy.CreditEconomy.CurrentInterest;
+
+                int remaining =
+                    Kurumi.Economy.CreditEconomy
+                        .DoubleInterestChecksRemaining;
+
+                if (remaining > 0)
+                {
+                    bodyText.text +=
+                        "\nË«±¶ÀûÏ¢Ê£ÓàĞ£Ñé´ÎÊı£º" +
+                        remaining;
+                }
+                bodyText.text += ok ? "\n\nµ±Ç°×Ê²úÒÑ´ï±ê£¬¿ÉÒÔÖ±½ÓĞ£Ñé¡£" : "\n\nµ±Ç°×Ê²ú²»×ã£¬¼ÌĞø×¬Ç®°É¡£";
             }
             if (checkButton != null)
             {
@@ -103,8 +116,14 @@ namespace Kurumi.UI
 
         private void Update()
         {
-            // ç­‰å¾…è¯»æ¡£åˆå§‹åŒ–å’Œäº‹åŠ¡ç»“æŸåï¼Œå†æ£€æŸ¥æˆªæ­¢æ—¥ã€‚
+            // µÈ´ı¶Áµµ³õÊ¼»¯ºÍÊÂÎñ½áÊøºó£¬ÔÙ¼ì²é½ØÖ¹ÈÕ¡£
             if (!CanCheck()) return;
+            var hud = UnityEngine.Object
+    .FindAnyObjectByType<DebtHud>();
+
+            if (hud != null &&
+                hud.CanShowFinalRepayment())
+                return;
             var bridge = UnityEngine.Object.FindAnyObjectByType<Kurumi.Integration.GameBridge>();
             if (bridge == null) return;
             int day = bridge.CurrentDay;
@@ -136,8 +155,8 @@ namespace Kurumi.UI
 
         public void Close()
         {
-            if (visibleRoot != null) visibleRoot.SetActive(false);
-            if (entryButton != null) entryButton.SetActive(Kurumi.Economy.CreditEconomy.Enabled);
+            if (visibleRoot != null)
+                visibleRoot.SetActive(false);
         }
     }
 }
